@@ -19,10 +19,18 @@
 
 ## 🎤 Special Lectures (특강 아카이브)
 
-| 분야 | 주제 및 연사 | 일자 | 상태 | 핵심 요약 |
+| 분야 | 주제 | 일자 | 상태 | 핵심 요약 |
 | :--- | :--- | :---: | :---: | :--- |
 | 🤝 **Collaborate** | [**기술 특강 1: 협업을 위한 Git 및 Notion 활용법**](./Courses/git_notion_basic.md)<br><sub>실무 협업 툴 기초</sub> | `2026.11.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Git` `GitHub` `Notion` |
 | 🧩 **Secure Coding** | [**주요 시큐어코딩 보안약점 49선 및 필수 보안 용어 풀이**](./Courses/secure-coding-49-and-glossary.md)<br><sub>소프트웨어 개발 보안 가이드</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `7대 영역 49개 약점` `입력검증·보안기능` `DevSecOps 용어` |
 | 🔐 **Security** | [**AI 시대 보안과 보안인력이 갖추어야 할 기술**](./Courses/ai-security-and-skills.md)<br><sub>경찰대학 윤철희 교수 특강</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `AI 침해사고` `Trend 2026` `OWASP LLM Top 10` `온프레미스 AI` |
 | 🛡️ **Security** | [**주요 랜섬웨어 동향과 대응 전략**](./Courses/ransomware-trends-and-response.md)<br><sub>SK쉴더스 EQST 분석 리포트</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `RaaS 생태계` `1-Day 취약점` `RMM 악용` `MDR·CERT` |
 | 🤖 **Security** | [**최신 AI LLM 해킹동향 및 보안전략**](./Courses/ai-llm-hacking-trends-and-security-strategy.md)<br><sub>SK쉴더스 EQST 분석 리포트</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `DeepSeek 보안` `OWASP LLM Top 10` `프롬프트 보안` |
+
+---
+
+## 📖 Other Courses (기타 교육)
+
+| 분야 | 과정명 | 일자 | 상태 | 핵심 학습 키워드 |
+| :--- | :--- | :---: | :---: | :--- |
+| 🐍 **Programming** | [**일잘러의 AI 활용을 위한 파이썬**](./Courses/python_review.md)<br><sub>Python 기초부터 AI 자동화까지</sub> | `2026.12.05` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Python 기초` `OpenAI API` `CSV·Pandas` `AI 자동화` |
