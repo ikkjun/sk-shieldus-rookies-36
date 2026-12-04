@@ -1,9 +1,28 @@
-# SK 쉴더스 루키즈
+# 🛡️ SK 쉴더스 루키즈 (SK Shieldus Rookies)
 
-## Curriculum
+> 생성형 AI 기반 클라우드 보안 전문가 양성과정 학습 기록 및 특강 아카이브입니다.
 
-| Domain | Course Name | Duration | Status | Key Topics Covered |
+![Track](https://img.shields.io/badge/Track-AI_Cloud_Security-0052CC?style=flat-square)
+![Period](https://img.shields.io/badge/Period-2026.11_~_Present-2EA44F?style=flat-square)
+![Status](https://img.shields.io/badge/Status-In_Progress-F59E0B?style=flat-square)
+
+---
+
+## 📚 Curriculum (정규 과정)
+
+| 도메인 | 과정명 | 학습 기간 | 상태 | 핵심 학습 키워드 |
 | :--- | :--- | :---: | :---: | :--- |
- **Collaborate** | [기술 특강1](./Courses/git_notion_basic.md)<br><sub>협업을 위한 Git 및 Notion 활용법</sub> | 2026.11.04 | `Completed` | Git, Github, Notion |
-| **Programming** | [생성형 AI 활용을 위한 파이썬](./Courses/python_basic.md) | 2026.11.05 ~ 2026.11.11 | `Completed` | Python Syntax, Data Types, Variables, Functions, Class |
-| **ML/DL** | [생성형 AI 활용을 위한 머신러닝/딥러닝](./Courses/ml_dl.md) | 2026.11.12 ~ 2026.11.25 | `Processing` | 웹 크롤링, 데이터 전처리 |
+| 💻 **Programming** | [**생성형 AI 활용을 위한 파이썬**](./Courses/python_basic.md) | `2026.11.05 ~ 11.11` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Python Syntax` `Data Types` `Functions` `Class` |
+| 🧠 **ML / DL** | [**생성형 AI 활용을 위한 머신러닝/딥러닝**](./Courses/ml_dl.md) | `2026.11.12 ~ 11.25` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `웹 크롤링` `데이터 전처리` |
+
+---
+
+## 🎤 Special Lectures (특강 아카이브)
+
+| 분야 | 주제 및 연사 | 일자 | 상태 | 핵심 요약 |
+| :--- | :--- | :---: | :---: | :--- |
+| 🤝 **Collaborate** | [**기술 특강 1: 협업을 위한 Git 및 Notion 활용법**](./Courses/git_notion_basic.md)<br><sub>실무 협업 툴 기초</sub> | `2026.11.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Git` `GitHub` `Notion` |
+| 🧩 **Secure Coding** | [**주요 시큐어코딩 보안약점 49선 및 필수 보안 용어 풀이**](./Courses/secure-coding-49-and-glossary.md)<br><sub>소프트웨어 개발 보안 가이드</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `7대 영역 49개 약점` `입력검증·보안기능` `DevSecOps 용어` |
+| 🔐 **Security** | [**AI 시대 보안과 보안인력이 갖추어야 할 기술**](./Courses/ai-security-and-skills.md)<br><sub>경찰대학 윤철희 교수 특강</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `AI 침해사고` `Trend 2026` `OWASP LLM Top 10` `온프레미스 AI` |
+| 🛡️ **Security** | [**주요 랜섬웨어 동향과 대응 전략**](./Courses/ransomware-trends-and-response.md)<br><sub>SK쉴더스 EQST 분석 리포트</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `RaaS 생태계` `1-Day 취약점` `RMM 악용` `MDR·CERT` |
+| 🤖 **Security** | [**최신 AI LLM 해킹동향 및 보안전략**](./Courses/ai-llm-hacking-trends-and-security-strategy.md)<br><sub>SK쉴더스 EQST 분석 리포트</sub> | `2026.12.04` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `DeepSeek 보안` `OWASP LLM Top 10` `프롬프트 보안` |
