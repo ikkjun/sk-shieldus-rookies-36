@@ -3837,17 +3837,17 @@ print(df_results)
     - 예시<br>
     암진단에서 대부분의 환자가 건강(99%)이라면, 모델이 항상 "건강"이라고 예측해도 99% 정확도를 얻을 수 있지만 이는 의미있는 성능이 아니다.
 - 정밀도(Precision)
-    - 정밀도는 모델이 Positive로 예측한 것들 중에서 실제로 Positive인 비율이다.<br>
+    - 정밀도는 모델이 Positive로 예측한 것들 중에서 실제로 Positive인 비율이다.
 
         $$
         Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)
         $$
-        
+
     - 장점: False Positive를 줄이는 데 중점을 둔다.<br>
     예: 스팸 필터링에서 정밀도가 높을수록, 스팸이 아닌 이메일을 스팸으로 잘못 분류할 가능성이 낮아진다.
     - 단점: **Positive 데이터를 놓칠 수 있다(Recall이 낮아질 수 있다).**
 - **재현율**(Recall, Sensitivity, TPR)
-    - **재현율은 실제 Positive 중에서 모델이 Positive로 올바르게 예측한 비율이다.**<br>
+    - **재현율은 실제 Positive 중에서 모델이 Positive로 올바르게 예측한 비율이다.**
 
     $$
     Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)
