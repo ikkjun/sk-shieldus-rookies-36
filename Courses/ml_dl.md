@@ -3830,40 +3830,36 @@ print(df_results)
         » FP = 10명(암이 아닌사람 60명 중 10명을 암으로 잘못 예측)<br>
         » FN = 10명(암 환자 40명 중 10명을 암이 아니라고 잘못 예측)
 - 정확도(Accuracy)
-    - 정확도는 모델이 올바르게 예측한 비율을 의미한다.<br>
-    $$Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)$$
+    - 정확도는 모델이 올바르게 예측한 비율을 의미한다.
+    ```math
+    Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)
+    ```
     - 장점: 전체적인 예측 성능을 간단히 측정할 수 있다.
     - 단점: **데이터의 클래스 불균형(Positive와 Negative의 비율이 크게 차이날 때)에서 신뢰도가 낮아질 수 있다.**
     - 예시<br>
     암진단에서 대부분의 환자가 건강(99%)이라면, 모델이 항상 "건강"이라고 예측해도 99% 정확도를 얻을 수 있지만 이는 의미있는 성능이 아니다.
 - 정밀도(Precision)
     - 정밀도는 모델이 Positive로 예측한 것들 중에서 실제로 Positive인 비율이다.
-
-        $$
-        Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)
-        $$
-
+    ```math
+    Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)
+    ```
     - 장점: False Positive를 줄이는 데 중점을 둔다.<br>
     예: 스팸 필터링에서 정밀도가 높을수록, 스팸이 아닌 이메일을 스팸으로 잘못 분류할 가능성이 낮아진다.
     - 단점: **Positive 데이터를 놓칠 수 있다(Recall이 낮아질 수 있다).**
 - **재현율**(Recall, Sensitivity, TPR)
     - **재현율은 실제 Positive 중에서 모델이 Positive로 올바르게 예측한 비율이다.**
-
-    $$
+    ```math
     Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)
-    $$
-    
+    ```
     - 보안 쪽에서는 재현율을 기준으로 보는 경우가 많다.
     - 장점: False Negative를 줄이는 데 중점을 둔다.<br>
     예: **암 진단 모델에서 재현율이 높으면, 암환자를 놓칠 확률이 낮아진다(정밀도가 낮아진다).**
     - 단점: Positive로 예측하는 경향이 커져 정밀도가 낮아질 수 있다.
 - F1-Score
     - 정밀도(Precision)와 재현율(Recall)의 조화 평균(Harmonic Mean)으로, 두 지표의 균형을 평가한다.
-
-    $$
+    ```math
     F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\%)
-    $$
-
+    ```
     - 장점: 정밀도와 재현율 중 어느 하나에 치우치지 않고, 종합적인 성능 평가를 할 수 있다.
     - 단점: **클래스 불균형이 심한 데이터에서는 추가적인 분석이 필요하다.**
 - 지표선택기준
