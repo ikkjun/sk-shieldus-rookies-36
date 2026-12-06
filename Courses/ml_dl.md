@@ -4624,7 +4624,7 @@ K-Means 알고리즘에서 클러스터 품질을 평가하려면<br>
         - **$s(i)$가 0에 수렴** : 데이터 포인트가 경계에 가까워져, 어느 클러스터에 속했어야 하는지 불확실하다.
         - **$s(i)$가 음수** : 데이터 포인트가 잘못된 클러스터에 속했을 가능성이 높다.
     - 전체 실루엣 점수
-        - 데이터셋 전체의 실루엣 점수는 모든 데이터 포인트의$s(i)$ 값 평균으로 계산된다.<br>
+        - 데이터셋 전체의 실루엣 점수는 모든 데이터 포인트의 $s(i)$ 값 평균으로 계산된다.<br>
 
         <div align="center">
 
@@ -4729,12 +4729,12 @@ print(f"Silhouette Score for each point stored as silhouette_values array.")
 ![1795151120190](image/ml_dl/1795151120190.png)
 ![1795151127602](image/ml_dl/1795151127602.png)
 
-### 차원축소(Dimensionality Reduction) 기초
+### 차원 축소(Dimensionality Reduction) 기초
 
 #### 차원 축소의 필요성 (고차원의 문제, 시각화)
 
 - 차원 축소(Dimensionality Reduction)
-- 데이터가 고차원일수록(즉, 피처(feature)의 개수가 많을수록) 모델을 학습시키거나 분석할 때 여러 가지 문제가 발생할 수 있다. → 이 **문제들을 해결하기 위해 차원 축소가 필요**하다.
+    - 데이터가 고차원일수록(즉, 피처(feature)의 개수가 많을수록) 모델을 학습시키거나 분석할 때 여러 가지 문제가 발생할 수 있다. → 이 **문제들을 해결하기 위해 차원 축소가 필요**하다.
 1. 고차원의 문제 (Curse of Dimensionality)
     - 데이터의 차원이 증가하면 데이터가 차지하는 공간이 기하급수적으로 커진다. → 이로 인해 발생하는 문제를 "차원의 저주"라고 한다.
     - 데이터가 희소해진다.<br>
@@ -5333,7 +5333,7 @@ print(traffic_df)
 
     <div align="center">
 
-    $$\displaystyle y = \begin{cases} 1 & \text{if } S > \text{임계값} \cr 0 & \text{if } S \le \text{임계값} \end{cases}$$
+    $$\displaystyle y = \left\{ {1 \quad \text{if } S > \text{임계값} \atop 0 \quad \text{if } S \le \text{임계값}} \right.$$
 
     </div>
 
@@ -5522,7 +5522,9 @@ print(traffic_df)
 
         <div align="center">
 
-        $$\displaystyle \begin{gathered} z = \displaystyle\sum(\text{입력값} \times \text{가중치}) + \text{편향} \cr \text{출력} = \text{활성화함수}(z) \end{gathered}$$
+        $$\displaystyle z = \sum(\text{입력값} \times \text{가중치}) + \text{편향}$$
+
+        $$\displaystyle \text{출력} = \text{활성화함수}(z)$$
 
         </div>
 
