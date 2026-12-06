@@ -1869,9 +1869,13 @@ sns.pairplot(data)
 
 - 상관계수(Pearson Correlation Coefficient, r)란?
     - **"두 변수가 단위와 관계없이 얼마나 일정한 직선(선형) 방향으로 함께 움직이는가?"**
-    ```math
-    r = \frac{cov(x,y)}{s_x \cdot s_y} = \frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{(n-1) \cdot s_x \cdot s_y}
-    ```
+
+    <div align="center">
+
+    $$\displaystyle r = \frac{cov(x,y)}{s_x \cdot s_y} = \frac{\sum(x_i - \bar{x})(y_i - \bar{y})}{(n-1) \cdot s_x \cdot s_y}$$
+
+    </div>
+
     - 값의 범위: −1.0 ≤𝑟≤+1.0
         - 𝑟>0: 양의 상관(한쪽이 커지면 다른 쪽도 커짐)
         - 𝑟<0: 음의 상관(한쪽이 커지면 다른 쪽은 작아짐)
@@ -1916,14 +1920,22 @@ sns.pairplot(data)
     - R² 값(결정계수)
         - SSE (Sum of Squares Error, 오차 변동 = 잔차 제곱합):<br>
         우리 모델이 만든 회귀선($\hat{y}$)이 실제 값($y$)과 얼마나 차이 나는가?
-        ```math
-        SSE = \sum(y - \hat{y})^2
-        ```
+
+        <div align="center">
+
+        $$\displaystyle SSE = \sum(y - \hat{y})^2$$
+
+        </div>
+
         - SST (Total Sum of Squares, 총 변동):<br>
         데이터들이 원래 평균($\bar{y}$)에서 얼마나 흩어져 있는가?
-        ```math
-        SST = \sum(y - \bar{y})^2
-        ```
+
+        <div align="center">
+
+        $$\displaystyle SST = \sum(y - \bar{y})^2$$
+
+        </div>
+
         - $$R^2 = 1 - \frac{SSE}{SST}$$
         - 회귀 모델이 데이터를 얼마나 잘 설명하는지를 나타낸다.
         - 값의 범위는 0~1이며, 1에 가까울수록 회귀모델이 데이터를 잘 설명한다.
@@ -3083,9 +3095,13 @@ df_mission
         - 실제 데이터 포인트와 회귀 직선 간의 **오차 제곱합(Residual Sum of Squares, RSS)** 을 최소화하는 최적의 w와 b를 구하는 단순 선형 회귀의 표준 학습 방식이다.
     - MSE(Mean Squared Error)
         - 모든 데이터 점과 직선 사이의 거리(오차)를 제곱한 뒤, 이들의 평균을 낸 값이다.(이 값이 0에 가까울수록 좋은 모델이다.)
-        ```math
-        MSE = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2
-        ```
+
+        <div align="center">
+
+        $$\displaystyle MSE = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+
+        </div>
+
     - $y_i$ : 실제 점수(데이터 값)
     - $\hat{y}_i$ : 모델이 예측한 점수(직선 값)
     - $y$ : 데이터의 개수
@@ -3831,35 +3847,51 @@ print(df_results)
         » FN = 10명(암 환자 40명 중 10명을 암이 아니라고 잘못 예측)
 - 정확도(Accuracy)
     - 정확도는 모델이 올바르게 예측한 비율을 의미한다.
-    ```math
-    Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)
-    ```
+
+    <div align="center">
+
+    $$\displaystyle Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)$$
+
+    </div>
+
     - 장점: 전체적인 예측 성능을 간단히 측정할 수 있다.
     - 단점: **데이터의 클래스 불균형(Positive와 Negative의 비율이 크게 차이날 때)에서 신뢰도가 낮아질 수 있다.**
     - 예시<br>
     암진단에서 대부분의 환자가 건강(99%)이라면, 모델이 항상 "건강"이라고 예측해도 99% 정확도를 얻을 수 있지만 이는 의미있는 성능이 아니다.
 - 정밀도(Precision)
     - 정밀도는 모델이 Positive로 예측한 것들 중에서 실제로 Positive인 비율이다.
-    ```math
-    Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)
-    ```
+
+    <div align="center">
+
+    $$\displaystyle Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
+
+    </div>
+
     - 장점: False Positive를 줄이는 데 중점을 둔다.<br>
     예: 스팸 필터링에서 정밀도가 높을수록, 스팸이 아닌 이메일을 스팸으로 잘못 분류할 가능성이 낮아진다.
     - 단점: **Positive 데이터를 놓칠 수 있다(Recall이 낮아질 수 있다).**
 - **재현율**(Recall, Sensitivity, TPR)
     - **재현율은 실제 Positive 중에서 모델이 Positive로 올바르게 예측한 비율이다.**
-    ```math
-    Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)
-    ```
+
+    <div align="center">
+
+    $$\displaystyle Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
+
+    </div>
+
     - 보안 쪽에서는 재현율을 기준으로 보는 경우가 많다.
     - 장점: False Negative를 줄이는 데 중점을 둔다.<br>
     예: **암 진단 모델에서 재현율이 높으면, 암환자를 놓칠 확률이 낮아진다(정밀도가 낮아진다).**
     - 단점: Positive로 예측하는 경향이 커져 정밀도가 낮아질 수 있다.
 - F1-Score
     - 정밀도(Precision)와 재현율(Recall)의 조화 평균(Harmonic Mean)으로, 두 지표의 균형을 평가한다.
-    ```math
-    F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\%)
-    ```
+
+    <div align="center">
+
+    $$\displaystyle F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\%)$$
+
+    </div>
+
     - 장점: 정밀도와 재현율 중 어느 하나에 치우치지 않고, 종합적인 성능 평가를 할 수 있다.
     - 단점: **클래스 불균형이 심한 데이터에서는 추가적인 분석이 필요하다.**
 - 지표선택기준
@@ -4417,7 +4449,11 @@ Manifold Approximation and Projection)
     3. 클러스터 중심 재계산(Update)
         - 각 클러스터에 속한 데이터 포인트들의 평균 위치를 계산하여 새로운 클러스터 중심으로 설정한다.<br>
 
-        $$\text{새로운 중심} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+        <div align="center">
+
+        $$\displaystyle \text{새로운 중심} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+
+        </div>
 
         여기서 $x_i$는 클러스터 내 데이터 포인트, $n$은 데이터 포인트의 개수
     4. 반복
@@ -4566,15 +4602,19 @@ Manifold Approximation and Projection)
 - 클러스터 품질 평가는 클러스터링 결과가 얼마나 잘 나왔는지 평가하는 과정이다.<br>
 K-Means 알고리즘에서 클러스터 품질을 평가하려면<br>
 → 클러스터 내 데이터 응집도와 클러스터 간 분리도를 확인해야 한다.
-- **실루엣점수(Silhouette Score)**
+- **실루엣 점수(Silhouette Score)**
     - 엘보우 기법보다 군집 내부와 외부의 구조를 더 정밀하게 평가하는 지표이다.
     - 클러스터의 응집도와 분리도를 동시에 평가할 수 있는 강력한 지표이다.
     - K-Means의 품질을 판단하는 데 유용하다.
     - 실루엣 점수는 데이터 포인트가 자신의 클러스터와 얼마나 잘 응집되어 있고, 다른 클러스터와 얼마나 잘 분리되어 있는지를 나타낸다.
     - 계산 공식(각 데이터 포인트 $i$에 대해)
-        ```math
-        s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}
-        ```
+
+        <div align="center">
+
+        $$\displaystyle s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$
+
+        </div>
+
         - $a(i)$: 데이터 포인트 $i$와 같은 클러스터내 다른 포인트간의 평균 거리(응집도)
         - $b(i)$: 데이터 포인트 $i$와 가장 가까운 다른 클러스터 포인트들 간의 평균 거리(분리도)
         - $s(i)$의 값 범위: -1 ≤ $s(i)$ ≤ 1
@@ -4585,9 +4625,13 @@ K-Means 알고리즘에서 클러스터 품질을 평가하려면<br>
         - **$s(i)$가 음수** : 데이터 포인트가 잘못된 클러스터에 속했을 가능성이 높다.
     - 전체 실루엣 점수
         - 데이터셋 전체의 실루엣 점수는 모든 데이터 포인트의$s(i)$ 값 평균으로 계산된다.<br>
-        ```math
-        S = \frac{1}{n} \sum_{i=1}^{n} s(i)
-        ```
+
+        <div align="center">
+
+        $$\displaystyle S = \frac{1}{n} \sum_{i=1}^{n} s(i)$$
+
+        </div>
+
         **$S$가 1에 가까울수록 클러스터링이 잘 되었다고 평가**한다.
     - 실무에서는 25% ~ 50%만 되어도 좋은 결과라고 여긴다.
 - 실루엣 점수를 활용한 K 값 선택
@@ -5286,12 +5330,12 @@ print(traffic_df)
 - 활성화 함수 적용
     - 계산된 총합 $S$를 활성화 함수에 입력하여 출력 값을 결정한다.
 - 퍼셉트론에서는 총합이 임계값을 넘으면 1, 그렇지 않으면 0을 출력한다.
-    ```math
-    y = \begin{cases}
-    1 & \text{if } S > \text{임계값} \\
-    0 & \text{if } S \le \text{임계값}
-    \end{cases}
-    ```
+
+    <div align="center">
+
+    $$\displaystyle y = \begin{cases} 1 & \text{if } S > \text{임계값} \\ 0 & \text{if } S \le \text{임계값} \end{cases}$$
+
+    </div>
 
 ##### 퍼셉트론의 학습
 
@@ -5475,12 +5519,13 @@ print(traffic_df)
         가중치(Weight)와 편향(Bias) 값을 사용하여 데이터를 변환한다.
         - 각 연결에는 가중치가 부여되고, 뉴런은 가중치와 입력값을 곱한 후 이를 더한 결과를 활성화 함수
         (Activation Function)에 전달한다.
-        ```math
-        \begin{gathered}
-        z = \displaystyle\sum(\text{입력값} \times \text{가중치}) + \text{편향} \\
-        \text{출력} = \text{활성화함수}(z)
-        \end{gathered}
-        ```
+
+        <div align="center">
+
+        $$\displaystyle \begin{gathered} z = \displaystyle\sum(\text{입력값} \times \text{가중치}) + \text{편향} \\ \text{출력} = \text{활성화함수}(z) \end{gathered}$$
+
+        </div>
+
     - 활성화 함수(Activation Function)
         - 활성화 함수는 은닉층의 출력을 비선형(non-linear)으로 변환하여 복잡한 패턴을 학습할 수 있게 한다.
         - 대표적인 활성화 함수
@@ -5593,9 +5638,13 @@ print(traffic_df)
 ##### MSE (Mean Squared Error)
 
 - MSE는 예측 값과 실제 값의 차이를 제곱하여 평균을 구한 값<br>
-    ```math
-    MSE = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2
-    ```
+
+    <div align="center">
+
+    $$\displaystyle MSE = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2$$
+
+    </div>
+
     - ${y}_i$ : 실제 값
     - $\hat{y}_i$ : 모델의 예측 값
     - $n$ : 데이터의 개수
@@ -5605,9 +5654,13 @@ print(traffic_df)
 ##### Cross-Entropy Loss
 
 - Cross-Entropy는 분류 문제에서 모델이 출력한 확률 분포와 실제 레이블의 차이를 측정한다.
-    ```math
-    Loss = -\frac{1}{n} \sum_{i=1}^{n} y_i \log(\hat{y}_i)
-    ```
+
+    <div align="center">
+
+    $$\displaystyle Loss = -\frac{1}{n} \sum_{i=1}^{n} y_i \log(\hat{y}_i)$$
+
+    </div>
+
     - ${y}_i$ : 실제레이블(0 또는1)
     - $\hat{y}_i$ : 모델이 예측한 확률 값
     - $n$ : 데이터의 개수
@@ -5646,15 +5699,23 @@ print(traffic_df)
     - 이 과정은 체인 룰(Chain Rule)을 사용하여 이루어진다.<br>
     » 체인 룰: **복잡한 함수의 미분을 계산할 때, 각 단계별 미분 값을 곱하는 방법**<br>
     예를 들어, 손실 함수 $L$이 활성화 함수 $f$와 가중치 $w$에 의해 결정된다면<br>
-    ```math
-    \frac{\partial L}{\partial w} = \frac{\partial L}{\partial f} \cdot \frac{\partial f}{\partial w}
-    ```
+
+    <div align="center">
+
+    $$\displaystyle \frac{\partial L}{\partial w} = \frac{\partial L}{\partial f} \cdot \frac{\partial f}{\partial w}$$
+
+    </div>
+
     - 각 뉴런의 출력에 대한 손실의 변화량(기울기)을 계산하고, 이를 다음 층으로 전달한다.
 4. 가중치 업데이트
     - 경사 하강법(Gradient Descent)을 사용하여 가중치를 조정한다.
-        ```math
-        w_{\text{new}} = w_{\text{old}} - \eta \cdot \frac{\partial L}{\partial w}
-        ```
+
+        <div align="center">
+
+        $$\displaystyle w_{\text{new}} = w_{\text{old}} - \eta \cdot \frac{\partial L}{\partial w}$$
+
+        </div>
+
         - $w$: 가중치
         - $\eta$: 학습률(Learning Rate)
         - $\frac{\partial L}{\partial w}$: 손실 함수의 가중치에 대한 기울기
@@ -6153,9 +6214,13 @@ plt.show()
    3. **출력층**: 출력 뉴런 수는 클래스 수와 동일하며(예: 클래스가 3개면 뉴런 수 3개), `Softmax` 활성화 함수를 사용해 각 클래스에 대한 확률 계산
 3. **모델 훈련**
    1. **손실 함수**: 다중 분류 문제에서는 `Categorical Crossentropy` 손실 함수 사용
-     ```math
-     Loss = -\sum_{i} y_i \log(\hat{y}_i)
-     ```
+
+     <div align="center">
+
+     $$\displaystyle Loss = -\sum_{i} y_i \log(\hat{y}_i)$$
+
+     </div>
+
      - $y_i$: 실제 값(원-핫 벡터)
      - $\hat{y}_i$: 모델의 예측 확률
    2. **옵티마이저**: Gradient Descent 기반 알고리즘(예: `Adam`)을 사용하여 가중치 업데이트
