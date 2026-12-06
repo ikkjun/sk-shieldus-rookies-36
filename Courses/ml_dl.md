@@ -3850,7 +3850,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)$$
+    $$\displaystyle Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\\%)$$
 
     </div>
 
@@ -3863,7 +3863,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
+    $$\displaystyle Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\\%)$$
 
     </div>
 
@@ -3875,7 +3875,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
+    $$\displaystyle Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\\%)$$
 
     </div>
 
@@ -3888,7 +3888,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\%)$$
+    $$\displaystyle F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\\%)$$
 
     </div>
 
