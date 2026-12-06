@@ -5333,7 +5333,7 @@ print(traffic_df)
 
     <div align="center">
 
-    $$\displaystyle y = \left\{ {1 \quad \text{if } S > \text{임계값} \atop 0 \quad \text{if } S \le \text{임계값}} \right.$$
+    $$\displaystyle y = \left\lbrace {1 \quad \text{if } S \gt \text{임계값} \atop 0 \quad \text{if } S \le \text{임계값}} \right.$$
 
     </div>
 
