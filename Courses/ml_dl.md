@@ -4417,9 +4417,7 @@ Manifold Approximation and Projection)
     3. 클러스터 중심 재계산(Update)
         - 각 클러스터에 속한 데이터 포인트들의 평균 위치를 계산하여 새로운 클러스터 중심으로 설정한다.<br>
 
-        ```math
-        \text{새로운 중심} = \frac{1}{n} \sum_{i=1}^{n} x_i
-        ```
+        $$\text{새로운 중심} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
 
         여기서 $x_i$는 클러스터 내 데이터 포인트, $n$은 데이터 포인트의 개수
     4. 반복
