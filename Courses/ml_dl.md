@@ -5333,7 +5333,7 @@ print(traffic_df)
 
     <div align="center">
 
-    $$\displaystyle y = \begin{cases} 1 & \text{if } S > \text{임계값} \\ 0 & \text{if } S \le \text{임계값} \end{cases}$$
+    $$\displaystyle y = \begin{cases} 1 & \text{if } S > \text{임계값} \cr 0 & \text{if } S \le \text{임계값} \end{cases}$$
 
     </div>
 
@@ -5522,7 +5522,7 @@ print(traffic_df)
 
         <div align="center">
 
-        $$\displaystyle \begin{gathered} z = \displaystyle\sum(\text{입력값} \times \text{가중치}) + \text{편향} \\ \text{출력} = \text{활성화함수}(z) \end{gathered}$$
+        $$\displaystyle \begin{gathered} z = \displaystyle\sum(\text{입력값} \times \text{가중치}) + \text{편향} \cr \text{출력} = \text{활성화함수}(z) \end{gathered}$$
 
         </div>
 
