@@ -13,7 +13,8 @@
 | 도메인 | 과정명 | 학습 기간 | 상태 | 핵심 학습 키워드 |
 | :--- | :--- | :---: | :---: | :--- |
 | 💻 **Programming** | [**생성형 AI 활용을 위한 파이썬**](./Courses/python_basic.md) | `2026.11.05 ~ 11.11` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Python Syntax` `Data Types` `Functions` `Class` |
-| 🧠 **ML / DL** | [**생성형 AI 활용을 위한 머신러닝/딥러닝**](./Courses/ml_dl.md) | `2026.11.12 ~ 11.25` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `웹 크롤링` `데이터 전처리` |
+| 🧠 **ML / DL** | [**생성형 AI 활용을 위한 머신러닝/딥러닝**](./Courses/ml_dl.md) | `2026.11.12 ~ 11.25` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `웹 크롤링` `데이터 전처리` |
+| 🛡️ **Network Security** | [**네트워크 보안**](./Courses/network_security.md) | `2026.12.07 ~` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `네트워크 주소` `전송모드` `ARP` `DNS` `트래픽 흐름` |
 
 ---
 
@@ -36,4 +37,4 @@
 | 🐍 **Programming** | [**일잘러의 AI 활용을 위한 파이썬**](./Courses/python_review.md)<br><sub>Python 기초부터 AI 자동화까지</sub> | `2026.12.05` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Python 기초` `OpenAI API` `CSV·Pandas` `AI 자동화` |
 | 🔐 **Security** | [**알아두면 쓸 데 있는 보안용어**](./Courses/security-terms.md)<br><sub>정보보호의 기본 개념과 보안 용어 정리</sub> | `2026.12.06` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `정보보호 기초` `네트워크 보안` `생성형 AI 보안` `클라우드 보안` `웹 보안` |
 | 🛡️ **Security** | [**정보보안 기초**](./Courses/information-security-basics.md)<br><sub>정보보호 관리체계부터 침해사고 조사까지</sub> | `2026.12.06` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `보안 3요소` `ISMS-P` `개인정보보호법` `침해사고 대응` `로그 분석` |
-| 🌐 **Network** | [**클라우드 엔지니어를 위한 IP 네트워크**](./Courses/ip-network-for-cloud-engineers.md)<br><sub>IP 주소 체계부터 NAT·VPN까지</sub> | `2026.12.06` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `IP Class` `서브넷·CIDR` `Public·Private IP` `라우팅` `NAT` `VPN` |
+| 🌐 **Network** | [**클라우드 엔지니어를 위한 IP 네트워크**](./Courses/ip-network-for-cloud-engineers.md)<br><sub>IP 주소 체계부터 NAT·VPN까지</sub> | `2026.12.06` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `IP Class` `서브넷·CIDR` `Public·Private IP` `라우팅` `NAT` `VPN` |
