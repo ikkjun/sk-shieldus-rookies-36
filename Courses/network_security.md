@@ -8,6 +8,22 @@
     - [계층별 장비](#3-계층별-장비)
     - [DNS(Domain Name System)](#4-dnsdomain-name-system)
     - [트래픽 흐름](#5-트래픽-흐름)
+2. [TCP/IP 프로토콜 분석](#02-tcpip-프로토콜-분석)
+    - [OSI 7 참조모델](#1-osi-7-참조모델)
+    - [TCP/IP 프로토콜 스택](#2-tcpip-프로토콜-스택)
+    - [TCP](#3-tcptransmission-control-protocol)
+    - [UDP](#4-udpuser-datagram-protocol)
+    - [IP](#5-ipinternet-protocol)
+    - [ICMP](#6-icmpinternet-control-message-protocol)
+    - [LAN과 Ethernet Frame](#7-lan과-ethernet-frame)
+    - [ARP](#8-arpaddress-resolution-protocol)
+3. [Sniffing 환경구성과 Wireshark](#03-sniffing-환경구성과-wireshark)
+    - [패킷 수집·분석 도구](#1-패킷-수집분석-도구)
+    - [Sniffing 환경구성](#2-sniffing-환경구성)
+    - [Wireshark 필터](#3-wireshark-필터)
+    - [Statistics 메뉴](#4-statistics-메뉴)
+    - [파일 집합으로 수집](#5-파일-집합으로-수집)
+    - [TShark 커맨드라인 수집](#6-tshark-커맨드라인-수집)
 
 ---
 
@@ -390,7 +406,7 @@ OSI 7 Layer
     239.255.255.250       01-00-5e-7f-ff-fa     정적   ← Multicast (Device discovery)
     255.255.255.255       ff-ff-ff-ff-ff-ff     정적   ← Local Broadcast
 ```
-    
+
 #### 주소 정리
 
 - 우리 컴퓨터는 세 가지 유형의 주소가 세팅되어 있다. 이는 운영체제가 설치되면서 기본적으로 설정된다.
@@ -425,12 +441,17 @@ OSI 7 Layer
 - **ARP Cache Table**: IP 주소와 MAC 주소의 대응 관계를 저장한 테이블
     - 확인 명령어: `arp -a`
     - 매 패킷 전송마다 ARP를 반복하면 비효율이 크므로, 운영체제는 조회된 IP ↔ MAC 대응 관계를 ARP Cache Table(`arp -a`)에 저장하고 우선 참조한다.
+    - ARP Cache Table의 차이점
+        - 동적: arp 프로토콜을 통해서 목적지 MAC Address 정보를 취득했다.
+        - 정적: 관리자나 사용자, 운영체제가 수동으로 설정했다.
 
-        | 구분 | 동적 (Dynamic) | 정적 (Static) |
-        | --- | --- | --- |
-        | 등록 주체 | ARP 통신을 통한 자동 학습 | OS 기본 등록(브로드캐스트·멀티캐스트 주소) 또는 관리자 수동 설정 |
-        | 휘발성 | 있음 (전원 OFF → ON 시 삭제) | 없음 (비휘발성·영구성) |
-        | Aging Time | 적용 (미사용 시 자동 삭제 · Windows 11 기준 15~45초, 평균 30초) | 미적용 |
+    | 구분 | 동적 (Dynamic) | 정적 (Static) |
+    | --- | --- | --- |
+    | 등록 주체 | ARP 통신을 통한 자동 학습 | OS 기본 등록(브로드캐스트·멀티캐스트 주소) 또는 관리자 수동 설정 |
+    | 휘발성 | 있음 (전원 OFF → ON 시 삭제) | 없음 (비휘발성·영구성) |
+    | Aging Time | 적용 (미사용 시 자동 삭제 · Windows 11 기준 15~45초, 평균 30초) | 미적용 |
+    
+    → Cache Table의 일반적인 특징
 
     - 실행 결과
         ```
@@ -451,10 +472,8 @@ OSI 7 Layer
 
 #### 게이트웨이 역할과 주소 선택 규칙
 
-게이트웨이(Gateway)는 망과 망을 연결해 외부망으로 나가는 출구 역할을 하는 장비(라우터, 멀티레이어 스위치, 소규모 망의 방화벽 등)이다.
-
-- 기능: 망(3.0)과 망(5.0)을 연결시켜 준다.
-- 장비: 라우터, 멀티레이어 스위치, 게이트웨이(e.g. `방화벽`)
+- 기능: 망(3.0)과 망(5.0)을 연결시켜 외부망으로 나가는 출구 역할을 하는 장비이다.
+- 게이트웨이로 사용할 수 있는 장비: 라우터, 멀티레이어 스위치, 게이트웨이(e.g. `방화벽`)
 - 목적지가 외부망을 경우 게이트웨이를 사용한다.
 - 사용 시점: 목적지가 외부망일 때만 사용한다. 외부망 통신이 전혀 없는 완전한 내부망 전용 환경이라면 게이트웨이 주소를 설정하지 않아도 내부망 통신(`1.10 ↔ 1.20`)은 정상 동작한다.
 - 다중 출구 선택: 동일 망에 출구가 `192.168.1.254`와 `192.168.1.253` 두 개 있다면, Default Gateway에 입력한 주소가 외부로 나가는 출구로 선택된다.
@@ -602,6 +621,11 @@ Vlan    Mac Address       Type        Ports
 ```
 `MAC Address Table`은 약 90%를 스위치가 통과 트래픽을 보고 동적(`DYNAMIC`)으로 자동 학습하며, 나머지 약 10%는 보안 이슈 대응 등을 위해 관리자가 정적으로 관리한다.
 
+- MAC Address Table, Routing table과 ARP cache table의 구성 차이점
+    - MAC Address Table: MAC address : 출구번호
+    - Routing table = IP address : 출구 번호
+    - ARP cache table = IP address : MAC address
+
 #### Router
 
 - Router(3계층 장비): 경로 DB인 Routing Table(목적지 IP address : 출구 번호)을 참조한다. 경로가 있으면 Forwarding, 없으면 Drop(폐기)한다. 라우팅 테이블에도 브로드캐스트·멀티캐스트 주소는 등록되지 않으므로 라우터는 브로드캐스트·멀티캐스트 패킷을 폐기(Drop)한다.
@@ -644,8 +668,8 @@ Vlan    Mac Address       Type        Ports
 | 구분 | 등급 | 경로 DB | 유니캐스트 처리 | 브로드·멀티캐스트 처리 | 특징 |
 | --- | --- | --- | --- | --- | --- |
 | Hub (L1) | 하 | 없음 | Flooding | Flooding | 오버헤드 최대 |
-| Switch (L2) | 중 | MAC Address Table | 등록 → Forwarding / 미등록 → Flooding | Flooding | 전달 효율 우수 · 사내망 전달에 적합 |
-| Router (L3) | 상 | Routing Table | 등록 → Forwarding / 미등록 → Drop | Drop (폐기) | 외부망 연결 · 필터 제어(`Drop`) · Media Translation |
+| Switch (L2) | 중 | MAC Address Table | MAC Address Table에 목적지 정보가 있으면 → Forwarding <br> MAC Address Table에 목적지 정보가 없으면 → Flooding | Flooding | 전달 효율 우수 · 사내망 전달에 적합 |
+| Router (L3) | 상 | Routing Table | 경로 DB에 있으면 등록 → Forwarding <br> 경로 DB에 없으면 → Drop | Drop (폐기) | 외부망 연결 · 필터 제어(`Drop`) · Media Translation |
 
 #### 정적 라우팅(C/S)과 양방향 통신
 
@@ -721,11 +745,20 @@ PC A(192.168.1.10) — ROUTER-1(R1) — ROUTER-3(실습 R2) — PC C(192.168.5.1
 
 #### Media Translation ★
 
+- 목적지가 외부망으로 전달할 때 적용된다.
 - 3계층 이상의 장비에서 처리
 - 패킷이 출발지에서 목적지까지 가는 동안 3계층 장비를 거칠 때마다 L2 헤더(프레임 헤더)를 변경
     - 3계층 주소(IP 주소): 변환 없음
     - 2계층 주소: 스위칭 환경에 따라 변환
 - 송신지에서 수신지까지 3계층 변함이 없음. 2계층 주소가 계속 변함.
+- **바뀌는 것은 L2 헤더, 바꾸는 장비는 L3 장비(라우터)이다.**
+    - ❶ 프레임을 받으면 L2 헤더를 벗겨 낸다(역캡슐화).
+    - ❷ L3 헤더의 목적지 IP로 라우팅 테이블을 보고 출구 인터페이스와 next-hop을 결정한다.
+    - ❸ 나가는 링크에 맞는 새 L2 헤더를 붙여 내보낸다.
+        - 송MAC: 라우터의 출구 인터페이스 MAC
+        - 수MAC: next-hop(다음 라우터 또는 최종 호스트)의 MAC(ARP로 알아낸다)
+- "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, HDLC/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
+- L2 스위치는 MAC 테이블을 보고 프레임을 해당 포트로 전달할 뿐 헤더를 바꾸지 않는다. 그래서 같은 네트워크 안에서는 Media Translation이 일어나지 않는다.
     
 ##### 외부망 통신 시 최초 목적지 MAC 결정 원리
 
@@ -870,11 +903,15 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 
 - **내부망 트래픽 흐름**
     1. DNS를 이용하여 **수신지 IP 주소 조회**
+        - IP 주소 알아내는 방법
         - ⓐ DNS 캐시 조회 (`ipconfig /displaydns`)
         - ⓑ Hosts 파일 조회 (`\windows\system32\drivers\etc\hosts`)
-        - ⓒ DNS 서버 이용 (DNS Request/Response)
+        - ⓒ DNS 서버 이용 (DNS Request/Response)<br>
+
+        → IP 주소를 조작하여 위조 사이트로 연결시킬 수 있다.
     2. 송신자 서브넷 마스크를 이용하여 수신지가 **내부망**/외부망에 존재하는지 확인
         - `192.168.1.10 & 255.255.255.0 = 192.168.1.0`, `192.168.1.20 & 255.255.255.0 = 192.168.1.0` → 같으므로 내부망
+        - 내부망: 송신지와 수신지의 네트워크 ID가 동일한 경우
     3. **수신지 MAC 주소 조회**
         - ARP 캐시 조회 (`arp -a`)
         - 없으면 ARP Request/Reply 이용 → ARP 캐시 테이블에 `192.168.1.20 1111.2222.2222` 저장
@@ -883,16 +920,840 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
         | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
         | --- | --- | --- | --- | --- | --- | --- |
         | 1111.2222.2222 | 1111.2222.3333 | 192.168.1.10 | 192.168.1.20 | 50030 | 80 | Get /www.test.com |
-
+    - 1~4단계 명령 작업을 누가 하는가? 내 컴퓨터의 운영체제
 - **외부망 트래픽 흐름**
+    - 라우터가 있다는 것은 망이 분리되었다는 의미이다.
     1. DNS를 이용하여 수신지 IP 주소 조회 (내부망과 동일) → `172.16.2.10`
     2. 송신자 서브넷 마스크를 이용하여 수신지가 내부망/**외부망**에 존재하는지 확인
         - `192.168.1.10 & 255.255.255.0 = 192.168.1.0`, `172.16.2.10 & 255.255.255.0 = 172.16.2.0` → 다르므로 외부망
+        - 외부망이면 게이트웨이를 이용해야 한다!
     3. **GateWay의 MAC 주소 조회**
-        - ARP 캐시 조회 → `192.168.1.1 4444.5555.6666`
+        - ARP 캐시 테이블 조회 → `192.168.1.1 4444.5555.6666`
         - 없으면 ARP Request/Reply 전송
     4. **Media Translation** 방법으로 수신지로 트래픽 전송
 
         | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
         | --- | --- | --- | --- | --- | --- | --- |
         | 4444.5555.6666 | 1111.2222.3333 | 192.168.1.10 | 172.16.2.10 | 50030 | 80 | Get /www.test.com |
+
+---
+
+## 02. TCP/IP 프로토콜 분석
+
+### 1) OSI 7 참조모델
+
+- ISO(국제 표준 기구)가 서로 다른 시스템 간의 통신을 허용하기 위해 만든 모델이다(OSI: Open System Interconnection).
+- OSI 참조모델은 네트워크가 제공하는 기능을 7개의 계층으로 나누어 식별한다.
+    ```
+                     InterConnection(상호연결)
+         [A] <-------------------------------------> [B]
+     Open System                                 Open System
+    (개방형 시스템)                              (개방형 시스템)
+    ```
+- 원격 접속을 허용해 놓은 것이 개방형시스템이다.
+- 두 시스템간에 원격으로 데이터를 주고받기 위해서는 7개의 통신 기능이 필요하다. 이를 정리해 놓은 것이 OSI 참조모델이다.
+
+
+| 계층 | 이름 | 주요 기능 | 구분 |
+| --- | --- | --- | --- |
+| 7 | Application | User Interface (UI) 제공<br>- 특정 서비스를 사용하기 위해 제공받는 프로그램(e.g. `gmail`, `chrome` 등). **UI 통해 전송할 데이터가 생성**된다.<br>- UI를 통해 데이터 생성(e.g. `HTTP`, `FTP`, `Telnet`, `SMTP` 등) | 상위 3계층 (Software 기능) |
+| 6 | Presentation | - Code 변환(부호화, encoding): 이진화 시키는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). 부호화는 항상 필수다.<br>- 압축(Compression): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
+| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지<br>- 서비스 개시: 인증(ID/PW를 확인 후 인증값 발급)<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- 온라인 상에서 지속적 인증: HTTP → stateless<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· HTTP는 이전 요청을 기억하지 않으므로(stateless) 요청마다 사용자를 다시 확인해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 인증값에 만료 시간을 두어 세션하이재킹으로부터 보호한다.<br>- 서비스 해지: 인증값 만료 | 상위 3계층 |
+| 4 | Transport | - End-to-End 사이에 가상회선(Virtual Circuit) 설정, 유지, 해지<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화되었다. | 중계 계층 (Middleware 기능) |
+| 3 | Network | - 최적 경로 선정(**Routing**): 3계층의 주요 기능이다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 최적 경로 | 하위 3계층 (Hardware 기능) |
+| 2 | Data Link | - **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- LAN(Local Area Network): 공유 장비(스위치, 허브)를 이용해서 데이터를 전달하는 구간이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 해결안: 공유 매체 접근 제어 기술(CSMA/CD)<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CD: 유선 LAN card(PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· CSMA/CD 기술이 장착된 LAN card를 ethernet card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· ethernet card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CA: 무선 LAN card에 들어 있다.<br>- **부계층**: LLC(Logical Link Control → 오류 제어) + MAC(Media Access Control → 매체 접근 제어; CSMA) <br>- **ethernet LAN Card의 기능**: CSMA/CD, 오류 검출<br>- 예시: `스위치` | 하위 3계층 |
+| 1 | Physical | 전기적, 기계적, 기능적, 절차적인 수단 제공.<br>데이터를 오류 없이 제공하기 위해 실제 데이터 전송할 때 사용하는 하드웨어를 규격화시킨 것. | 하위 3계층 |
+
+Q. pc는 몇 계층 장비인가?
+A. 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다.<br>
+OSI Layer는 수평적으로 보지 말고 수직적으로 봐야 한다. 상위 계층은 하위 계층의 기능을 제공할 수 있다.
+
+- **Payload & Encapsulation**
+    - 원본 데이터(Data) → TCP 헤더(송신/목적지 Port) 추가 = **Segment** → IP 헤더(송신/목적지 IP) 추가 = **Packet** → Ethernet 헤더(목적지/송신 MAC) + CRC(Trailer) 추가 = **Frame** → 네트워크 어댑터 카드
+    - 각 단계에서 헤더 뒤에 붙은 상위 계층 데이터를 Payload라고 한다.
+
+    ```
+                                                                      +---------+
+                                                                      |   data  |        Data
+                                                                      +---------+
+                                                                           |
+                                                                           v
+                                              +---------+---------+---+---------+
+                                              | SrcPort | DstPort |...| Payload |        Segment(DataStream)
+                                              +---------+---------+---+---------+
+                                              |<---- TCP Header ----->|
+                                                               |
+                                                               v
+                          +-------+-------+---+---------------------------------+
+                          | SrcIP | DstIP |...|             Payload             |        Packet(Datagram)
+                          +-------+-------+---+---------------------------------+
+                          |<--- IP Header --->|
+                                                     |
+                                                     v
+    +--------+--------+---+-----------------------------------------------------+-----+
+    | DstMAC | SrcMAC |...|                       Payload                       | CRC |  Frame
+    +--------+--------+---+-----------------------------------------------------+-----+
+    |<- Ethernet Header ->|                                                     Trailer
+              |
+              v
+    +---------------------------------------------------------------------------------+
+    |                               Network Adapter Card                              |
+    +---------------------------------------------------------------------------------+
+    ```
+    - DstMAC | SrcMAC: 순서 주의
+    - Service programme이 원본데이터(data)를 만든다. 
+    - TCP나 IP 헤더는 4, 3계층이므로 OS가 생성한다.
+    - Ethernet 헤더는 LAN card가 만든다.
+
+- 데이터
+    - 원본 데이터
+    - 제어 데이터: 주소 정보를 비롯한 기타 데이터
+        - 헤더(Header): 원본 데이터 앞에 붙는 제어 데이터
+        - 트레일러(Trailer): 원본 데이터 뒤에 붙는 제어 데이터
+    - 송신 데이터 = 원본 데이터(편지지) + 제어 데이터(편지지에 동봉되는 내용)
+
+- **통신 기능**
+    - **Encapsulation(캡슐화)**: 송신자 측에서 상위 계층에서 하위 계층으로 내려가며 제어정보(헤더)를 추가한다.
+        - Data Link 계층은 헤더 외에 FCS(Trailer)도 붙인다.
+        - 헤더를 추가하는 과정에서 캡슐화가 진행된다.
+    - **De-encapsulation(역캡슐화)**: 수신자 측에서 하위 계층에서 상위 계층으로 올라가며 제어정보(헤더)를 제거한다.
+        
+    - 근원지 → 라우터 → 목적지 흐름: 근원지는 L7~L1까지 캡슐화하고, 중간 라우터는 L1~L3까지만 열어 보고 다시 내려보내며, 목적지는 L1~L7까지 역캡슐화한다.
+    - 중계장비를 7계층 장비를 둬도 된다. (o, x)<br>
+        o. 7계층은 라우터 기능 가지고 있으므로 가능은 하다. 하지만 송신지부터 수신지까지 전송되는 데 딜레이가 많이 발생할 수 있다.
+
+- **통신 모델과 Protocol**
+
+    | 통신체계 | 프로토콜 종류 | 용도 |
+    | --- | --- | --- |
+    | TCP/IP | HTTP, Telnet, TCP, UDP... | 미국방성에서 만든 통신 모델. 인터넷과 LAN에서 사용 |
+    | IPX/SPX | IPX, SPX, NPC... | Novel사의 Netware 시스템에서 사용 |
+    | AppleTalk | DDP, RTMP, ATP... | Apple사 제품의 LAN에서 사용 |
+    | DECnet | DPR, NSP, SCP... | 구 DEC사의 미니컴퓨터에서 사용 |
+    | XNS | IDP, SPP, PEP... | Xerox사의 네트워크에 사용 |
+
+    - 상업적 통신 모델(특정 회사에서 자사망을 운영하기 위해 만든 모델): IPX/SPX, AppleTalk, DECnet, XNS
+    - 비상업적 통신 모델: TCP/IP
+    - 인터넷이라고 하는 대중망은 상업적 통신모델을 사용하면 안 된다. HTTP, Telnet, TCP, UDP는 TCP/IP망에서 제공하는 프로토콜이다.
+
+- **통신규약(Protocol)**
+    - 독점적 프로토콜(Vendor-Specific Protocols)
+        - 특정 업체에서 프로토콜을 개발한다.
+        - 타 프로토콜과 호환되지 않는다.
+        - 예) SNA, IPX/SPX, AppleTalk
+    - 비독점적 프로토콜(Open Protocols)
+        - 학교 및 연구기관에 의해 개발된다.
+        - 이종 장비 간 통신이 가능하다.
+        - 예) TCP/IP, 802.3
+
+- **OSI 모델과 TCP/IP 모델 비교**
+
+    | OSI 7 계층 | TCP/IP 4 계층 | 실제 구현 |
+    | --- | --- | --- |
+    | Application / Presentation / Session | Application | 웹 브라우저(크롬: 7, 6, 5계층 기능을 모두 가지고 있다.) |
+    | Transport | Transport | TCP/IP Protocol(운영체제가 4, 3계층을 지원해준다.) |
+    | Network | Internet | TCP/IP Protocol |
+    | Data Link / Physical | Network Access | Ethernet(LAN card: 2, 1계층 기능을 모두 가지고 있다.) |
+    
+    → 컴퓨터는 7계층의 기능을 모두 가지고 있다.
+
+### 2) TCP/IP 프로토콜 스택
+
+| 계층 | 프로토콜 |
+| --- | --- |
+| Application | FTP(21), SSH(22), Telnet(23), HTTP(80), HTTPS(443) → TCP → TCP 헤더가 부착된다. <br>TFTP(69), SNMP(161) → UDP  → UDP 헤더가 부착된다.<br>DNS(53) → UDP, TCP 모두 사용(일반 질의는 UDP, 영역 전송·큰 응답은 TCP) |
+| Transport | TCP(IP 프로토콜 번호 6), UDP(IP 프로토콜 번호 17) |
+| Internet | IP, ICMP, IGMP, ARP, RARP |
+| Network Access | LAN or WAN |
+
+![1796708118482](image/network_security/1796708118482.png)
+
+TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한다.
+
+- TCP 방식의 수업
+    - 장점: 상호 신뢰성이 있다.
+    - 단점: 진도가 느림. 
+- UDP 방식의 수업
+    - 장점: 빠르게 전달이 가능하다.
+    - 단점: 상호 신뢰성이 없다.
+
+
+    ```
+                                                                        +---------+
+                                                                        |   data  |        Data
+                                                                        +---------+
+                                                                            |
+                                                                            v
+                                                +---------+---------+---+---------+
+                                                | SrcPort | DstPort |...| Payload |        Segment(DataStream)
+                                                +---------+---------+---+---------+
+                                                |<---- TCP Header ----->|
+                                                                |
+                                                                v
+                            +-------+-------+---+---------------------------------+
+                            | SrcIP | DstIP |...|             Payload             |        Packet(Datagram)
+                            +-------+-------+---+---------------------------------+
+                            |<--- IP Header --->|
+                                                        |
+                                                        v
+    +--------+--------+---+-----------------------------------------------------+-----+
+    | DstMAC | SrcMAC |...|                       Payload                       | CRC |  Frame
+    +--------+--------+---+-----------------------------------------------------+-----+
+    |<- Ethernet Header ->|                                                     Trailer
+                |
+                v
+    +---------------------------------------------------------------------------------+
+    |                               Network Adapter Card                              |
+    +---------------------------------------------------------------------------------+
+    ```
+- CRC: 오류검출 코드값(FCS)
+
+### 3) TCP(Transmission Control Protocol)
+
+#### TCP Header
+
+- 기본 20바이트이며, 옵션을 포함하면 최대 60바이트로 구성된다.
+
+| 필드 | 크기 |
+| --- | --- |
+| Source port address / Destination port address | 16 bits / 16 bits |
+| Sequence number | 32 bits |
+| Acknowledgment number | 32 bits |
+| HLEN / Reserved / Flags(URG, ACK, PSH, RST, SYN, FIN) / Window size | 4 bits / 6 bits / 각 1 bit / 16 bits |
+| Checksum / Urgent pointer | 16 bits / 16 bits |
+| Options & padding | 0~40 bytes |
+
+#### TCP 연결 관리
+
+1. 데이터 전송 전: 3 way handshake
+2. 데이터 전송 중: 신뢰성, 오류제어, 흐름제어
+3. 데이터 전송 후: 4 way handshake
+
+#### TCP 연결 설정(3-Way Handshaking)
+
+| 단계 | 클라이언트 상태 | 전송 | 서버 상태 |
+| --- | --- | --- | --- |
+| ❶ | Closed | - | Listen |
+| ❷ | SYN Sent | SYN → | |
+| ❸ | | ← SYN + ACK | SYN Received |
+| ❹ | Established | ACK → | Established |
+
+- Q. 3WHS의 일부분이다. 괄호 부분을 모두 합한 값은?
+
+    | 순서 | 플래그 | SN | AN |
+    | --- | --- | --- | --- |
+    | Client → Server | SYN=(❶), ACK=(❷) | 767 | (❸) |
+    | Server → Client | ACK=(❹), SYN=(❻) | 373 | (❺) |
+    | Client → Server | SYN=(❼), ACK=(❾) | (❽) | (❿) |
+
+    A. ❶1 + ❷0 + ❸0 + ❹1 + ❺768 + ❻1 + ❼0 + ❽768 + ❾1 + ❿374 = **1914**
+    - SYN 패킷은 1바이트를 소비한 것으로 보므로 AN = 상대 SN + 1이다.
+
+#### 정상/비정상 트래픽 전송 과정
+
+- **정상적인 트래픽 전송 과정**: 수신 호스트는 `AN = SN + Data Size`로 응답한다.
+    - SN=5000(500) → AN=5500 / SN=5500(600) → AN=6100 / SN=6100(300) → AN=6400
+- **비정상적인 트래픽 전송 과정**
+    - 수신 측이 일부만 받은 경우: SN=5000(500)을 보냈는데 AN=5200, AN=5400처럼 받은 만큼만 응답하면 송신 측은 SN=5000을 다시 보낸다. AN=5500이 오면 다음 세그먼트(SN=5500)를 보낸다.
+    - 송신 측 재전송: AN=5500이 중간에 유실되면 송신 측은 타이머가 만료된 뒤 SN=5000을 재전송한다. 다시 AN=5500을 받으면 SN=5500을 전송한다.
+
+#### 트래픽 흐름제어
+
+- 수신 호스트는 Window Size로 한 번에 받을 수 있는 양을 알려준다.
+    - Window Size=3000 → 송신 측은 1400 + 1400을 보낸다 → AN=7800
+    - Window Size=1000 → SN=7800(1000)만 보낸다 → ACK=8800
+- 중간 세그먼트가 유실된 경우
+    - Window Size=5000에서 SN=4400, 5800, 7200을 보냈으나 SN=5800이 유실된다.
+    - 수신 측은 NAK=5800으로 빠진 세그먼트를 알린다 → SN=5800(1400)만 재전송한다.
+- Window Size가 0인 경우
+    - 수신 측 버퍼가 가득 차면 Window size 0을 보낸다.
+    - 송신 측은 전송을 멈추고 Keep Alive로 상태를 확인한다.
+    - Window size 1000이 오면 800 + 200바이트를 보낸다.
+
+#### TCP 연결 종료(4-way Handshake)
+
+| 순서 | Client | 전송 | Server |
+| --- | --- | --- | --- |
+| ① | FIN_WAIT_1 | FIN → | |
+| ② | | ← ACK | CLOSE_WAIT (Application에게 Close() 요청) |
+| ③ | FIN_WAIT_2 | | |
+| ④ | | | Application Close() |
+| ⑤ | | ← FIN | LAST_ACK |
+| ⑥ | TIME_WAIT (2MSL) | ACK → | |
+| ⑦ | | | CLOSED |
+| ⑧ | CLOSED | | |
+
+- 2MSL: MSL(Max Segment Lifetime)의 2배만큼 기다린다.
+- Client가 TIME_WAIT 없이 바로 CLOSED가 되고 마지막 ACK가 유실되면, Server는 FIN을 계속 재전송하며 소켓을 종료하지 못하게 된다.
+
+#### TCP Option Header
+
+- 최대 40바이트까지 사용할 수 있다.
+- 1바이트 옵션과 다중 바이트 옵션이 제공된다.
+
+| Kind(Type) | Length | 옵션 | 구분 |
+| --- | --- | --- | --- |
+| 0 | - | End of option list(EOL/EOP) | Single-byte |
+| 1 | - | No operation(NOP) | Single-byte |
+| 2 | 4 | Maximum Segment Size(MSS, 2B) | Multiple-byte |
+| 3 | 3 | Window Scale Factor(Shift count, 1B) | Multiple-byte |
+| 8 | 10 | Timestamp Value(4B) + Timestamp Echo Reply(4B) | Multiple-byte |
+| 11 / 12 / 13 | 6 | Connection Count / New Connection Count / Connection Count Echo (4B) | Multiple-byte |
+
+- 이 외에 SACK-permitted, SACK 옵션도 있다.
+- **NOP(Kind 1)**
+    - 빈 칸 채우기(padding) 용도이다.
+    - TCP 헤더는 블록당 32bits(4byte)를 맞춰야 한다.
+    - 1byte나 2byte 등 원하는 byte만큼 띄우고 옵션을 시작할 수 있다.
+    - 보통 뒤에는 EOP, 앞에는 NOP를 사용한다.
+    - NOP는 여러 번 사용할 수 있다.
+- **EOP(Kind 0)**
+    - 빈 칸 채우기(padding) 용도이다.
+    - 3-byte option 뒤 빈 공간 1byte를 EOP로 채운다.
+    - EOP는 오직 한 번만 사용된다.
+- **MSS(Kind 2)**
+    - 목적지에서 수신할 수 있는 세그먼트 데이터 부분의 최대 크기이다.
+    - 16비트이므로 최대 65535바이트의 값을 가질 수 있다.
+    - 수신 호스트에 의해 결정되며, 하위 계층의 MTU 값에 의해 결정된다.
+    - TCP 연결 성립 과정에서 SYN Flag와 함께 사용하며, 상대 시스템의 MSS를 파악한 이후의 세그먼트에서는 사용하지 않는다.
+- **Window Scale Factor(Kind 3, 윈도우 확장 인자)**
+    - 윈도우 확장 인자는 1바이트이다.
+    - 기본 헤더의 윈도우 최대 크기(16비트)는 65535바이트라서 광섬유 전송처럼 그 이상을 보내야 하는 경우에 부족하다.
+    - 새로운 윈도우 크기 = 기본 헤더의 Window 크기 × $2^{\text{윈도우 확장 인자}}$
+        - 예) 값이 2이면 65535 × $2^2$까지 전송할 수 있다.
+- **Timestamp(Kind 8)**
+    - Timestamp value에 출발 시간을 기록하고, 상대가 Timestamp echo reply에 돌려준 값으로 RTT를 측정한다.
+    - TCP는 RTT(Round Trip Time)에 기초해 재전송 타임아웃 길이를 결정한다.
+    - 예) Time 4720에 Timestamp 4720을 보내고, Time 4732에 echo reply 4720을 받으면 RTT = 4732 − 4720 = 12이다.
+
+#### TCP Checksum 생성 방법
+
+1. IP 프로토콜 + 송신지 IP + 수신지 IP + TCP Total length (Pseudo Header)
+2. TCP 헤더의 합 (Checksum 필드 제외)
+3. TCP 데이터의 합
+4. ① + ② + ③
+5. 자리 올림 값을 합산한다.
+6. 합산 결과를 이진화한 후 1의 보수를 취한다.
+
+### 4) UDP(User Datagram Protocol)
+
+- Data 전송을 위해 사전에 필요한 Process가 없다.
+- Best-Effort Delivery 방식이며, 신뢰성을 보장하지 못한다.
+- 헤더는 8바이트이다: Source port number(16) / Destination port number(16) / Total length(16) / Checksum(16)
+- UDP Checksum 생성 방법은 TCP와 같다(① IP 프로토콜 + 송신지 IP + 수신지 IP + UDP length → ② UDP 헤더 합 → ③ UDP 데이터 합 → ④ 합산 → ⑤ 자리 올림 합산 → ⑥ 1의 보수).
+
+#### UDP vs TCP 데이터 전송
+
+| 구분 | UDP | TCP |
+| --- | --- | --- |
+| 성격 | Message-Oriented Transport Protocol | Stream-Oriented Transport Protocol |
+| 단편화 | 상위 계층에서 payload된 데이터를 단편화하지 않는다. | 상위 계층에서 payload된 데이터를 단편화(MSS 단위로 분할)한다. |
+| 특징 | 데이터 전송이 완료되기 전까지 다른 데이터 흐름에 영향을 받지 않는다. | 데이터를 나누어 전송해 네트워크 자원을 더 효율적으로 관리할 수 있다. |
+
+- 조건: IP header 20바이트, UDP header 8바이트, TCP header 20바이트, MTU 1500바이트
+- **UDP 기반 4000byte 전송**
+    - UDP는 4000byte를 나누지 않고 UDP 헤더만 붙인다(4008byte).
+    - IP 계층에서 단편화된다: `IP + UDP + 1472` / `IP + 1480` / `IP + 1048`
+    - 첫 조각에만 UDP 헤더가 있다(ID 동일, MF=1, Offset=0).
+- **TCP 기반 4000byte 전송**
+    - MSS 5000byte: TCP는 한 세그먼트(4020byte)로 보내고, IP 계층에서 단편화된다.
+
+        | 조각 | 구성 | ID | Offset | MF |
+        | --- | --- | --- | --- | --- |
+        | 1 | IP(20) + TCP(20) + Data 1460 = 1500 | 747 | 0 | 1 |
+        | 2 | IP(20) + Data 1480 = 1500 | 747 | 185 | 1 |
+        | 3 | IP(20) + Data 1060 = 1080 | 747 | 370 | 0 |
+
+    - MSS 2000byte: TCP가 2000byte씩 2개 세그먼트(SN=1100, SN=3100)로 나누고, 각 세그먼트(2020byte)가 다시 IP 단편화된다.
+        - `IP + TCP + 1460`(MF=1, Offset 0) / `IP + 540`(MF=0, Offset 1480byte 지점)
+    - MSS 1400byte: TCP가 1400 / 1400 / 1200byte로 나눈다(SN=1100, 2500, 3900).
+        - 세그먼트가 MTU보다 작으므로 IP 단편화가 일어나지 않고, 각각 다른 IP ID(232, 233, 234)를 갖는다.
+
+### 5) IP(Internet Protocol)
+
+- IP 헤더는 기본 20Byte이며, 옵션을 사용해 최대 60Byte까지 가질 수 있다. 패킷 전체 길이는 20~65535 bytes이다.
+
+| 필드 | 크기 |
+| --- | --- |
+| VER / HLEN / Service type / Total length | 4 / 4 / 8 / 16 bits |
+| Identification / Flags / Fragmentation offset | 16 / 3 / 13 bits |
+| Time to live / Protocol / Header checksum | 8 / 8 / 16 bits |
+| Source IP address | 32 bits |
+| Destination IP address | 32 bits |
+| Option | 0~40 bytes |
+
+#### ❶ 식별(Identification) 필드
+
+- IP 패킷의 식별 필드 값은 패킷의 유일함을 보장한다.
+- 식별 필드 값을 통해 캡처한 패킷이 재전송 패킷인지, 네트워크 장애인 루프 상황에서 만들어진 복제 패킷인지 판단할 수 있다.
+- 값의 범위는 0~65,535이며, 시스템에서 순차적으로 증가시켜 사용한다.
+- 패킷 수가 많으면 식별 필드 값은 재사용될 수 있다.
+- 단편화된 조각들은 같은 식별 값을 갖는다. 예) Frame 1, Frame 2 모두 `Identification: 0x7474 (29812)`
+
+#### ❷ Type of Service Field
+
+- 데이터그램이 라우터에서 어떻게 처리되어야 하는지 정의한다.
+- 총 8비트로, 최초 3비트는 우선순위(Precedence), 다음 4비트는 TOS 설정용(D, T, R, C), 나머지 1비트는 예약이다.
+
+    | ToS bit | 의미 |
+    | --- | --- |
+    | 0000 | Normal (default) |
+    | 0001 | Minimize cost |
+    | 0010 | Maximize reliability |
+    | 0100 | Maximize throughput |
+    | 1000 | Minimize delay |
+
+- 예) Telnet은 D=1로 설정해 지연시간을 최대한 단축시키도록 요구한다.
+- 현재 시스템에서는 TOS, 우선순위 항목을 지원하지 않고 기본값을 사용한다.
+- 현재는 DSCP(6비트) + ECN(2비트)로 구성된 Differentiated Services Field로 쓰인다.
+    - **DSCP(Differentiated Service Code Point)**: 요구하는 서비스의 우선순위 유형을 나타낸다.
+
+        | DSCP | 16진수/10진수 | 우선순위 |
+        | --- | --- | --- |
+        | CS0(default) | 0x00/0 | 낮음 |
+        | CS1 ~ CS6 | 0x08/8 ~ 0x30/48 (8씩 증가) | ↑ |
+        | CS7 | 0x38/56 | 높음 |
+
+    - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.
+
+        | 값 | 내용 |
+        | --- | --- |
+        | 00 | 패킷이 ECN 기능을 사용하지 않음 |
+        | 01 또는 10 | 발신 측 종단점이 ECN 기능을 수용함 |
+        | 11 | 라우터가 혼잡이 발생했음을 알리는 표식 |
+
+#### ❸ MTU와 단편화(Fragmentation)
+
+- **MTU(Maximum Transfer Unit)**: 네트워크 기기가 하나의 데이터그램으로 전송할 수 있는 최대 전송 단위이다.
+    - 현재 대부분 Ethernet 환경이므로 MTU는 1500바이트로 통용된다.
+
+        | 전송매체 | MTU(bytes) |
+        | --- | --- |
+        | Internet IPv4 Path MTU | 최소 68 |
+        | Internet IPv6 Path MTU | 최소 1280 |
+        | Ethernet v2 | 1500 |
+        | Ethernet LLC, SNAP, PPPoE | 1492 |
+        | Ethernet Jumbo Frames | 1501~9216 |
+        | WLAN(802.11) | 7981 |
+        | Token Ring(802.5) | 4464 |
+        | FDDI | 4352 |
+
+- **MSS(Maximum Segment Size)**: TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
+    - MSS = MTU − IP Header(최소 20 Byte) − TCP Header(최소 20 Byte)
+    - Ethernet: Ethernet Header(14) + [IP Header(20) + TCP Header(20) + Payload(1460)] + FCS(4) → MTU 1500, MSS 1460
+- **단편화(Fragmentation)**
+    - MTU가 큰 네트워크에서 MTU가 작은 네트워크로 데이터그램이 전송될 경우 데이터그램을 나누어 보내야 한다.
+    - 재조립은 최종 목적지 호스트에서만 수행한다. 재조립으로 인한 비효율 때문에 전송 중에는 재조립하지 않는다.
+    - 관련 필드: Identification, Flag, Fragmentation offset
+    - Offset은 8바이트 단위로 기록한다(Offset = 시작 바이트 / 8).
+- **Fragmentation 예제** (4000byte 데이터그램, ID 14,567)
+
+    | 조각 | 데이터 범위 | Total length | MF | Offset |
+    | --- | --- | --- | --- | --- |
+    | Original | 0000~3,999 | 4,020 | 0 | 0 |
+    | Fragment 1 | 0000~1,399 | 1,420 | 1 | 0 |
+    | Fragment 2 | 1,400~2,799 | 1,420 | 1 | 175 |
+    | Fragment 3 | 2,800~3,999 | 1,220 | 0 | 350 |
+    | Fragment 2.1 (2를 다시 단편화) | 1,400~2,199 | 820 | 1 | 175 |
+    | Fragment 2.2 (2를 다시 단편화) | 2,200~2,799 | 620 | 1 | 275 |
+
+    - Fragment 2를 다시 나눠도 마지막 조각이 아니므로 2.2의 MF는 1로 유지된다.
+
+- **[참고] netsh 명령어**: 로컬 또는 원격 구성의 네트워크 설정을 변경하는 마이크로소프트 유틸리티이다(관리자 권한으로 실행).
+
+    ```
+    C:\>netsh interface show interface
+    C:\>netsh interface ipv4 show global
+    C:\>netsh interface ipv4 show interfaces
+
+    * MTU 설정 변경 ("6"은 show interfaces의 색인 번호)
+    C:\>netsh interface ipv4 set subinterface "6" mtu=9000 store=persistent
+    ```
+
+    - 어댑터 속성 → 고급 → 점보 패킷(4088/9014바이트)에서도 설정할 수 있다.
+
+#### ❹ TTL(Time To Live)
+
+- 패킷 수명을 제한하기 위해 데이터그램이 통과하는 최대 홉(hop) 수를 지정한다.
+- 라우터와 같은 전송 장비를 통과할 때마다 TTL 값이 1씩 감소한다.
+- TTL이 0이 되면 라우터에서 폐기해, 불필요한 패킷이 네트워크에 방치되는 것을 방지한다.
+    - 예) TTL=3으로 출발 → 3 → 2 → 1 → 0이 되는 라우터에서 폐기
+- OS 종류와 버전에 따라 기본 TTL 값이 다르다.
+
+    | OS/Version | TCP TTL | UDP TTL |
+    | --- | --- | --- |
+    | Linux | 64 | 64 |
+    | HP/UX 10.01 | 64 | 64 |
+    | Solaris 2.z | 255 | 255 |
+    | Windows Server 2008 | 128 | 128 |
+    | Windows 10 | 128 | 128 |
+
+    - 교재에는 Windows 10이 64로 표기되어 있으나 실제 기본값은 128이다(앞의 ping 결과 `TTL=128` 참고).
+
+- **TTL 값 변경**
+    - 레지스트리: `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`
+        - Name: `DefaultTTL` / Type: `REG_DWORD` / Valid Range: 1-255
+    - netsh: `netsh interface ipv4 set global defaultcurhoplimit=64`
+
+#### ❺ Header checksum
+
+- 헤더의 오류를 검증하기 위해 사용한다.
+- Version 필드부터 목적지 IP 필드까지(Checksum 필드 제외) 16비트씩 모두 더한다.
+- 예) Src `10.40.219.42` → Dst `10.40.201.225`
+
+    ```
+    Version/ToS   : 4500
+    Total Length  : 0040
+    ID            : 1042
+    Flags         : 4000
+    TTL/Protocol  : fe06
+    Source IP     : 0a28 + db2a
+    Destination IP: 0a28 + c9e1
+    ----------------------------
+    합계          : 34ce3
+    자리 올림     : 3 + 4ce3 = 4ce6
+    2진화         : 0100 1100 1110 0110
+    1의 보수      : 1011 0011 0001 1001 = B319  ← Header Checksum 0xb319
+    ```
+
+### 6) ICMP(Internet Control Message Protocol)
+
+- IP는 송신 시스템과 수신 시스템 사이에서 패킷을 최적의 경로로 전달하는 것이 주된 목적이다.
+- IP는 신뢰성이 없는 비연결형 프로토콜이며, 에러 발생 원인이나 진단 기능, 상황 정보를 지원하지 않는다.
+    - → ICMP가 IP의 단점을 보완한다.
+- ICMP 메시지는 IP data 부분에 실려 전송된다.
+
+#### ❶ ICMP 메시지 종류
+
+- 오류 보고 메시지(Error Reporting Message): IP 패킷 처리 도중 발생한 문제를 보고한다.
+- 질의 메시지(Query Message): 다른 호스트로부터 특정 정보를 획득하거나 네트워크 문제를 진단한다.
+
+#### ❷ ICMP Header
+
+- 총 8Byte로 구성된다: Type(8) / Code(8) / Checksum(16) / Rest of the header(32) + Data section
+- Type: ICMP의 업무, 즉 어떤 용도로 사용되는 ICMP인지 나타낸다.
+- Code: ICMP Type의 세부 내용을 나타내며, Type과 조합해 ICMP 메시지의 목적과 용도를 나타낸다.
+- Checksum: ICMP 메시지의 이상 유무를 판단한다.
+
+#### ❸ ICMP Type/Code
+
+| Type | Code | Description | 구분 |
+| --- | --- | --- | --- |
+| 0 | 0 | Echo Reply (ping reply) | Query |
+| 3 | 0 | Network unreachable – 지정된 Network이 없을 경우 라우터가 생성 | Error |
+| 3 | 1 | Host unreachable – 마지막 라우터가 호스트와 통신 불가 | Error |
+| 3 | 2 | Protocol unreachable – IP 헤더의 프로토콜 필드로 식별된 상위 프로토콜을 사용할 수 없을 경우 목적지 호스트가 생성 | Error |
+| 3 | 3 | Port unreachable – 목적지 호스트가 생성 | Error |
+| 3 | 4 | Fragmentation needed and DF = 1 – MTU보다 데이터그램이 커서 전달할 수 없을 경우 라우터가 생성 | Error |
+| 3 | 5 | Source Route Failed | Error |
+| 4 | 0 | Source quench | Error |
+| 5 | 0~3 | Redirect for network / host / TOS and network / TOS and host | Error |
+| 8 | 0 | Echo request (ping 요청) | Query |
+| 9 | 0 | Router advertisement | Query |
+| 10 | 0 | Router solicitation | Query |
+
+- **에러 보고 메시지**
+
+    | Type | 메시지 | 설명 |
+    | --- | --- | --- |
+    | 3 | Destination Unreachable (목적지 도착 불가) | 라우터가 패킷을 라우팅할 수 없거나 호스트가 패킷을 전달할 수 없을 때, 이를 판단한 라우터나 호스트가 패킷을 폐기하고 출발지 호스트에 '목적지 도착 불가' 메시지를 전달한다. |
+    | 4 | Source Quench (발신지 억제) | 송신자에게 링크 혼잡으로 패킷이 폐기되었음을 알린다. 혼잡 상황만 알려줄 뿐 원인은 제공하지 않으며, 메시지를 받은 시스템이 혼잡을 유발했다고 단정할 수 없다. |
+    | 5 | Redirection (재지정) | 특정 목적지에 대해 더 나은 경로를 가진 다른 라우터가 있음을 알린다. |
+    | 11 | Time exceeded (시간 초과) | TTL 만료로 패킷이 폐기되었음을 알린다. |
+
+### 7) LAN과 Ethernet Frame
+
+#### LAN 분류
+
+| 구분 | Ethernet/802.3 LAN | TokenRing/802.5 LAN |
+| --- | --- | --- |
+| 기관 | 1980년 DEC, Intel, Xerox 표준 발표 → IEEE 표준 | 1972년 IBM사에서 처음 고안 → IEEE 표준 |
+| 토폴로지 | 버스형, 스타형 | 링형 |
+| 기본 전송매체 | 10 BASE 2, 10 Base T | 10 BASE 2 |
+| 매체 접근 방식 | CSMA/CD | Token Passing |
+
+- **Bus Topology**: 하나의 버스(공유 매체)에 호스트들이 연결되고, 양 끝에 터미네이터를 둔다(Barrel, T 커넥터, Terminator 사용).
+- **Star Topology**: 허브를 중심으로 호스트들이 연결된다.
+- **Cable 표기**: `100 BASE FX` = 속도(100) + 채널(BASE) + 케이블 타입(FX)
+
+    | | 10Base5 | 10BaseT | 100BaseTX | 100BaseFX |
+    | --- | --- | --- | --- | --- |
+    | Max. Segment Length | 500m | 100m | 100m | 400m |
+    | Topology | Bus | Star | Star | Point-to-Point |
+
+#### CSMA/CD(Carrier Sense Multiple Access with Collision Detection)
+
+1. 전송을 원하는 호스트는 네트워크 캐리어를 감지해 전송이 가능한지 검사한다.
+2. 전송이 가능하면 전송을 시작하고, 콜리전이 감지되면 잼(JAM) 신호를 브로드캐스트한다.
+3. 목적지 호스트는 데이터의 CRC 값을 검사해 데이터가 이상 없이 도달했는지 확인한다.
+4. CRC 값에 이상이 없으면 상위 계층으로 데이터를 보내고, 이상이 있으면 폐기한다.
+5. 콜리전으로 전송하지 못한 경우 Back-off 알고리즘에 따라 랜덤한 시간이 지난 후 다시 전송을 시도한다.
+
+- 흐름: 송신 요구 → 회선 체크(채널 사용 중이면 대기) → 송신 개시 → 충돌 발생 시 전 노드에 충돌 발생 전달 → 대기 → 회선 체크로 복귀 / 충돌이 없으면 송신 종료
+
+#### Ethernet Frame
+
+- 최소 프레임 64바이트, 최대 프레임 1518바이트이다(Preamble 제외).
+- **Ethernet Frame(DIX 2.0)**
+
+    | Preamble | Destination Address | Source Address | Type | DATA | FCS |
+    | --- | --- | --- | --- | --- | --- |
+    | 8 | 6 | 6 | 2 | 46-1500 | 4 |
+
+- **IEEE 802.3 & IEEE 802.2**
+
+    | Preamble | SOF | Destination Address | Source Address | Length | 802.2 Header | DATA | FCS |
+    | --- | --- | --- | --- | --- | --- | --- | --- |
+    | 7 | 1 | 6 | 6 | 2 | 4 | 42-1497 | 4 |
+
+    - 802.2 Header(LLC): DSAP address(8 bits) + SSAP address(8 bits) + Control(8 or 16 bits)
+
+### 8) ARP(Address Resolution Protocol)
+
+#### ARP Header
+
+- Ethernet Frame의 Type 값이 `0x0806`이면 ARP 패킷이다. ARP 데이터는 28 bytes이다.
+
+| 필드 | 설명 |
+| --- | --- |
+| Hardware Type | Ethernet = `0x0001` |
+| Protocol Type | IPv4 = `0x0800` |
+| Hardware length / Protocol length | `0x06` / `0x04` |
+| Operation | Request = 1, Reply = 2 |
+| Sender hardware address | 송신지 MAC (Ethernet 6 bytes) |
+| Sender protocol address | 송신지 IP (4 bytes) |
+| Target hardware address | 수신지 MAC (Request에서는 채우지 않음 → `0x000000000000`) |
+| Target protocol address | 수신지 IP (4 bytes) |
+
+#### ARP Request / Reply 동작
+
+- System A(`130.23.43.20` / `B23455102210`) → System B(`130.23.43.25` / `46EF45983AB`)
+    - **ARP Request**: A가 Operation `0x0001`, Target MAC `0x000000000000`으로 채우고, 이더넷 목적지 MAC을 `0xFFFFFFFFFFFF`(브로드캐스트)로 보낸다.
+    - **ARP Reply**: B가 Request 안의 A 정보를 자기 ARP Cache Table에 저장(`130.23.43.20 B234-5510-2210`)하고, Operation `0x0002`로 A에게 유니캐스트로 응답한다.
+    - ARP 수행 후 A의 캐시에는 `130.23.43.25 46EF-4598-3AB`, B의 캐시에는 `130.23.43.20 B234-5510-2210`이 등록된다.
+
+- Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222.2222`), 같은 스위치에 PC(`192.168.1.30` / `3333.3333.3333`) 연결
+
+    | 단계 | 동작 |
+    | --- | --- |
+    | ❶ | Client가 `Get /www.test.com` 전송 시 수신 MAC(`????`)을 알기 위해 ARP Cache Table을 조회한다 → 비어 있다. |
+    | ❷ ARP Request | 수MAC `FFFF.FFFF.FFFF`, 송MAC `1111.1111.1111`, Protocol `0x0806`, ARP Header 송신지 `1111.1111.1111/192.168.1.10`, 수신지 `0000.0000.0000/192.168.1.20`으로 브로드캐스트한다. 스위치는 Server와 `192.168.1.30` 모두에게 Flooding한다. `192.168.1.30`은 자기 IP가 아니므로 폐기한다. |
+    | ❶ (Server) | Server는 Request에 들어 있던 Client 정보(`192.168.1.10 1111.1111.1111`)를 자기 ARP Cache Table에 저장한다. |
+    | ❷ ARP Reply | Server가 수MAC `1111.1111.1111`, 송MAC `2222.2222.2222`, ARP Header 송신지 `2222.2222.2222/192.168.1.20`, 수신지 `1111.1111.1111/192.168.1.10`으로 유니캐스트 응답한다. |
+    | ❸ | Client의 ARP Cache Table에 `192.168.1.20 2222.2222.2222`가 등록되고, 비어 있던 수MAC을 채워 데이터를 전송한다. |
+
+---
+
+## 03. Sniffing 환경구성과 Wireshark
+
+Wireshark
+- 도청 → sniffing → sniffer
+- 패킷 수집 + 패킷 분석
+- spark line → 데이터가 들어오고 있음을 알려준다.
+- capturing from Wi-Fi: 패킷이 수집되고 있다.
+- 편집 - 설정 - name resolution 해제
+- C:\Users\EZ\Downloads\수업자료\수업자료\추적파일\http_google
+- 패킷 자세한 정보(Packet Detail): [ ] -> 메타 데이터: 속성 정보
+    - `Frame` 줄: 패킷 안의 헤더가 아니라 Wireshark가 붙인 수집 정보(번호, 수집 시각, 길이, 인터페이스)이다.
+    - 실제 헤더는 `Ethernet II`(2계층) → `Internet Protocol`(3계층) → `Transmission Control Protocol`(4계층) 3개이며, 데이터가 있으면 `HTTP` 등 상위 계층이 이어진다.
+    - `[ ]`로 감싼 항목: 패킷에 실제로 들어 있는 값이 아니라 Wireshark가 계산하거나 해석해 덧붙인 메타 데이터(속성 정보)이다. 
+    - 프로토콜 설정 -> Assume packets have FCS -> According to heuristic
+    - 1계층이 나올 수 없으므로 7, 4, 3, 2계층만 확인할 수 있다.
+    - TCP는 4계층에서 부터 시작하기 때문에 4 - 3 - 2 총 3개, HTTP는 꺽쇠가 4개가 나와야 한다.
+        - TCP 계열의 서비스는 7계층. TCP자체는 4계층이다.
+- arp_resolution
+    - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
+        arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ether / DNS → UDP →IP → Ethernet / ARP → ethernet
+
+### 1) Sniffing 환경구성
+
+- 패킷 스니핑(sniffing) 또는 프로토콜 분석(protocol analysis) 툴
+- 네트워크를 통해 전달되는 데이터를 수집하고 해석
+
+#### 패킷 수집과 패킷 분석
+
+<table>
+    <thead>
+        <tr><th></th><th>LINUX</th><th>MS-Window</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><b>패킷수집</b></td><td align="center"><b>TCPdump</b><br>Linux 환경에서 사용하는 커맨드라인 수집 도구이다.</td><td align="center"><b>TShark</b><br>Windows 환경(Wireshark 설치 시 함께 설치)에서 사용하는 커맨드라인 수집 도구이다.</td></tr>
+        <tr><td><b>패킷분석</b></td><td align="center" colspan="2"><b>Wireshark</b><br>수집된 패킷을 GUI로 분석하는 도구이다.</td></tr>
+    </tbody>
+</table>
+
+- LAN card 모드
+    - 일반 모드
+        - 관제사 컴퓨터의 LAN card는 반드시 일반모드에서 무차별 모드로 변경시켜 놓아야 한다.
+    - **무차별 모드(Promiscuous mode)**★
+        - 데이터 링크 계층(L2)과 네트워크 계층(L3)의 주소 필터링을 해제한 모드
+        - (수신) 주소 지정에 관계없이 호스트의 프로세서에 모든 패킷을 전달
+        - 패킷이 CPU에 전달되면 분석을 위해 패킷 스니핑 애플리케이션에 넘겨짐
+        - 유닉스 또는 리눅스에서는 `ifconfig eth0 promisc`로 설정
+        - Window에서는 `Npcap` 설치로 무차별 모드 설정 → 일반모드에서 무차별 모드로 전환시켜주는 프로그램
+
+### 2) Packet Sniffing 환경구성
+
+#### 허브 환경
+
+- 허브는 들어온 프레임을 모든 포트로 내보내므로, 같은 허브에 연결된 PC에서 Promiscuous Mode만 켜면 다른 PC의 트래픽을 볼 수 있다.
+
+#### 스위치 환경
+
+- 스위치는 목적지 MAC이 연결된 포트로만 프레임을 전달하므로, 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
+- **Port Mirroring**: 특정 포트의 트래픽을 복사해 모니터링 포트로 보낸다.
+    - **SPAN(Switched Port Analyzer)**: 한 스위치 안에서 Source 포트의 트래픽을 Destination 포트로 복사한다.
+
+        ```
+        Switch(config)# monitor session 1 source interface Fa0/7
+        Switch(config)# monitor session 1 destination interface Fa0/8
+        Switch# show monitor
+        ```
+
+    - **RSPAN(Remote SPAN)**: 다른 스위치에 연결된 포트의 트래픽을 RSPAN 전용 VLAN을 통해 원격 스위치의 모니터링 포트로 전달한다.
+
+        ```
+        Switch(config)# vlan 100
+        Switch(config-vlan)# remote-span
+        ```
+
+        - 양쪽 스위치의 RSPAN VLAN 번호는 일치해야 하지만, monitor session 번호는 달라도 된다.
+- **Hubbing Out**: 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
+- **Tapping**: 회선 중간에 TAP(Test Access Ports) 장비를 설치해 트래픽을 복사한다.
+    - Aggregated Tap: 3개 포트로 구성되며, 양방향 트래픽을 하나의 모니터 포트로 모아 내보낸다.
+    - Aggregation TAP: 여러 회선의 트래픽을 모아 모니터링 장비로 보낸다.
+
+- **수집 위치 3가지**
+
+    | 방법 | 설명 |
+    | --- | --- |
+    | 호스트에서 직접 수집 | 분석 대상 호스트에 Wireshark를 설치해 수집한다. |
+    | Port Mirroring | 스위치의 SPAN/RSPAN으로 복사된 트래픽을 수집한다. |
+    | TAP | 회선에 설치한 TAP 장비로 복사된 트래픽을 수집한다. |
+
+### 3) Wireshark 필터
+
+- Wireshark 시작 화면에는 인터페이스 목록과 각 인터페이스의 트래픽량을 보여 주는 sparkline이 표시된다.
+- **Capture Filter**: 수집 단계에서 적용하며, 조건에 맞는 패킷만 저장한다(BPF 문법).
+- **Display Filter**: 이미 수집한 패킷 중 조건에 맞는 패킷만 화면에 보여 준다(Wireshark 문법).
+
+#### Capture Filter 예
+
+| 구분 | 필터 | 의미 |
+| --- | --- | --- |
+| 호스트 | `host 10.3.1.1` | 10.3.1.1이 출발지 또는 목적지인 패킷 |
+| 호스트 | `src host 10.3.1.1` / `dst host 10.3.1.1` | 10.3.1.1이 출발지 / 목적지인 패킷 |
+| 네트워크 | `net 10.3.0.0/16` | 10.3.0.0/16 대역의 패킷 |
+| 네트워크 | `net 10.3.0.0 mask 255.255.0.0` | 위와 같다(mask 표기) |
+| 네트워크 | `ipv6 net 2406:da00:ff00::/64` | IPv6 대역의 패킷 |
+| 브로드캐스트·멀티캐스트 | `ip broadcast` / `ip multicast` | IPv4 브로드캐스트 / 멀티캐스트 패킷 |
+| 브로드캐스트·멀티캐스트 | `dst host ff02::1` | IPv6 All-nodes 멀티캐스트 패킷 |
+| MAC | `ether host 00:08:15:00:08:15` | 해당 MAC이 출발지 또는 목적지인 프레임 |
+| MAC | `ether src ...` / `ether dst ...` | 해당 MAC이 출발지 / 목적지인 프레임 |
+| 포트 | `port 53` | 53번 포트(TCP/UDP) |
+| 포트 | `udp port 67` | UDP 67번 포트 |
+| 포트 | `tcp portrange 1-80` | TCP 1~80번 포트 |
+| 조합 | `host 10.3.1.1 and not port 80` | 10.3.1.1의 패킷 중 80번 포트를 제외 |
+| 조합 | `udp src port 68 and udp dst port 67` | DHCP 클라이언트 → 서버 패킷 |
+
+#### Display Filter 문법
+
+- 대소문자를 구분한다.
+- 필터 입력창 배경색으로 문법을 검사한다.
+
+    | 배경색 | 의미 | 예 |
+    | --- | --- | --- |
+    | 빨강 | 문법 오류 | - |
+    | 초록 | 문법은 맞다(논리는 검사하지 않는다) | `http && udp` (결과 없음) |
+    | 노랑 | 경고(의도와 다르게 동작할 수 있다) | `ip.addr != 10.1.1.1` |
+
+- **비교 연산자**
+
+    | 기호 | 영문 | 의미 |
+    | --- | --- | --- |
+    | `==` | `eq` | 같다 |
+    | `!=` | `ne` | 같지 않다 |
+    | `>` | `gt` | 크다 |
+    | `<` | `lt` | 작다 |
+    | `>=` | `ge` | 크거나 같다 |
+    | `<=` | `le` | 작거나 같다 |
+    | - | `contains` | 포함한다 |
+
+- **Capture Filter ↔ Display Filter 대응**
+
+    | Capture Filter | Display Filter |
+    | --- | --- |
+    | `host 10.3.1.1` | `ip.host == 10.3.1.1` |
+    | `src host 10.3.1.1` | `ip.src == 10.3.1.1` |
+    | `port 8080` | `tcp.port == 8080` |
+
+- **Display Filter 예**
+    - `ip.addr == 10.3.1.1`: 출발지 또는 목적지 IP가 10.3.1.1인 패킷
+    - `ip.addr >= 10.3.0.1 && ip.addr <= 10.3.0.255`: 범위 지정
+    - `ip.addr == 10.3.0.0/16`: 서브넷 지정
+
+#### Apply as Filter / Prepare as Filter
+
+- 패킷 상세 창에서 필드를 우클릭해 필터를 만든다.
+    - Apply as Filter: 만든 필터를 바로 적용한다.
+    - Prepare as Filter: 필터 입력창에 넣기만 하고 적용은 하지 않는다.
+- 선택지: Selected, Not Selected, ... and Selected, ... or Selected, ... and not Selected, ... or not Selected
+
+#### Conversation Filter
+
+- 두 호스트 간 대화만 골라 보는 필터이다.
+- 패킷 목록에서 우클릭 → Conversation Filter, 또는 Statistics > Conversations에서 사용한다.
+- 실습(http-espn101.pcapng): Statistics > Conversations에서 Packets 열로 정렬한 뒤, 가장 많은 대화를 우클릭 → Apply as Filter > Selected > A→B를 선택한다.
+
+### 4) Statistics 메뉴
+
+| 메뉴 | 내용 |
+| --- | --- |
+| Endpoints | 통신에 참여한 각 호스트(MAC, IP, 포트)별 패킷·바이트 수를 보여 준다. |
+| Conversations | 두 Endpoint 간 대화별 패킷·바이트 수를 보여 준다. |
+| Protocol Hierarchy | 프로토콜별 비율을 계층 구조로 보여 준다. |
+| Packet Lengths | 패킷 길이 구간별 분포를 보여 준다. 예: 긴 패킷 66.43%, 짧은 패킷 33.44%이다. |
+
+### 5) 파일 집합으로 수집
+
+- 장시간 수집하면 파일 하나가 너무 커지므로 여러 파일로 나눠 저장한다.
+- Capture Options > **Output** 탭 > "Create a new file automatically after..."
+    - packets, kilobytes, seconds 기준을 지정하며, 여러 조건 중 먼저 도달한 조건에 새 파일을 만든다.
+    - Ring buffer를 지정하면 정해진 개수의 파일만 유지하고 오래된 파일부터 덮어쓴다.
+- Capture Options > **Options** 탭 > "Stop capture automatically after...": 수집을 자동으로 멈추는 조건을 지정한다.
+- 저장된 파일 집합은 File > File Set > List Files에서 확인한다.
+
+### 6) TShark 커맨드라인 수집
+
+- 도구 위치는 Help > About Wireshark > Folders에서 확인하며, 기본 경로는 `C:\Program Files\Wireshark`이다.
+    - capinfos, dumpcap, editcap, mergecap, tshark 등이 들어 있다.
+- TShark는 실제 수집을 dumpcap을 호출해 수행한다.
+
+| 명령 | 의미 |
+| --- | --- |
+| `tshark -h` | 도움말을 출력한다. |
+| `tshark -D` | 수집 가능한 인터페이스 목록을 출력한다. |
+| `tshark -i 3` | 3번 인터페이스에서 수집한다. |
+| `tshark -i 3 -w TST.pcapng` | 수집 결과를 파일로 저장한다(Ctrl+C로 중지). |
+| `tshark -r TST.pcapng` | 저장된 파일을 읽는다. |
+| `tshark -i 3 -a files:3 -b duration:10 -w myshark.pcapng` | 10초마다 새 파일을 만들고 3개 파일이 만들어지면 멈춘다. |
+
+- `-a files:3`: 파일 3개가 되면 자동으로 중지한다.
+- `-b duration:10`: 10초마다 새 파일로 전환한다.
+- `-w`: 저장할 trace 파일 이름을 지정한다.
+
+- **Capture Filter 적용(`-f`)**
+
+    ```
+    tshark -i 3 -f "tcp port 443"
+    tshark -i 3 -f "tcp port 443 and host 192.168.1.1"
+    ```
+
+- **Display Filter 적용(`-Y`)**
+
+    ```
+    tshark -r TST.pcapng -Y "tcp.analysis.flags"
+    tshark -r TST.pcapng -Y "tcp.analysis.flags" -w tcpflag.pcapng
+    tshark -r TST.pcapng -Y "http.request.method == GET"
+    ```
+
