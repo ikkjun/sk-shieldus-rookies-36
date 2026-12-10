@@ -622,9 +622,16 @@ Vlan    Mac Address       Type        Ports
 `MAC Address Table`은 약 90%를 스위치가 통과 트래픽을 보고 동적(`DYNAMIC`)으로 자동 학습하며, 나머지 약 10%는 보안 이슈 대응 등을 위해 관리자가 정적으로 관리한다.
 
 - MAC Address Table, Routing table과 ARP cache table의 구성 차이점
-    - MAC Address Table: MAC address : 출구번호
-    - Routing table = IP address : 출구 번호
-    - ARP cache table = IP address : MAC address
+    - 네트워크 테이블은 데이터를 내보낼 출구번호(경로 DB 여부)의 포함 여부로 구분한다.
+
+        | 테이블명 | 구성 형태 | 경로 DB 여부 |
+        | --- | --- | --- |
+        | MAC Address Table | `MAC Address : 출구번호` | O (2계층 스위치) |
+        | Routing Table | `IP Address : 출구번호` | O (3계층 라우터) |
+        | ARP Cache Table | `IP Address : MAC Address` | X (주소 대응 테이블) |
+
+    - ARP Cache Table의 동적(Dynamic)과 정적(Static) 구분: 휘발성과 에이징 타임(Aging time)은 캐시 테이블 자체의 성향이다. 동적 항목은 ARP 프로토콜(Request → Reply)을 통해 자동 취득되어 전원 종료나 에이징 타임 만료 시 소멸하고, 정적 항목은 자주 쓰는 주소가 삭제되지 않도록 관리자·사용자·OS가 수동으로 고정 등록해 둔 정보이다.
+    - 계층별 장비 전송 방식 요약: 허브(L1)는 경로 DB 없이 모든 패킷을 Flooding하고, 스위치(L2)는 경로 DB에 있으면 Forwarding, 없거나 브로드캐스트면 Flooding한다. 라우터(L3)는 경로 DB에 있을 때만 Forwarding하며, 미등록 경로와 브로드캐스트 패킷은 폐기(Drop)한다(폐기는 전달 방식이 아니다).
 
 #### Router
 
@@ -881,60 +888,75 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 ### 4) DNS(Domain Name System)
 
 - DNS Server는 문자 주소 : IP Address 레코드들로 구성되어 있는 DB이다.
-- **DNS 주소 조회 방법**
-    - 정방향 조회: 문자 주소를 기반으로 IP 주소를 조회
-    - 역방향 조회: IP 주소를 기반으로 문자 주소를 조회
+- DNS에서 주소를 조회하는 작업을 Lookup이라 한다.
+
+#### DNS 주소 조회 방법
+
+- 정방향 조회: 문자 주소(도메인)를 기반으로 IP 주소를 조회
+- 역방향 조회: IP 주소를 기반으로 문자 주소를 조회
 - DNS 클라이언트: DNS 서버에게 DNS 서비스를 제공받는 컴퓨터 (예: DNS `192.168.1.253`이 설정된 PC)
-    - DNS Query: DNS 클라이언트가 DNS 서버에게 보내는 질의 메시지
-    - DNS Response: DNS 서버가 DNS 클라이언트에게 보내는 응답 메시지
-- **DNS Cache Table**
-    - FQDN과 IP 주소의 대응 관계를 저장한 테이블
-    - 운영체제는 DNS 서버로부터 도메인 네임에 대한 IP 주소를 응답받으면 해당 내용을 DNS 캐시 테이블에 반영
-    - 확인 명령어: `ipconfig /displaydns`
-        - arp cache table 확인 명령어: arp -a
-- **Hosts 파일**
-    - 도메인 이름을 특정 IP 주소로 직접 매핑해 주는 로컬 설정 파일
-    - DNS 서버보다 먼저 참조되는 이름 해석 파일 
-    - 경로: `C:\Windows\System32\drivers\etc\hosts`
-        - 예) `192.168.10.30  www.open.net`
-        - 내 컴퓨터의 DNS 서버 역할을 하는 파일이다.
+    - 메시지 용어: ARP의 Request/Reply와 달리 DNS는 DNS 클라이언트가 DNS 서버에게 보내는 질의 메시지를 **DNS Query**, DNS 서버가 DNS 클라이언트에게 보내는 응답 메시지를 **DNS Response**라고 부른다.
+#### DNS Cache Table
+
+- OS가 DNS 서버로부터 응답받은 FQDN과 IP 대응 관계를 저장하는 테이블이다.
+- 운영체제는 DNS 서버로부터 도메인 네임에 대한 IP 주소를 응답받으면 해당 내용을 DNS 캐시 테이블에 반영
+- 확인 명령어: `ipconfig /displaydns`
+    - arp cache table 확인 명령어: arp -a
+
+#### Hosts 파일
+
+- 내 컴퓨터 내부에서 로컬 DNS 서버 역할
+- 외부 DNS 서버보다 먼저 참조되는 정적 매핑 파일(이름 해석 파일)이다.
+- 도메인 이름을 특정 IP 주소로 직접 매핑해 주는 로컬 설정 파일
+- 경로: `C:\Windows\System32\drivers\etc\hosts`
+    - 예) `192.168.10.30  www.open.net`
 
 ### 5) 트래픽 흐름
 
-- **내부망 트래픽 흐름**
-    1. DNS를 이용하여 **수신지 IP 주소 조회**
-        - IP 주소 알아내는 방법<br>
-        ⓐ DNS 캐시 조회 (`ipconfig /displaydns`)<br>
-        ⓑ Hosts 파일 조회 (`\windows\system32\drivers\etc\hosts`)<br>
-        ⓒ DNS 서버 이용 (DNS Request/Response)<br>
+#### 내부망 트래픽 흐름
 
-        → IP 주소를 조작하여 위조 사이트로 연결시킬 수 있다.
-    2. 송신자 서브넷 마스크를 이용하여 수신지가 **내부망**/외부망에 존재하는지 확인
+클라이언트가 브라우저에 `http://www.test.com`을 입력하면 송신지 PC의 운영체제(OS)가 아래 4단계를 순서대로 수행해 6가지 주소(송·수신 Port, 송·수신 IP, 송·수신 MAC)를 완성한다.
+
+1. DNS를 이용하여 **수신지 IP 주소 조회**
+    - IP 주소 알아내는 방법<br>
+    ⓐ DNS 캐시 조회 (`ipconfig /displaydns`)<br>
+    ⓑ `hosts` 파일 조회 (`\windows\system32\drivers\etc\hosts`)<br>
+    ⓒ DNS 서버 질의 (DNS Request/Response)<br>
+    → IP 주소를 조작하여 위조 사이트로 연결시킬 수 있다.
+2. **내부망**/외부망 판별
+    - 송신자 서브넷 마스크를 이용해 송신지 IP와 수신지 IP를 각각 AND 연산하여 Network ID를 비교한다.
         - `192.168.1.10 & 255.255.255.0 = 192.168.1.0`, `192.168.1.20 & 255.255.255.0 = 192.168.1.0` → 같으므로 내부망
-        - 내부망: 송신지와 수신지의 네트워크 ID가 동일한 경우
-    3. **수신지 MAC 주소 조회**
-        - ARP 캐시 조회 (`arp -a`)
-        - 없으면 ARP Request/Reply 이용 → ARP 캐시 테이블에 `192.168.1.20 1111.2222.2222` 저장
-    4. 수신지로 트래픽 전송
+    - 내부망: 송신지와 수신지의 네트워크 ID가 동일한 경우
+3. **수신지 MAC 주소 조회**
+    - ARP 캐시 조회 (`arp -a`)
+    - 정보가 없으면 ARP Request/Reply 이용 → ARP 캐시 테이블에 `192.168.1.20 1111.2222.2222` 저장
+4. 수신지로 트래픽 전송
+    - 6가지 주소가 완성되면 내부망은 목적지로 직접 전송하고, 외부망은 게이트웨이로 전송한 뒤 Media Translation을 거쳐 목적지까지 전달한다.
 
-        | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
-        | --- | --- | --- | --- | --- | --- | --- |
-        | 1111.2222.2222 | 1111.2222.3333 | 192.168.1.10 | 192.168.1.20 | 50030 | 80 | Get /www.test.com |
-    - 1~4단계 명령 작업을 누가 하는가? 내 컴퓨터의 운영체제
-- **외부망 트래픽 흐름**
-    - 라우터가 있다는 것은 망이 분리되었다는 의미이다.
-    1. DNS를 이용하여 수신지 IP 주소 조회 (내부망과 동일) → `172.16.2.10`
-    2. 송신자 서브넷 마스크를 이용하여 수신지가 내부망/**외부망**에 존재하는지 확인
-        - `192.168.1.10 & 255.255.255.0 = 192.168.1.0`, `172.16.2.10 & 255.255.255.0 = 172.16.2.0` → 다르므로 외부망
-        - 외부망이면 게이트웨이를 이용해야 한다!
-    3. **GateWay의 MAC 주소 조회**
-        - ARP 캐시 테이블 조회 → `192.168.1.1 4444.5555.6666`
-        - 없으면 ARP Request/Reply 전송
-    4. **Media Translation** 방법으로 수신지로 트래픽 전송
+    | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | 1111.2222.2222 | 1111.2222.3333 | 192.168.1.10 | 192.168.1.20 | 50030 | 80 | Get /www.test.com |
+- 1~4단계 명령 작업을 누가 하는가? 내 컴퓨터의 운영체제
 
-        | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
-        | --- | --- | --- | --- | --- | --- | --- |
-        | 4444.5555.6666 | 1111.2222.3333 | 192.168.1.10 | 172.16.2.10 | 50030 | 80 | Get /www.test.com |
+#### 외부망 트래픽 흐름
+
+- 라우터가 있다는 것은 망이 분리되었다는 의미이다.
+1. DNS를 이용하여 수신지 IP 주소 조회 (내부망과 동일) → `172.16.2.10`
+2. 송신자 서브넷 마스크를 이용하여 수신지가 내부망/**외부망**에 존재하는지 확인
+    - `192.168.1.10 & 255.255.255.0 = 192.168.1.0`, `172.16.2.10 & 255.255.255.0 = 172.16.2.0` → 다르므로 외부망
+    - 외부망이면 게이트웨이를 이용해야 한다!
+3. **GateWay의 MAC 주소 조회**
+    - ARP 캐시 테이블 조회 → `192.168.1.1 4444.5555.6666`
+    - 없으면 ARP Request/Reply 전송
+4. **Media Translation** 방법으로 수신지로 트래픽 전송
+
+    | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | 4444.5555.6666 | 1111.2222.3333 | 192.168.1.10 | 172.16.2.10 | 50030 | 80 | Get /www.test.com |
+
+#### 보안 관점
+
+사용자는 문자 주소를 입력하지만 실제 패킷은 IP 주소를 기준으로 이동한다. 따라서 공격자가 1단계의 DNS 캐시 테이블, hosts 파일, DNS 서버 중 하나를 변조하면 사용자를 정상 IP 대신 위조 사이트 IP로 리다이렉트할 수 있으며, 3단계의 ARP 캐시 테이블 역시 주요 공격 대상이 된다.
 
 ---
 
@@ -950,15 +972,15 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
      Open System                                 Open System
     (개방형 시스템)                              (개방형 시스템)
     ```
-- 원격 접속을 허용해 놓은 것이 개방형시스템이다.
 - 두 시스템간에 원격으로 데이터를 주고받기 위해서는 7개의 통신 기능이 필요하다. 이를 정리해 놓은 것이 OSI 참조모델이다.
-
+- 개방형 시스템(Open System) vs 폐쇄형 시스템(Close System): 랜카드·IP 설정·공유 프로그램 등이 갖춰져 원격 접근이 가능한 상태가 개방형 시스템이며, 통신은 양측 모두 개방형 시스템일 때 성립한다. 외부 접근이 차단된 로컬 전용 환경은 폐쇄형 시스템(폐쇄망)에 해당한다.
+- 7계층 구성 및 보안 영역 매핑(위에서 아래 순 암기: `아(A)파(P)서(S) 탈(T)났(N)다(D) 피(P)`).
 
 | 계층 | 이름 | 주요 기능 | 구분 |
 | --- | --- | --- | --- |
-| 7 | Application | User Interface (UI) 제공<br>- 특정 서비스를 사용하기 위해 제공받는 프로그램(e.g. `gmail`, `chrome` 등). **UI 통해 전송할 데이터가 생성**된다.<br>- UI를 통해 데이터 생성(e.g. `HTTP`, `FTP`, `Telnet`, `SMTP` 등) | 상위 3계층 (Software 기능) |
-| 6 | Presentation | - Code 변환(부호화, encoding): 이진화 시키는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). 부호화는 항상 필수다.<br>- 압축(Compression): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
-| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지<br>- 서비스 개시: 인증(ID/PW를 확인 후 인증값 발급)<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- 온라인 상에서 지속적 인증: HTTP → stateless<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· HTTP는 이전 요청을 기억하지 않으므로(stateless) 요청마다 사용자를 다시 확인해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 인증값에 만료 시간을 두어 세션하이재킹으로부터 보호한다.<br>- 서비스 해지: 인증값 만료 | 상위 3계층 |
+| 7 | Application | - 사용자에게 User Interface(UI)를 제공하고 **UI 통해 전송할 원본 데이터를 생성**한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 프로토콜별 클라이언트 프로그램 예시: `HTTP`(크롬, 엣지), `FTP`(WS_FTP), `Telnet`(PuTTY), `SMTP`(Outlook Express, 웹메일) | 상위 3계층 (Software 기능) |
+| 6 | Presentation | - 3가지 기능을 담당하며 필수와 선택으로 나뉜다.<br>- 부호화(Encoding, 필수): 문자를 컴퓨터가 이해하는 이진 체계로 변환하는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). <br>- 압축(Compression, 선택): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption, 선택): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
+| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- 온라인 상에서 지속적 인증: HTTP → stateless<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· HTTP는 이전 요청을 기억하지 않으므로(stateless) 요청마다 사용자를 다시 확인해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 인증값에 만료 시간을 두어 세션하이재킹으로부터 보호한다.<br>- 서비스 해지: 인증값 만료 | 상위 3계층 |
 | 4 | Transport | - End-to-End 사이에 가상회선(Virtual Circuit) 설정, 유지, 해지<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화되었다. | 중계 계층 (Middleware 기능) |
 | 3 | Network | - 최적 경로 선정(**Routing**): 3계층의 주요 기능이다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 최적 경로 | 하위 3계층 (Hardware 기능) |
 | 2 | Data Link | - **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- LAN(Local Area Network): 공유 장비(스위치, 허브)를 이용해서 데이터를 전달하는 구간이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 해결안: 공유 매체 접근 제어 기술(CSMA/CD)<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CD: 유선 LAN card(PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· CSMA/CD 기술이 장착된 LAN card를 ethernet card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· ethernet card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CA: 무선 LAN card에 들어 있다.<br>- **부계층**: LLC(Logical Link Control → 오류 제어) + MAC(Media Access Control → 매체 접근 제어; CSMA) <br>- **ethernet LAN Card의 기능**: CSMA/CD, 오류 검출<br>- 예시: `스위치` | 하위 3계층 |
