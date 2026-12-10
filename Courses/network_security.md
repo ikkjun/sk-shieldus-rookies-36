@@ -1090,13 +1090,6 @@ OSI Layer는 수평적으로 보지 말고 수직적으로 봐야 한다. 상위
 
 ### 2) TCP/IP 프로토콜 스택
 
-| 계층 | 프로토콜 |
-| --- | --- |
-| Application | FTP(21), SSH(22), Telnet(23), HTTP(80), HTTPS(443) → TCP → TCP 헤더가 부착된다. <br>TFTP(69), SNMP(161) → UDP  → UDP 헤더가 부착된다.<br>DNS(53) → UDP, TCP 모두 사용(일반 질의는 UDP, 영역 전송·큰 응답은 TCP) |
-| Transport | TCP(IP 프로토콜 번호 6), UDP(IP 프로토콜 번호 17) |
-| Internet | IP, ICMP, IGMP, ARP, RARP |
-| Network Access | LAN or WAN |
-
 ![1796869358008](image/network_security/1796869358008.png)
 
 TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한다.
@@ -1122,7 +1115,7 @@ TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한�
     - Telnet: 평문의 명령어 기반의 원격 접속
     - SSH: 암호화된 명령어 기반의 원격 접속(Telnet + SSH)
     - SNMP(Simple Network Management Protocol): 망 관리하기 위해 사용하는 프로토콜
-- Network Layer(3, 4계층): 외부망 통신을 할 때 사용(내부망 통신할 때는 LAN개념만 이용해도 된다.)
+- Network 계층(3, 4계층): 외부망 통신을 할 때 사용(내부망 통신할 때는 LAN개념만 이용해도 된다.)
     - Transport Layer
         - TCP 방식의 수업
             - 장점: 상호 신뢰성이 있다.
@@ -1960,41 +1953,56 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 #### ❶ ICMP 메시지 종류
 
-- 오류 보고 메시지(Error Reporting Message): IP 패킷 처리 도중 발생한 문제를 보고한다.
-- 질의 메시지(Query Message): 다른 호스트로부터 특정 정보를 획득하거나 네트워크 문제를 진단한다.
+- 오류 보고 메시지(Error Reporting Message)
+    - IP 패킷 처리 도중 발생한 문제를 보고한다.
+- 질의 메시지(Query Message)
+    - 다른 호스트로부터 특정 정보를 획득한다.
+    - 네트워크 문제를 진단한다.
 
 #### ❷ ICMP Header
 
+![1796877347373](image/network_security/1796877347373.png)
 - 총 8Byte로 구성된다: Type(8) / Code(8) / Checksum(16) / Rest of the header(32) + Data section
 - Type: ICMP의 업무, 즉 어떤 용도로 사용되는 ICMP인지 나타낸다.
 - Code: ICMP Type의 세부 내용을 나타내며, Type과 조합해 ICMP 메시지의 목적과 용도를 나타낸다.
 - Checksum: ICMP 메시지의 이상 유무를 판단한다.
+- window는 32bit 사이즈로 쓰레기 값을 보내서 테스트한다.
 
 #### ❸ ICMP Type/Code
 
-| Type | Code | Description | 구분 |
-| --- | --- | --- | --- |
-| 0 | 0 | Echo Reply (ping reply) | Query |
-| 3 | 0 | Network unreachable – 지정된 Network이 없을 경우 라우터가 생성 | Error |
-| 3 | 1 | Host unreachable – 마지막 라우터가 호스트와 통신 불가 | Error |
-| 3 | 2 | Protocol unreachable – IP 헤더의 프로토콜 필드로 식별된 상위 프로토콜을 사용할 수 없을 경우 목적지 호스트가 생성 | Error |
-| 3 | 3 | Port unreachable – 목적지 호스트가 생성 | Error |
-| 3 | 4 | Fragmentation needed and DF = 1 – MTU보다 데이터그램이 커서 전달할 수 없을 경우 라우터가 생성 | Error |
-| 3 | 5 | Source Route Failed | Error |
-| 4 | 0 | Source quench | Error |
-| 5 | 0~3 | Redirect for network / host / TOS and network / TOS and host | Error |
-| 8 | 0 | Echo request (ping 요청) | Query |
-| 9 | 0 | Router advertisement | Query |
-| 10 | 0 | Router solicitation | Query |
+<table>
+    <thead>
+        <tr><th>Type</th><th>Code</th><th>Description</th><th>Query</th><th>Error</th></tr>
+    </thead>
+    <tbody>
+        <tr><td align="center">0</td><td align="center">0</td><td>Echo Reply (ping reply)</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center" rowspan="7">3</td><td></td><td>Destination unreachable</td><td></td><td></td></tr>
+        <tr><td align="center">0</td><td>Network unreachable<br>– 지정된 Network이 없을 경우 라우터가 생성</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">1</td><td>Host unreachable<br>– 마지막 라우터가 호스트와 통신 불가</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">2</td><td>Protocol unreachable<br>– 목적지 호스트가 생성하며 IP 헤더의 프로토콜 필드로 식별된 상위 프로토콜을 사용할 수 없을 경우</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">3</td><td>Port unreachable<br>– 목적지 호스트가 생성</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">4</td><td>Fragmentation needed for DF = 1<br>– MTU크기보다 데이터그램이 커서 전달할 수 없을 경우 라우터에서 생성</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">5</td><td>Source Route Failed</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">4</td><td align="center">0</td><td>Source quench</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center" rowspan="5">5</td><td></td><td>Redirect</td><td></td><td></td></tr>
+        <tr><td align="center">0</td><td>Redirect for network</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">1</td><td>Redirect for host</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">2</td><td>Redirect for type of service and network</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">3</td><td>Redirect for type of service and host</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">8</td><td align="center">0</td><td>Echo request (ping 요청)</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">9</td><td align="center">0</td><td>Router advertisement</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">10</td><td align="center">0</td><td>Router solicitation</td><td align="center">*</td><td></td></tr>
+    </tbody>
+</table>
 
-- **에러 보고 메시지**
+##### 에러 보고 메시지
 
-    | Type | 메시지 | 설명 |
-    | --- | --- | --- |
-    | 3 | Destination Unreachable (목적지 도착 불가) | 라우터가 패킷을 라우팅할 수 없거나 호스트가 패킷을 전달할 수 없을 때, 이를 판단한 라우터나 호스트가 패킷을 폐기하고 출발지 호스트에 '목적지 도착 불가' 메시지를 전달한다. |
-    | 4 | Source Quench (발신지 억제) | 송신자에게 링크 혼잡으로 패킷이 폐기되었음을 알린다. 혼잡 상황만 알려줄 뿐 원인은 제공하지 않으며, 메시지를 받은 시스템이 혼잡을 유발했다고 단정할 수 없다. |
-    | 5 | Redirection (재지정) | 특정 목적지에 대해 더 나은 경로를 가진 다른 라우터가 있음을 알린다. |
-    | 11 | Time exceeded (시간 초과) | TTL 만료로 패킷이 폐기되었음을 알린다. |
+| Type | 메시지 | 설명 |
+| --- | --- | --- |
+| 3 | Destination Unreachable (목적지 도착 불가) | 라우터가 패킷을 라우팅할 수 없거나 호스트가 패킷을 전달할 수 없을 때, 이를 판단한 라우터나 호스트가 패킷을 폐기하고 출발지 호스트에 '목적지 도착 불가' 메시지를 전달한다. |
+| 4 | Source Quench (발신지 억제) | 송신자에게 링크 혼잡으로 패킷이 폐기되었음을 알린다. 혼잡 상황만 알려줄 뿐 원인은 제공하지 않는다. 발신지 억제 메시지를 수신한 시스템 자체에 혼잡을 유발했다고 단정할 수는 없다. |
+| 5 | Redirection (재지정) | 특정 목적지에 대해 더 나은 경로를 가진 다른 라우터가 있음을 알린다. |
+| 11 | Time exceeded (시간 초과) | TTL 만료로 패킷이 폐기되었음을 알린다. |
 
 ### 7) LAN과 Ethernet Frame
 
@@ -2028,24 +2036,27 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 #### Ethernet Frame
 
+##### Ethernet Frame(DIX 2.0)
+
+![1796877877313](image/network_security/1796877877313.png)
 - 최소 프레임 64바이트, 최대 프레임 1518바이트이다(Preamble 제외).
-- **Ethernet Frame(DIX 2.0)**
 
-    | Preamble | Destination Address | Source Address | Type | DATA | FCS |
-    | --- | --- | --- | --- | --- | --- |
-    | 8 | 6 | 6 | 2 | 46-1500 | 4 |
+![1796878114034](image/network_security/1796878114034.png)
 
-- **IEEE 802.3 & IEEE 802.2**
+##### IEEE 802.3 & IEEE 802.2
 
-    | Preamble | SOF | Destination Address | Source Address | Length | 802.2 Header | DATA | FCS |
-    | --- | --- | --- | --- | --- | --- | --- | --- |
-    | 7 | 1 | 6 | 6 | 2 | 4 | 42-1497 | 4 |
+![1796877960120](image/network_security/1796877960120.png)
+![1796878042995](image/network_security/1796878042995.png)
 
-    - 802.2 Header(LLC): DSAP address(8 bits) + SSAP address(8 bits) + Control(8 or 16 bits)
+##### Ethernet Frame(DIX 2.0)과 IEEE 802.3의 차이점
 
-### 8) ARP(Address Resolution Protocol)
+(LAN 구간에서) frame생성할 수 있는 자: PC, 스위치가 만들 수 있다. PC(서버나 클라이언트)에서 frame을 생성할 때 Ethernet 2를 쓰고, 스위치같은 장비가 frame을 만들 때 IEEE 802.3을 이용한다. Ethernet 2는 host가 생성하고, IEEE 802.3은 스위치 같은 2계층 장비가 생성한다.
 
-#### ARP Header
+LAN구간에는 스위치나 허브가 올 수 있다.
+
+### 8) ARP(Address Resolution Protocol) Header
+
+![1796878610180](image/network_security/1796878610180.png)
 
 - Ethernet Frame의 Type 값이 `0x0806`이면 ARP 패킷이다. ARP 데이터는 28 bytes이다.
 
@@ -2062,6 +2073,9 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 #### ARP Request / Reply 동작
 
+-arp request는 broadcast 방식이다.
+- arp는 3계층이므로 2계층도 끼고 있어야 한다.
+
 - System A(`130.23.43.20` / `B23455102210`) → System B(`130.23.43.25` / `46EF45983AB`)
     - **ARP Request**: A가 Operation `0x0001`, Target MAC `0x000000000000`으로 채우고, 이더넷 목적지 MAC을 `0xFFFFFFFFFFFF`(브로드캐스트)로 보낸다.
     - **ARP Reply**: B가 Request 안의 A 정보를 자기 ARP Cache Table에 저장(`130.23.43.20 B234-5510-2210`)하고, Operation `0x0002`로 A에게 유니캐스트로 응답한다.
@@ -2077,11 +2091,53 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     | ❷ ARP Reply | Server가 수MAC `1111.1111.1111`, 송MAC `2222.2222.2222`, ARP Header 송신지 `2222.2222.2222/192.168.1.20`, 수신지 `1111.1111.1111/192.168.1.10`으로 유니캐스트 응답한다. |
     | ❸ | Client의 ARP Cache Table에 `192.168.1.20 2222.2222.2222`가 등록되고, 비어 있던 수MAC을 채워 데이터를 전송한다. |
 
+![1796879092894](image/network_security/1796879092894.png)
+114번이 1번에게 request
+
+![1796879113310](image/network_security/1796879113310.png)
+1번이 114번에게 unicast 방식으로 reply
+
+![1796879177489](image/network_security/1796879177489.png)
+- 1.10이 1.20
+- 브로드캐스트 방식이니까 arp request
+- 당신의 맥 어드레스를 채워주세요
+- 스위치는 브로드캐스트 받으면 플러딩한다.(cf. 허브는 브로드캐스트 받으면 flooding한다. - 라우터는 브로드캐스트 받으면 폐기한다.)
+- 브로드캐스트니까 패킷을 받아서 역캡슐화 해서 나한테 오는 게 맡군. 2계층 주소를 보니까 맞으니까 2계층 헤더 제외하고 3계층 헤더를 봐야 한다.
+- 예전에 통신한 적이 있다면 1.10의 mac address는 111.111.1111이 등록되어 있다. 그런데 arp cache table은 휘발성이 있고, aging time이 있다. 그래서 aging time이 30초일 때 25초가 지나 5초가 남은 시점에 arp request가 오면 모든 운영체제는 arp packet을 받으면 송신지 주소가 arp cache table있는지 확인한다. 있으면 덮어쓰고, aging time 초기화한다. 이를 arp cache table을 update한다고 한다.
+- client의 lan card를 교체해 mac address가 4444가 되면 arp cache table을 갱신한다고 한다.
+
+- 컴퓨터는 전원을 키는 순간 현재 이 컴퓨터의 mac address를 보낸다. 
+
+- 
+- 192.168.1.30은 arp request 받아서 역캡슐화 arp header의 송신지 ip가 arp cache table이 있는지 확인한다. 있으니까 update만 하고 reply는 하지 않는다.
+
+![1796879825833](image/network_security/1796879825833.png)
+- 192.168.1.30은 update, reply 둘 다 하지 않는다.
+
+![1796879944222](image/network_security/1796879944222.png)
+- 192.168.1.20은 update는 안 하지만, 신규 등록하고 reply한다.
+
+![1796880034487](image/network_security/1796880034487.png)
+- 192.168.1.10은 캐시테이블 확인해서 있으면 update. 지금은 update하지 않는다. 그 후에 수신지를 확인해서 받고, 캐시테이블에 등록한다.
+- 받으면 역캡슐화, 송신지 ip주소가 arp cache table에 있는지 확인한다. 없으면 update작업은 하지 않는다. 수신지 ip주소를 통해 내 주소가 맞으면, 이 때 송신지 ip주소와 mac address를 arp cache table에 등록한 후, 나의 mac address를 reply해준다. 
+
+![1796880904695](image/network_security/1796880904695.png)
+- 송신지 ip를 우선 확인한다. arp cache table에 없으니까 update는 하지 않고, 신규로 등록한다.
+
+![1796880986907](image/network_security/1796880986907.png)
+
+- arp cache table이 없데이트 되는 과정이다.
+- 192.168.1.20도 192.168.1.10의 mac address를 등록한다. 왜냐하면 추후에 192.168.1.10의 mac address가 필요한 순간이 오기 때문이다. 
+- Q. 192.168.1.10은 request를 보낸 적이 없는데 갑자기 reply가 온다면 arp cache table에 등록을 할까 하지 않을까?<br>
+A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이라, 자기가 request를 보냈는지 확인하지 않고 받은 reply를 그대로 ARP cache table에 넣는다.
+    - 이 허점을 이용한 공격이 ARP 스푸핑이다. 공격자가 가짜 reply를 계속 보내 "게이트웨이 IP = 공격자 MAC"으로 덮어쓴다.
+    - OS마다 조금 다르다. Windows는 대체로 그냥 받아들인다. Linux는 기본 설정에서 처음 보는 IP는 새로 등록하지 않지만, 이미 있는 항목은 갱신한다. 그래서 Linux에서도 스푸핑이 통한다.
+
 ---
 
 ## 03. Sniffing 환경구성과 Wireshark
 
-Wireshark
+### Wireshark
 - 도청 → sniffing → sniffer
 - 패킷 수집 + 패킷 분석
 - spark line → 데이터가 들어오고 있음을 알려준다.
@@ -2103,7 +2159,7 @@ Wireshark
     - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
         arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ether / DNS → UDP →IP → Ethernet / ARP → ethernet
 
-### 1) Sniffing 환경구성
+### Sniffing 환경구성
 
 - 패킷 스니핑(sniffing) 또는 프로토콜 분석(protocol analysis) 툴
 - 네트워크를 통해 전달되는 데이터를 수집하고 해석
@@ -2130,16 +2186,25 @@ Wireshark
         - 유닉스 또는 리눅스에서는 `ifconfig eth0 promisc`로 설정
         - Window에서는 `Npcap` 설치로 무차별 모드 설정 → 일반모드에서 무차별 모드로 전환시켜주는 프로그램
 
-### 2) Packet Sniffing 환경구성
+### Packet Sniffing 환경
 
-#### 허브 환경
+#### 허브 환경에서의 스니핑
 
+![1796881951902](image/network_security/1796881951902.png)
 - 허브는 들어온 프레임을 모든 포트로 내보내므로, 같은 허브에 연결된 PC에서 Promiscuous Mode만 켜면 다른 PC의 트래픽을 볼 수 있다.
 
-#### 스위치 환경
+#### 스위치 환경에서 스니핑 방법
 
+![1796882142873](image/network_security/1796882142873.png)
 - 스위치는 목적지 MAC이 연결된 포트로만 프레임을 전달하므로, 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
-- **Port Mirroring**: 특정 포트의 트래픽을 복사해 모니터링 포트로 보낸다.
+- 관제범위를 합법적으로 넓히기 위한 세 가지 방법: 포트 미러링, 허빙 아웃, 탭 사용
+
+##### 포트 미러링(Port Mirroring)
+
+![1796882156376](image/network_security/1796882156376.png)
+
+- 포트 미러링을 하고 싶으면 스위치 담당자에게 말해야 한다.
+- 특정 포트의 트래픽을 복사해 모니터링 포트로 보낸다.
     - **SPAN(Switched Port Analyzer)**: 한 스위치 안에서 Source 포트의 트래픽을 Destination 포트로 복사한다.
 
         ```
@@ -2147,7 +2212,7 @@ Wireshark
         Switch(config)# monitor session 1 destination interface Fa0/8
         Switch# show monitor
         ```
-
+        - 7번에서 오가는 패킷을 복사해달라
     - **RSPAN(Remote SPAN)**: 다른 스위치에 연결된 포트의 트래픽을 RSPAN 전용 VLAN을 통해 원격 스위치의 모니터링 포트로 전달한다.
 
         ```
@@ -2156,10 +2221,21 @@ Wireshark
         ```
 
         - 양쪽 스위치의 RSPAN VLAN 번호는 일치해야 하지만, monitor session 번호는 달라도 된다.
-- **Hubbing Out**: 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
-- **Tapping**: 회선 중간에 TAP(Test Access Ports) 장비를 설치해 트래픽을 복사한다.
-    - Aggregated Tap: 3개 포트로 구성되며, 양방향 트래픽을 하나의 모니터 포트로 모아 내보낸다.
-    - Aggregation TAP: 여러 회선의 트래픽을 모아 모니터링 장비로 보낸다.
+##### 허빙 아웃(Hubbing Out)
+
+![1796882284922](image/network_security/1796882284922.png)
+- 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
+
+##### 탭 사용(Tapping)
+
+- TAP(Test Access Ports)
+    - 데이터 흐름의 중단 없이, 네트워크에 전혀 영향을 주지 않으면서 트래픽을 모니터링 할 수 있게 해주는 모니터링 장비이다.
+    - 최근 네트워크 탭은 스위치처럼 12포트, 24포트가 있어 많은 수의 장비를 동시에 사용 가능하다.
+- Aggregated Tap: 
+    - 3개 포트로 구성된다.
+    - 양방향 트래픽을 스니핑하기 위한 물리적 모니터 포트를 하나만 갖고 있다.
+- Aggregation TAP
+    - 1개 이상의 Network Links 또는 Ports에서 수집한 Packet Data들을, 1개의 NIC를 사용하는 Monitor 또는 그 이상의 여러 Monitor 장비로 보내 분석할 수 있게 해 주는 TAP이다.
 
 - **수집 위치 3가지**
 
@@ -2169,11 +2245,117 @@ Wireshark
     | Port Mirroring | 스위치의 SPAN/RSPAN으로 복사된 트래픽을 수집한다. |
     | TAP | 회선에 설치한 TAP 장비로 복사된 트래픽을 수집한다. |
 
-### 3) Wireshark 필터
+### Wireshark 필터
 
 - Wireshark 시작 화면에는 인터페이스 목록과 각 인터페이스의 트래픽량을 보여 주는 sparkline이 표시된다.
-- **Capture Filter**: 수집 단계에서 적용하며, 조건에 맞는 패킷만 저장한다(BPF 문법).
-- **Display Filter**: 이미 수집한 패킷 중 조건에 맞는 패킷만 화면에 보여 준다(Wireshark 문법).
+
+#### 캡처 필터(Capture Filter)
+
+- 패킷이 캡처(수집)될 때 지정한다.
+- 지정된 표현식에 포함되거나 제외된 패킷만 캡처한다.
+
+- 캡처 > 캡처 필터 > + 클릭 > 새로운 캡처필터가 만들어짐 > 기본화면 > 초록색 북마크 클릭
+- tcp 입력 엔터
+- 캡처 > 옵션
+    - 로컬 영역 연결 내용 확인하는 방법: 인터페이스 관리 > 로컬 인터페이스 주석을 확인하면 된다.
+- 저장 자동화하는 방법
+    - 캡처 > 출력 > 찾아보기 > 파일 선택
+        - 자동으로 새 파일 생성하기
+            - 조건 부여
+            - 여러 조건은 OR 개념
+        - 링 버퍼 파일 개수: 최대 생성되는 파일의 개수를 제한할 수 있다.
+            - 2로 설정해놓으면 2개가 넘었을 때 계속 덮어쓴다.
+            - 체크하지 않으면 파일이 무한대로 생성된다.
+    - 캡처 > 옵션
+        - 다음 이후 자동으로 캡처 정지
+            - 10개 파일 생성되면 자동으로 캡처를 정지해라.
+            - OR 조건이다.
+- 캡처할 때는 범위를 넓게 잡아서 나중에 필터를 거는 것이 좋다.
+
+#### 디스필레이 필터(Display Filter)
+
+- 원하지 않는 패킷을 숨긴다.
+- 지정된 표현식을 기반으로 원하는 패킷을 본다.
+- "C:\Users\EZ\Downloads\수업자료\수업자료\추적파일(2)\http_espn.pcapng"
+    - 수집 -> 필터
+    - 제일 밑 상태 표시줄을 잘 볼 필요가 있다.
+    - 송신지 ip(ip.src) 
+    - Source Address > 우클릭 > 필터로 준비 > 선택됨 > 엔터 > ip.src가 122번인 것들만 필터링
+        - 조건을 수정해서 엔터를 누를 수 있다.
+    - 필터로 적용: 엔터를 치지 않아도 바로 적용된다.
+    - 송신지 ip 250 & 수신지 ip address = 122
+        - 송신지 ip 선택
+        - Destination Address 우클릭 > ...그리고 선택됨
+        - (ip.src == 199.181.132.250) && (ip.dst == 172.16.0.122)
+        - 3way handshake에서 1단계만 뽑아라
+            - (tcp.flags.syn == True) && !(tcp.flags.ack == True)
+- 원하는 것을 뽑아내는 것이 디스플레이 필터. 제대로 쓰려면 필드명을 알아야 한다. 그리고 문법을 잘 알고 있어야 한다. 문법 대신 필터로 적용 또는 준비를 사용할 수도 있다.
+- 편집 > 설정 > Name Resolution(이름 풀이)
+    - resolve ip: 3계층 이름 풀이
+    - transport: 4계층
+    - mac address: 2계층
+    - 통계 > IPv4 이름 해석이 아직 안 되어 있다.  > 이름 해석 활성화 되어 있다.
+- 처음부터 몇 만개를 분석할 수는 없다. → 개별 패킷으로 뽑아내는 작업을 우선해야 한다. 그 다음 분석하면 된다.
+- 공격 패킷의 시그니처를 보기 위해 wireshark를 학습하는 것이다.
+
+##### 네트워크 보안 실습 환경 구성
+
+1. VMware 설치
+    - 네트워크 환경 구성
+        - 192.168.10.0
+        - 255.255.255.0
+        - GW 192.168.10.2
+        - DNS 192.168.10.2
+    - <br>![1796889119710](image/network_security/1796889119710.png)
+    - kali, meta -> open a virtual machine
+    - window, ubuntu -> create a new virtual machine
+2. Kali(공격용 프로그램)
+    - 서버와 클라이언트 모두 공격할 수 있다
+    - 압축 풀고 네트워크 환경 구성
+        - 192.168.10.10
+        - 255.255.255.0
+        - GW 192.168.10.2
+        - DNS 192.168.10.2
+    - edit virtual machine seetting
+        - network adapter 
+            - custom > hub: VMnet8 (NAT)
+    - <br>![1796890250226](image/network_security/1796890250226.png)
+    ![1796890265855](image/network_security/1796890265855.png)
+    ![1796890286730](image/network_security/1796890286730.png)
+    - id: kali / pw: kali
+3. Metaspolitable(서버)
+    - 압축 풀고 네트워크 환경 구성
+        - 192.168.10.20
+        - 255.255.255.0
+        - GW 192.168.10.2
+        - DNS 192.168.10.2
+    - ip를 수동으로 직접 입력해줘야 한다.
+    - edit virtual machine seetting
+        - network adapter 
+            - custom > hub: VMnet8 (NAT)
+    - <br>![1796890421002](image/network_security/1796890421002.png)
+    - id: msfadmin / pw: msfadmin
+    - 마우스 포인터 잘 안 보일 때: ctrl + alt
+4. Windows10(Client)
+    - 설치하고 네트워크 설정
+    ![1796889669984](image/network_security/1796889669984.png)
+    ![1796889687365](image/network_security/1796889687365.png)
+    ![1796889699383](image/network_security/1796889699383.png)
+    ![1796889736426](image/network_security/1796889736426.png)
+    ![1796889760876](image/network_security/1796889760876.png)
+    ![1796889777376](image/network_security/1796889777376.png)
+    ![1796889824887](image/network_security/1796889824887.png)
+    ![1796889930160](image/network_security/1796889930160.png)
+    ![1796889970153](image/network_security/1796889970153.png)
+    - client 기준으로 ping test가 되어야 한다.
+5. ubuntu(컴퓨터의 본체를 만들기)
+    - 설치하고 네트워크 설정
+    - ![1796890042950](image/network_security/1796890042950.png)
+    ![1796890082112](image/network_security/1796890082112.png)
+    ![1796890092779](image/network_security/1796890092779.png)
+    ![1796890126673](image/network_security/1796890126673.png)
+    ![1796890171971](image/network_security/1796890171971.png)
+    ![1796890188577](image/network_security/1796890188577.png)
 
 #### Capture Filter 예
 
