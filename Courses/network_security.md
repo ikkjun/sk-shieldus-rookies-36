@@ -1075,7 +1075,7 @@ OSI Layer는 수평적으로 보지 말고 수직적으로 봐야 한다. 상위
 | Internet | IP, ICMP, IGMP, ARP, RARP |
 | Network Access | LAN or WAN |
 
-![1796708118482](image/network_security/1796708118482.png)
+![1796869358008](image/network_security/1796869358008.png)
 
 TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한다.
 
@@ -1126,6 +1126,9 @@ TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한�
 - checksum: 오류 검출 코드
     - TCP헤더의 오류 검출 코드는 운영체제가 만들어서 붙여준다.
     - CRC는 랜카드가 부착하는 오류 검출 코드이다.
+- Payload가 생략될 수 있다.
+- Urgent pointer: 우선 처리
+    - 원래 sn으로 순차 전송을 하는데, 우선 순위를 변경하고 싶은 경우 urg와 Urgent pointer를 사용한다.
 
 #### TCP 기능
 
@@ -1223,8 +1226,8 @@ sequenceDiagram
     participant R as 수신호스트
     Note over S: 보낼 데이터<br>SN=5000 (500) / SN=5500 (600) / SN=6100 (300)
     rect rgb(204, 226, 245)
-        S->>R: HTTP SN=5000 (Data Size: 500)
-        R-->>S: TCP(잘 도착했다고<br>비서가 대답한다.) AN=5500 (5000+500)
+        S->>R: HTTP<br>SN=5000 (Data Size: 500)
+        R-->>S: TCP(잘 도착했다고<br>비서가 대답한다.)<br>AN=5500 (5000+500)
     end
     rect rgb(214, 236, 200)
         S->>R: HTTP SN=5500 (Data Size: 600)
@@ -1372,6 +1375,7 @@ sequenceDiagram
     - 누락된 값이 있을 때 송신자의 운영체제는 디폴트로 전부를 다 보낸다.
         - TCP Option에서 SACK permitted를 활성화시키면 누락된 것만 재전송 받을 수 있다.
         - 만약 체크하고 싶지 않으면 os의 레지스트리 편집기에 가서 직접 수정해야 한다.
+    - 프로그램이 원래 6600byte 데이터를 만들었는데, mss를 1400으로 정의했으니까 5조각으로 나눈 것이다. 조각 낸 것을 window size에 맞춰 전송하는 것이다.
 
 - **Window Size가 0인 경우**
 
@@ -1542,7 +1546,8 @@ sequenceDiagram
 - TCP: 가변길이 헤더(20~60)
 - UDP: 고정 길이 헤더(항상 8byte)
     - Total Length에 8byte를 빼면 data의 크기이다.
-- TCP는 3WHS나 4WHS에서 data생략되지만, UDP는 항상 data를 싣고 가고 있다. UDP는 상태를 확인하는 작업이 없기 때문이다. 그러므로 항상 data를 payload하고 있다. 
+- 항상 Payload가 있다.
+    - TCP는 3WHS나 4WHS에서 data생략되지만, UDP는 항상 data를 싣고 가고 있다. UDP는 상태를 확인하는 작업이 없기 때문이다. 그러므로 항상 data를 payload하고 있다. 
 - Data 전송을 위해 사전에 필요한 Process가 없다.
 - Best-Effort Delivery 방식이다.
 - 신뢰성을 보장하지 못한다.
@@ -1566,24 +1571,57 @@ sequenceDiagram
 | 단편화 | 상위 계층에서 payload된 데이터를 **단편화하지 않는다**. | 상위 계층에서 payload된 데이터를 **단편화(MSS 단위로 분할)한다**. |
 | 특징 | 데이터 전송이 완료되기 전까지 다른 데이터 흐름에 영향을 받지 않는다. | 데이터를 나누어 전송해 네트워크 자원을 더 효율적으로 관리할 수 있다. |
 
-- 조건: IP header 20바이트, UDP header 8바이트, TCP header 20바이트, MTU 1500바이트
-- **UDP 기반 4000byte 전송**
-    - UDP는 4000byte를 나누지 않고 UDP 헤더만 붙인다(4008byte).
-    - IP 계층에서 단편화된다: `IP + UDP + 1472` / `IP + 1480` / `IP + 1048`
-    - 첫 조각에만 UDP 헤더가 있다(ID 동일, MF=1, Offset=0).
-- **TCP 기반 4000byte 전송**
-    - MSS 5000byte: TCP는 한 세그먼트(4020byte)로 보내고, IP 계층에서 단편화된다.
+##### UDP 기반의 애플리케이션 데이터 전송
 
-        | 조각 | 구성 | ID | Offset | MF |
-        | --- | --- | --- | --- | --- |
-        | 1 | IP(20) + TCP(20) + Data 1460 = 1500 | 747 | 0 | 1 |
-        | 2 | IP(20) + Data 1480 = 1500 | 747 | 185 | 1 |
-        | 3 | IP(20) + Data 1060 = 1080 | 747 | 370 | 0 |
+![1796863692060](image/network_security/1796863692060.png)
 
-    - MSS 2000byte: TCP가 2000byte씩 2개 세그먼트(SN=1100, SN=3100)로 나누고, 각 세그먼트(2020byte)가 다시 IP 단편화된다.
-        - `IP + TCP + 1460`(MF=1, Offset 0) / `IP + 540`(MF=0, Offset 1480byte 지점)
-    - MSS 1400byte: TCP가 1400 / 1400 / 1200byte로 나눈다(SN=1100, 2500, 3900).
-        - 세그먼트가 MTU보다 작으므로 IP 단편화가 일어나지 않고, 각각 다른 IP ID(232, 233, 234)를 갖는다.
+- UDP Header와 4000byte를 고려해서 첫 번째 데이터의 크기를 결정한다.
+- UDP는 단편화 성향이 없기 때문에 7계층에서 4계층으로 그대로 Payload된다.
+- 그다음 4계층에서 3계층으로 내려간다. (3계층)IP에서 단편화를 진행한다.
+
+##### TCP 기반의 애플리케이션 데이터 전송
+
+![1796863735629](image/network_security/1796863735629.png)
+
+- TCP는 단편화 기능을 가지고 있다.
+- MSS 사이즈가 5000byte인데 들어온 데이터가 4000byte이다. 그렇기 때문에 단편화를 하지 않고 7계층에서 4계층으로 그대로 Payload된다.
+- TCP는 MSS에 따라 단편화를 할 수도 있고 안 할 수도 있다.
+- message(4000) > MSS(5000) 인 경우 단편화가 진행된다. → 4계층에서 단편화를 할 필요가 없다. → 3계층에서 단편화를 한다. → 첫 번째 데이터는 IP 헤더와 TCP헤더가 있어야 한다.
+
+![1796863940453](image/network_security/1796863940453.png)
+- MSS(2000byte)로 분할한 뒤 TCP 헤더 부착한다.
+- 4계층과 3계층 모두에서 단편화가 진행되므로 좋지 않은 MSS이다.
+- MSS 사이즈가 2000byte인 경우이다. 7계층에서 4계층으로 내려올 때 단편화를 할 수밖에 없다.
+    - 2000byte씩 분할한다.
+    - 데이터가 분할되면 분할된 데이터마다 sequence number를 부착한다.
+    - 앞에 있는 SN=1100이면 두 번째 SN은 SN+DN(데이터 길이)을 해서 3100이 된다.
+- 그다음 4계층에서 3계층으로 올 때는 MTU가 1500으로 되어 있다. 그럼 또다시 단편화를 한다.
+- **MSS는 변할 수 있는 가변**이다. 반면 **MTU는 고정**이다.
+
+![1796864049988](image/network_security/1796864049988.png)
+- Stream의 사이즈가 1400을 넘어가면 안 된다.
+- MSS가 1400인 경우 7 → 4계층으로 내려올 때 단편화가 진행된다.
+- 4 → 3계층으로 내려올 때는 MTU를 넘어가지 않으므로 단편화 작업 없이 그대로 내려온다.
+- id는 데이터(TCP Header ~ 1400byte)의 번호이다.
+
+**정리**
+- MSS는 4계층, MTU는 3계층
+- 최적의 MSS는 3계층에서 단편화를 하지 않게 하기 위한 세그먼트의 크기이다.
+- 3계층에서 단편화를 하게 되면, 재조립하는데 시간이 많이 걸린다.
+- TCP header가 25바이트, IP header가 25바이트라면 최적의 MSS는 얼마인가?
+    - MTU는 1500, IP는 25, TCP는 25 → 1500 − 25 − 25 = 1450
+    - 최적의 MSS 사이즈는 1450이다.
+    - 이렇게 되면 3계층에서 단편화를 하지 않아도 된다.
+
+Q. 왜 4계층에서 단편화가 이루어 져야 하는가?
+
+- 3계층(IP)에서 나누는 것보다 4계층(TCP)에서 나누는 게 훨씬 효율적이기 때문이다.
+    - IP 단편화는 조각 하나만 유실돼도 재조립을 못 해서 세그먼트 전체를 다시 보내야 한다. 4계층에서 MSS로 나누면 조각마다 TCP 헤더와 SN이 있어서 빠진 조각만 재전송하면 된다.
+    - IP 조각은 최종 목적지에서 전부 모일 때까지 기다렸다가 재조립해야 해서 시간이 많이 걸린다.
+- 즉, 4계층에서 MSS로 미리 나누면 3계층 단편화가 생기지 않아서, 유실 시 그 조각만 재전송하면 되고 재조립 부담도 없다.
+
+- 재조립 때문이다. 4계층에서는 sn만 보면 된다.
+- 3계층에서 재조립할 때는 id, flag, fragmentation offset 등을 봐야 하지만
 
 #### TCP와 UDP 비교
 
@@ -1602,7 +1640,8 @@ sequenceDiagram
 ![1796801232831](image/network_security/1796801232831.png)
 
 - 가변길이 헤더(20~60byte) → Header Length가 반드시 있어야 한다. → TCP 성향을 가지고 있다.
-- 항상 데이터를 싣고 감. 쓰레기 값이라도 넣어야 한다. → total length 속성을 가지고 있어야 한다. → UDP 성향을 가지고 있다.
+    - 가변 길이면 기능이 많은 것을 의미한다.
+- 항상 데이터(Payload)를 싣고 감. 쓰레기 값이라도 넣어야 한다. → total length 속성을 가지고 있어야 한다. → UDP 성향을 가지고 있다.
 - TCP, UDP, IP 헤더 모두 checksum(오류 검출 코드) 필드를 가지고 있다. 
     - 오류 검출 코드는 os가 만든다.
     - 층마다 오류 검출을 확인해야 한다.
@@ -1621,18 +1660,19 @@ sequenceDiagram
     - 라우터는 이 값을 보고 음성·영상처럼 지연에 민감한 패킷을 먼저 처리할 수 있다.
 - Identification★
 - Flags★
+    - 첫 번째 비트는 사용하지 않는다.
+    - 두 번째 비트를 체크하면 단편화 하지마라는 뜻이다.
+    - 세 번째 비트가 1이면 뒤에 더 조각이 있다는 뜻이다.
 - Fragmentation offset★
 - Time to live
-- Protocol
-
-| 필드 | 크기 |
-| --- | --- |
-| VER / HLEN / Service type / Total length | 4 / 4 / 8 / 16 bits |
-| Identification / Flags / Fragmentation offset | 16 / 3 / 13 bits |
-| Time to live / Protocol / Header checksum | 8 / 8 / 16 bits |
-| Source IP address | 32 bits |
-| Destination IP address | 32 bits |
-| Option | 0~40 bytes |
+- Protocol: 나 지금 누구 싣고 가고 있어~
+    - SAP(Service Access Point): 나 지금 어떤 애 싣고 가고 있다는 것을 대략적으로 알려준다.<br>
+    ![1796869163692](image/network_security/1796869163692.png)<br>
+    ![1796869194581](image/network_security/1796869194581.png)
+    - ip 는 sap가 프로토콜이다.
+    - "C:\Windows\System32\drivers\etc\protocol"
+        - tcp        6     TCP          # Transmission control protocol
+        - udp        17    UDP          # User datagram protocol
 
 #### ❶ 식별(Identification) 필드
 
@@ -1745,6 +1785,7 @@ sequenceDiagram
 
 ##### MTU(Maximum Transfer Unit)
 
+- Lan 카드가 전송할 수 있는 데이터의 최대 크기
 - 해당 네트워크 프로토콜 마다 하나의 데이터그램을 송신할 때 보낼 수 있는 최대 사이즈
     - Ethernet - 1500, FDDI - 4352, TokenRing(16Mbps) - 17,914,
     - TokenRing(4Mbps) - 4464, X.25 - 576, PPP - 296
@@ -1768,11 +1809,27 @@ sequenceDiagram
 
 ##### MSS(Maximum Segment Size)
 
+<table>
+    <tbody>
+        <tr><td align="center"><b>Kind: 2</b><br>00000010</td><td align="center"><b>Length: 4</b><br>00000100</td><td align="center" width="300"><b>Maximum segment size</b></td></tr>
+        <tr><td align="center">1 byte</td><td align="center">1 byte</td><td align="center">2 bytes</td></tr>
+    </tbody>
+</table>
+
+- 목적지에서 수신할 수 있는 세그먼트 데이터 부분의 최대 크기
+- 16비트이므로 최대 65535바이트의 값을 가질 수 있음
+- 수신 호스트에 의해 결정되며 하위 계층의 MTU값에 의해 결정
+- TCP의 연결 성립과정, SYN Flag와 함께 사용해 상대 시스템의 MSS를 파악된 이 후의 세그먼트에서는 사용 안 됨
+
 TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 - MSS = MTU − IP Header(최소 20 Byte) − TCP Header(최소 20 Byte)
 - Ethernet: Ethernet Header(14) + [IP Header(20) + TCP Header(20) + Payload(1460)] + FCS(4) → MTU 1500, MSS 1460
 - 운영체제가 MSS를 확정한다.
+
+- TCP header: 40byte, IP header: 20byte일 때 최적의 MSS는?<br>
+    1500 - (40 + 20) = 1440
+- MTU는 정해져 있지만, MSS 사이즈는 고정되어 있지 않다. 3, 4계층에 따라 달라진다.
 
 ##### [참고] netsh 명령어
 
@@ -1789,10 +1846,24 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
     - 어댑터 속성 → 고급 → 점보 패킷(4088/9014바이트)에서도 설정할 수 있다.
 
+![1796867576761](image/network_security/1796867576761.png)
+
+- MSS는 사이즈를 조절할 수 없지만, MTU 사이즈를 조절할 수 있다.
+    - 늘리는 방법: netsh, 안 되면 레지스트리 편집기. 이를 통해 LAN 카드가 한 번에 내보내는 데이터양을 늘릴 수 있다.
+- 점보 프레임: MTU 사이즈를 변경, 증량시킨 프레임을 의미한다.
+    - 표준 이더넷 프레임은 최대 약 1500바이트의 데이터를 전송할 수 있으며 점보 프레임은 최대 약 9000바이트의 데이터를 전송할 수 있는 이더넷 프레임이다. 
+    - 표준 이더넷의 최대 전송 단위(MTU)인 1,500바이트보다 큰 데이터 프레임을 한 번에 전송해 네트워크 효율과 속도를 높이는 기술이다.
+    - 실행 > ncpa.cpl > 이더넷 > 고급 > 점보 프레임: MTU 사이즈를 직렬화할 수 있다. 
+    - 내 컴퓨터에서 증량해도 중간에 있는 장비들의 MTU 사이즈가 작으면 다시 단편화 해서 보내라고 메시지를 보낸다. 오히려 MTU사이즈를 늘리려다 더 느려질 수 있다. 그래서 Gateway의 MTU사이즈를 우선 늘린 뒤, PC의 MTU 사이즈를 늘리거나 모든 장비의 크기를 동일하게 늘려야 한다.
+
 #### ❹ TTL(Time To Live)
 
 - 패킷 수명을 제한하기 위해 데이터그램이 통과하는 최대 홉(hop) 수를 지정한다.
-- 라우터와 같은 전송 장비를 통과할 때마다 TTL 값이 1씩 감소한다.
+    - 게이트웨이(라우터)와 게이트웨이(라우터)의 사이를 **홉(hop)**이라고 한다.
+        - TTL=3인 경우, 로컬 게이트웨이까지는 TTL이 바뀌지 않는다. 그 이후 라우터와 같은 전송 장비를 통과할 때마다 TTL 값이 1씩 감소한다.
+        - TTL=3인 경우 홉을 3번 갔는데도 목적지를 못 가면 0이 되는 순간 그냥 버려진다. 즉, **TTL은 목적지까지 가기 위한 최대 홉수를 의미**한다.
+    - ttl은 목적지까지 가는 데 거쳐 가는 최대 홉 수를 의미한다. → 하나의 홉을 지날 때마다 TTL값이 하나씩 줄어든다.
+    - TTL이 너무 작으면 목적지에 가기 전에 중간에 패킷이 아사할(버려질) 수 있고, 너무 크면 목적지를 찾아서 헤매는 루핑현상이 나타날 수 있다.
 - TTL이 0이 되면 라우터에서 폐기해, 불필요한 패킷이 네트워크에 방치되는 것을 방지한다.
     - 예) TTL=3으로 출발 → 3 → 2 → 1 → 0이 되는 라우터에서 폐기
 - OS 종류와 버전에 따라 기본 TTL 값이 다르다.
@@ -1803,9 +1874,7 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     | HP/UX 10.01 | 64 | 64 |
     | Solaris 2.z | 255 | 255 |
     | Windows Server 2008 | 128 | 128 |
-    | Windows 10 | 128 | 128 |
-
-    - 교재에는 Windows 10이 64로 표기되어 있으나 실제 기본값은 128이다(앞의 ping 결과 `TTL=128` 참고).
+    | Windows 10 | 64 | 64 |
 
 - **TTL 값 변경**
     - 레지스트리: `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`
@@ -1835,10 +1904,37 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 ### 6) ICMP(Internet Control Message Protocol)
 
-- IP는 송신 시스템과 수신 시스템 사이에서 패킷을 최적의 경로로 전달하는 것이 주된 목적이다.
-- IP는 신뢰성이 없는 비연결형 프로토콜이며, 에러 발생 원인이나 진단 기능, 상황 정보를 지원하지 않는다.
-    - → ICMP가 IP의 단점을 보완한다.
-- ICMP 메시지는 IP data 부분에 실려 전송된다.
+- IP Protocol은 송신 시스템과 수신 시스템 사이에서 패킷을 최적의 경로로 전달하는 것이 주된 목적이다.
+- IP Protocol은 신뢰성이 없는 비연결형 프로토콜이다.
+- IP Protocol은 에러 발생 원인이나 진단 기능, 상황 정보를 지원하지 않는다.
+
+&nbsp;&nbsp;&nbsp;&nbsp; → ICMP가 IP의 단점을 보완한다.
+
+- ICMP는 IP를 도와주기 위해 사용한다. ICMP는 IP의 헤더를 조작하며 사용할 수 있다. 
+
+![1796869581649](image/network_security/1796869581649.png)
+
+- ICMP는 IP 몸에 기생한다.
+    - 데이터 부분에 ICMP를 데려간다.
+    - `ping 192.168.200.254`
+        - 192.168.200.254: 기본 게이트 웨이 주소<br>
+    ![1796870236692](image/network_security/1796870236692.png)
+
+- `ping -l 100 192.168.200.254`
+    - 데이터 사이즈를 조절하며 테스트할 수 있다.<br>
+    ![1796870413197](image/network_security/1796870413197.png)
+- `ping -f 192.168.200.254`
+    -  패킷에 조각화 안 함 플래그를 설정(IPv4에만 해당)합니다.
+- `ping -?`
+    - 도움말
+- `tracert`
+    - `ping`의 확장이다.
+    - <br>![1796871346485](image/network_security/1796871346485.png)
+        - echo request/reply에 대한 rtt이다.
+        - 구글의 dns까지 가기 위해 15hop을 거친다.
+- `ping -i 7 100.81.1.1`
+    - TTL 값을 7로 변경한다.
+    - <br>![1796871649292](image/network_security/1796871649292.png)
 
 #### ❶ ICMP 메시지 종류
 
@@ -1978,6 +2074,9 @@ Wireshark
     - 1계층이 나올 수 없으므로 7, 4, 3, 2계층만 확인할 수 있다.
     - TCP는 4계층에서 부터 시작하기 때문에 4 - 3 - 2 총 3개, HTTP는 꺽쇠가 4개가 나와야 한다.
         - TCP 계열의 서비스는 7계층. TCP자체는 4계층이다.
+    - 용량이 작은 데이터는 flag에 push가 마크 되어 있다.
+        - 큰 조각은 push에 체크가 되어 있지 않다.
+        - 단편화의 마지막 조각에 psh가 체크 되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
 - arp_resolution
     - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
         arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ether / DNS → UDP →IP → Ethernet / ARP → ethernet
