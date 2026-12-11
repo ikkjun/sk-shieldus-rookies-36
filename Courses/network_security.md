@@ -2348,6 +2348,10 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     ![1796889930160](image/network_security/1796889930160.png)
     ![1796889970153](image/network_security/1796889970153.png)
     - client 기준으로 ping test가 되어야 한다.
+    - 방화벽 해제
+        ![1796949609970](image/network_security/1796949609970.png)
+        ![1796949650782](image/network_security/1796949650782.png)
+        ![1796949676439](image/network_security/1796949676439.png)
 5. ubuntu(컴퓨터의 본체를 만들기)
     - 설치하고 네트워크 설정
     - ![1796890042950](image/network_security/1796890042950.png)
@@ -2356,6 +2360,10 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     ![1796890126673](image/network_security/1796890126673.png)
     ![1796890171971](image/network_security/1796890171971.png)
     ![1796890188577](image/network_security/1796890188577.png)
+    ![1796948582503](image/network_security/1796948582503.png)
+    ![1796948620414](image/network_security/1796948620414.png)
+    ![1796948638326](image/network_security/1796948638326.png)
+    ![1796948742171](image/network_security/1796948742171.png)
 
 #### Capture Filter 예
 
