@@ -2,3 +2,6 @@ markdown_shortcut.md
 
 .venv/
 __pycache__/
+
+# Office 임시 잠금 파일 (워드/엑셀/파워포인트 열면 자동 생성)
+~$*
