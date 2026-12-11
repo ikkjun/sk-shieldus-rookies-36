@@ -1,7 +1,5 @@
 # 🚀 Git & GitHub 핵심 정리
 
-> **강의 참고:** git + GitHub - On your mark, git set, go (강사 최인규) & 주요 CLI 명령어 정리
-
 ## 📑 목차
 
 1. [Git과 버전 관리](#1-git과-버전-관리)
