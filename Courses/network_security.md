@@ -400,7 +400,7 @@ OSI 7 Layer
     - 유니캐스트 주소: 송신지·수신지 겸용
     - 브로드캐스트 / 멀티캐스트 주소: 수신 전용 (송신지는 항상 1명이므로 송신지 IP/MAC 필드에는 절대 올 수 없음)
 
-실제 Windows PC(`192.168.75.20`)에서 `arp -a`를 실행하면 아래와 같이 Unicast(동적), Broadcast(정적 2개), Multicast(정적 5개)를 직접 구분할 수 있습니다.
+실제 Windows PC(`192.168.75.20`)에서 `arp -a`를 실행하면 아래와 같이 Unicast(동적), Broadcast(정적 2개), Multicast(정적 5개)를 직접 구분할 수 있다.
 
 ```
 인터페이스: 192.168.75.20 --- 0xf
@@ -542,7 +542,7 @@ OSI 7 Layer
     Internet Address      Physical Address      Type
     192.168.1.20          00d0.babc.ae1d        dynamic
     ```
-    - ping은 2개의 별도 ICMP 패킷으로 동작: 질의(Echo Request, Sent = 4)와 응답(Echo Reply, Received = 4)으로 구성되며, 왕복 소요 시간을 RTT(Round Trip Time, 단위 ms)로 측정합니다.
+    - ping은 2개의 별도 ICMP 패킷으로 동작: 질의(Echo Request, Sent = 4)와 응답(Echo Reply, Received = 4)으로 구성되며, 왕복 소요 시간을 RTT(Round Trip Time, 단위 ms)로 측정한다.
     - `ping 192.168.1.20` 했을 때 내부 6단계 흐름★ 
         1. ARP cache table을 조회한다. 
         2. 있으면 상관 없지만, 없다면 ARP request를 보낸다.
@@ -891,9 +891,9 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 | `ping 192.168.30.2` | 외부망 | 4/4 성공 (`TTL=126`) | `192.168.10.1` → `0060.47da.9601` (게이트웨이 MAC 저장) |
 | `ping 192.168.50.20` | 외부망 | 1차: 첫 패킷 `Request timed out.` 후 3/4 성공 (`TTL=125`) / 2차: 4/4 성공 | `10.1`·`10.20`만 유지 (`50.20` MAC은 저장되지 않음) |
 
-- 원거리 첫 `ping`의 타임아웃 현상: 첫 번째 패킷은 경로상 장비들의 ARP·MAC 캐시를 채우며 경로를 여는 과정에서 시간 초과(`Request timed out.`)가 발생할 수 있으며, 2번째 패킷부터는 캐시를 이용해 정상 응답합니다. 1회 타임아웃만으로 통신 장애로 단정하지 않습니다.
-- 실제 PC `arp -a` 해석: 동적 항목에는 항상 동일 내부망의 IP와 MAC만 기록됩니다. ARP 캐시에 기본 게이트웨이(예: `192.168.75.1`)의 MAC이 등록되어 있다면 외부망 통신 시도가 있었음을 확인할 수 있습니다.
-- 테이블 관리 주체 비교: 스위치의 `MAC Address Table`은 약 90% 이상 자동(DYNAMIC)으로 채워지지만, 라우터의 `Routing Table`은 100% 관리자가 직접 구성·관리해야 하며 오설정 시 통신 장애로 이어집니다.
+- 원거리 첫 `ping`의 타임아웃 현상: 첫 번째 패킷은 경로상 장비들의 ARP·MAC 캐시를 채우며 경로를 여는 과정에서 시간 초과(`Request timed out.`)가 발생할 수 있으며, 2번째 패킷부터는 캐시를 이용해 정상 응답한다. 1회 타임아웃만으로 통신 장애로 단정하지 않는다.
+- 실제 PC `arp -a` 해석: 동적 항목에는 항상 동일 내부망의 IP와 MAC만 기록된다. ARP 캐시에 기본 게이트웨이(예: `192.168.75.1`)의 MAC이 등록되어 있다면 외부망 통신 시도가 있었음을 확인할 수 있다.
+- 테이블 관리 주체 비교: 스위치의 `MAC Address Table`은 약 90% 이상 자동(DYNAMIC)으로 채워지지만, 라우터의 `Routing Table`은 100% 관리자가 직접 구성·관리해야 하며 오설정 시 통신 장애로 이어진다.
 
 ### 4) DNS(Domain Name System)
 
@@ -925,7 +925,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 
 #### 내부망 트래픽 흐름
 
-클라이언트가 브라우저에 `http://www.test.com`을 입력하면 송신지 PC의 운영체제(OS)가 아래 4단계를 순서대로 수행해 6가지 주소(송·수신 Port, 송·수신 IP, 송·수신 MAC)를 완성한다.
+클라이언트가 브라우저에 `http://www.test.com`을 입력하면 송신지 PC의 운영체제(OS)가 아래 4단계를 순서대로 수행해 6가지 주소(송·수신 Port, 송·수신 IP, 송·수신 MAC)를 완성한다.
 
 1. DNS를 이용하여 **수신지 IP 주소 조회**
     - IP 주소 알아내는 방법<br>
@@ -966,7 +966,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 
 #### 보안 관점
 
-사용자는 문자 주소를 입력하지만 실제 패킷은 IP 주소를 기준으로 이동한다. 따라서 공격자가 1단계의 DNS 캐시 테이블, hosts 파일, DNS 서버 중 하나를 변조하면 사용자를 정상 IP 대신 위조 사이트 IP로 리다이렉트할 수 있으며, 3단계의 ARP 캐시 테이블 역시 주요 공격 대상이 된다.
+사용자는 문자 주소를 입력하지만 실제 패킷은 IP 주소를 기준으로 이동한다. 따라서 공격자가 1단계의 DNS 캐시 테이블, hosts 파일, DNS 서버 중 하나를 변조하면 사용자를 정상 IP 대신 위조 사이트 IP로 리다이렉트할 수 있으며, 3단계의 ARP 캐시 테이블 역시 주요 공격 대상이 된다.
 
 ---
 
@@ -984,7 +984,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
     ```
 - 두 시스템간에 원격으로 데이터를 주고받기 위해서는 7개의 통신 기능이 필요하다. 이를 정리해 놓은 것이 OSI 참조모델이다.
 - 개방형 시스템(Open System) vs 폐쇄형 시스템(Close System): 랜카드·IP 설정·공유 프로그램 등이 갖춰져 원격 접근이 가능한 상태가 개방형 시스템이며, 통신은 양측 모두 개방형 시스템일 때 성립한다. 외부 접근이 차단된 로컬 전용 환경은 폐쇄형 시스템(폐쇄망)에 해당한다.
-- 7계층 구성 및 보안 영역 매핑(위에서 아래 순 암기: `아(A)파(P)서(S) 탈(T)났(N)다(D) 피(P)`).
+- 7계층 구성 및 보안 영역 매핑(위에서 아래 순 암기: `아(A)파(P)서(S) 탈(T)났(N)다(D) 피(P)`).
 
 | 계층 | 이름 | 주요 기능 | 구분 |
 | --- | --- | --- | --- |
@@ -993,51 +993,18 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 | 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- HTTP의 Stateless 한계: HTTP는 이전 인증 상태를 유지하지 못하므로 5계층 도움이 없으면 페이지 이동마다 ID·PW를 반복 입력해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>- 서비스 해지: 인증값 만료<br>- 보안 관점: 공격자가 통신 중 인증값을 가로채는 공격이 5계층 세션 하이재킹(Session Hijacking)이다. 은행 사이트 등이 10분 등 세션 타임아웃(유효시간 제한)을 두는 이유는 인증값이 탈취되더라도 장시간 악용되지 못하게 효력을 제한하기 위함이다. | 상위 3계층 |
 | 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Middleware 기능) |
 | 3 | Network | - 최적 경로 결정(**Routing**)을 수행한다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업을 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 선정된 최적 경로<br>- 라우팅 테이블에는 최적 경로(Best Route)만 등록된다. | 하위 3계층 (Hardware 기능) |
-| 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
-| 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
+| 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
+| 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
 
 Q. pc는 몇 계층 장비인가?<br>
 A. 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다. 
 
-
-- **Payload & Encapsulation**
-    - 원본 데이터(Data) → TCP 헤더(송신/목적지 Port) 추가 = **Segment** → IP 헤더(송신/목적지 IP) 추가 = **Packet** → Ethernet 헤더(목적지/송신 MAC) + CRC(Trailer) 추가 = **Frame** → 네트워크 어댑터 카드
-    - 각 단계에서 헤더 뒤에 붙은 상위 계층 데이터를 Payload라고 한다.
-
-    ```
-                                                                      +---------+
-                                                                      |   data  |        Data(Message)
-                                                                      +---------+
-                                                                           |
-                                                                           v
-                                              +---------+---------+---+---------+
-                                              | SrcPort | DstPort |...| Payload |        Segment(DataStream)
-                                              +---------+---------+---+---------+
-                                              |<---- TCP Header ----->|
-                                                               |
-                                                               v
-                          +-------+-------+---+---------------------------------+
-                          | SrcIP | DstIP |...|             Payload             |        Packet(Datagram)
-                          +-------+-------+---+---------------------------------+
-                          |<--- IP Header --->|
-                                                     |
-                                                     v
-    +--------+--------+---+-----------------------------------------------------+-----+
-    | DstMAC | SrcMAC |...|                       Payload                       | CRC |  Frame
-    +--------+--------+---+-----------------------------------------------------+-----+
-    |<- Ethernet Header ->|                                                     Trailer
-              |
-              v
-    +---------------------------------------------------------------------------------+
-    |                               Network Adapter Card                              |
-    +---------------------------------------------------------------------------------+
-    ```
 #### 장비별 수직 계층 포함 관계
 
 OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 위 계층이 동작하는 수직 구조이다. N계층 장비는 1계층부터 N계층까지의 기능을 모두 포함한다.
 
 - L3 장비(라우터) = L1 + L2 + L3 포함 / L2 장비(스위치) = L1 + L2 포함 / PC = L1~L7 전체 포함
-- 실무 응용: 스위치가 부족할 때 라우터의 3계층 기능(라우팅 테이블)을 끄고 2계층 기능(MAC Address Table)만 활성화하는 다운그레이드 방식으로 스위치처럼 전환해 사용할 수 있습니다.
+- 실무 응용: 스위치가 부족할 때 라우터의 3계층 기능(라우팅 테이블)을 끄고 2계층 기능(MAC Address Table)만 활성화하는 다운그레이드 방식으로 스위치처럼 전환해 사용할 수 있다.
 
 - Ethernet 헤더는 주소 순서가 반대인 것에 주의해야 한다.
     - TCP 헤더(SrcPort | DstPort), IP 헤더(SrcIP | DstIP)는 근원지가 먼저 온다.
@@ -1052,99 +1019,153 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 #### 캡슐화, 역캡슐화
 
-송신 데이터는 원본 데이터와 제어 데이터로 구성된다. 제어 데이터 중 원본 데이터 앞에 붙는 제어 데이터를 헤더(Header), 뒤에 붙는 제어 데이터를 트레일러(Trailer)라고 하며, 상위 계층에서 내려와 누적된 본체 영역을 페이로드(Payload)라고 한다.
+![1796994653464](image/network_security/1796994653464.png)
+
+- 송신 데이터는 원본 데이터와 제어 데이터로 구성된다. 제어 데이터 중 원본 데이터 앞에 붙는 제어 데이터를 헤더(Header), 뒤에 붙는 제어 데이터를 트레일러(Trailer)라고 하며, 상위 계층에서 내려와 누적된 본체 영역을 페이로드(Payload)라고 한다.
+- 원본 데이터(Data) → TCP 헤더(송신/목적지 Port) 추가 = **Segment** <br>
+    → IP 헤더(송신/목적지 IP) 추가 = **Packet** <br>
+    → Ethernet 헤더(목적지/송신 MAC) + CRC(Trailer) 추가 = **Frame** <br>
+    → 네트워크 어댑터 카드
+- 각 단계에서 헤더 뒤에 붙은 상위 계층 데이터를 Payload라고 한다.
 
 ##### 캡슐화(Encapsulation)
 
 송신지 PC가 상위 계층에서 하위 계층(L7 → L1)으로 내려가며 계층별 제어 정보를 추가하는 과정이다.
-- Data Link 계층은 헤더 외에 FCS(Trailer)도 붙인다.
-- 헤더를 추가하는 과정에서 캡슐화가 진행된다.
-- 송신 쪽에서 주로 진행된다.
+- 송신자측에서 주로 진행된다.
 - HTTP Data를 전달하기 위해서 L4, L3, L2(어떤 2계층 구간에서 돌아가는냐에 따라 다르다. Ethernet LAN카드를 쓰면 Ethernet 헤더가 부착된다.) 헤더가 부착되어야 한다.
-- DNS Data는 TCP 또는 UDP 헤더가 부착된다. 90%는 UDP로 진행된다. DNS는 UDP방식이 더 많다.
-- **De-encapsulation(역캡슐화)**: 수신자 측에서 하위 계층에서 상위 계층으로 올라가며 제어정보(헤더)를 제거한다.
-    
-- 근원지 → 라우터 → 목적지 흐름: 근원지는 L7~L1까지 캡슐화하고, 중간 라우터는 L1~L3까지만 열어 보고 다시 내려보내며, 목적지는 L1~L7까지 역캡슐화한다.
+- 원본 데이터 생성(응용 계층): 클라이언트·서버 애플리케이션이 생성한다(HTTP: Chrome·Apache·Nginx, FTP: WS_FTP, SSH·Telnet: PuTTY·Xshell, DNS: BIND).
+- L4(TCP/UDP)·L3(IP) 헤더 생성: 운영체제(OS)가 생성한다.
+- L2(Ethernet) 헤더 및 트레일러 생성: 랜카드(LAN Card, NIC)가 생성한다.
+- DNS 전송 계층 구분: DNS는 UDP와 TCP 두 방식을 모두 사용하지만 약 80~90%는 일반 질의·응답(UDP)이며, DNS 서버 간 DB 동기화(영역 전송) 등 신뢰성이 필요한 작업에서는 TCP를 사용한다.
+- 4계층 TCP 단독 전송 시 캡슐화: 상위 응용 데이터 없이 TCP 제어 패킷만 전송할 때는 `[Ethernet][IP][TCP]`(4 → 3 → 2계층) 구조로만 부착된다.
+
+##### De-encapsulation(역캡슐화)
+
+수신지 PC가 하위 계층에서 상위 계층(L1 → L7)으로 올라가며 제어 정보를 검증·제거하는 과정이다. 목적지 주소가 불일치하거나 무결성 오류가 발견되면 즉시 폐기한다.
+
+##### 중계장비 동작
+
+스위치는 L2까지만 역캡슐화해 수신지 MAC과 MAC Address Table을 확인한 뒤 재캡슐화하고, 라우터는 L3까지만 역캡슐화해 수신지 IP와 Routing Table을 확인한 뒤 재캡슐화한다. 
+
 - 중계장비를 7계층 장비를 둬도 된다. (o, x)<br>
-    o. 7계층은 라우터 기능 가지고 있으므로 가능은 하다. 하지만 송신지부터 수신지까지 전송되는 데 딜레이가 많이 발생할 수 있다.
+    o. 7계층은 라우터 기능 가지고 있으므로 가능은 하다. 하지만 중계 구간에 L7 장비를 그대로 두면 매번 L7까지 해체·조립하느라 극심한 지연이 발생하므로 해당 구간에 필요한 계층 장비만 배치해야 한다.
 
-- **통신 모델과 Protocol**
+#### 통신 모델과 Protocol
 
-    | 통신체계 | 프로토콜 종류 | 용도 |
-    | --- | --- | --- |
-    | TCP/IP | HTTP, Telnet, TCP, UDP... | 미국방성에서 만든 통신 모델. 인터넷과 LAN에서 사용 |
-    | IPX/SPX | IPX, SPX, NPC... | Novel사의 Netware 시스템에서 사용 |
-    | AppleTalk | DDP, RTMP, ATP... | Apple사 제품의 LAN에서 사용 |
-    | DECnet | DPR, NSP, SCP... | 구 DEC사의 미니컴퓨터에서 사용 |
-    | XNS | IDP, SPP, PEP... | Xerox사의 네트워크에 사용 |
+| 통신체계 | 프로토콜 종류 | 용도 |
+| --- | --- | --- |
+| TCP/IP | HTTP, Telnet, TCP, UDP... | 미국방성에서 만든 통신 모델. 인터넷과 LAN에서 사용 |
+| IPX/SPX | IPX, SPX, NPC... | Novel사의 Netware 시스템에서 사용 |
+| AppleTalk | DDP, RTMP, ATP... | Apple사 제품의 LAN에서 사용 |
+| DECnet | DPR, NSP, SCP... | 구 DEC사의 미니컴퓨터에서 사용 |
+| XNS | IDP, SPP, PEP... | Xerox사의 네트워크에 사용 |
 
-    - 상업적 통신 모델(특정 회사에서 자사망을 운영하기 위해 만든 모델): IPX/SPX, AppleTalk, DECnet, XNS
-    - 비상업적 통신 모델: TCP/IP
-    - 인터넷이라고 하는 대중망은 상업적 통신모델을 사용하면 안 된다. HTTP, Telnet, TCP, UDP는 TCP/IP망에서 제공하는 프로토콜이다.
+##### 독점적(상업적) vs 비독점적(비상업적) 프로토콜
 
-- **통신규약(Protocol)**
-    - 독점적 프로토콜(Vendor-Specific Protocols)
-        - 특정 업체에서 프로토콜을 개발한다.
-        - 타 프로토콜과 호환되지 않는다.
-        - 예) SNA, IPX/SPX, AppleTalk
-    - 비독점적 프로토콜(Open Protocols)
-        - 학교 및 연구기관에 의해 개발된다.
-        - 이종 장비 간 통신이 가능하다.
-        - 예) TCP/IP, 802.3
+- 상업적·독점적 프로토콜(Vendor-Specific Protocols)
+    - 특정 업체에서 개발한 프로토콜이다.
+    - 타 프로토콜과 호환이 불가능하다. 
+    - 라이선스·독과점 문제가 생긴다. 
+    - IPX/SPX(Novell), AppleTalk(Apple), DECnet(DEC), XNS(Xerox) 등
+- 비상업적 통신 모델: TCP/IP
+    - 인터넷은 누구나 접속하는 퍼블릭 망이므로 미 국방성에서 출발해 대학·연구기관으로 확산된 비상업적·개방형 프로토콜인 TCP/IP가 표준으로 채택되었다.
+    - TCP/IP, 802.3 등
 
-- **OSI 모델과 TCP/IP 모델 비교**
+#### OSI 모델과 TCP/IP 모델 비교
 
-    | OSI 7 계층 | TCP/IP 4 계층 | 실제 구현 |
-    | --- | --- | --- |
-    | Application / Presentation / Session | Application | 웹 브라우저(크롬: 7, 6, 5계층 기능을 모두 가지고 있다.) |
-    | Transport | Transport | TCP/IP Protocol(운영체제가 4, 3계층을 지원해준다.) |
-    | Network | Internet | TCP/IP Protocol |
-    | Data Link / Physical | Network Access | Ethernet(LAN card: 2, 1계층 기능을 모두 가지고 있다.) |
-    
-    → 컴퓨터는 7계층의 기능을 모두 가지고 있다.
+**TCP/IP 개정 배경**: TCP/IP는 1960년대에 먼저 등장했고 1980년대 초 OSI 7계층 표준이 발표된 이후 이를 반영해 4계층으로 체계화·개정되었다.
 
-### 2) TCP/IP 프로토콜 스택
+| OSI 7계층 | TCP/IP 4계층 | PC 내 실제 구현 주체 | 비고 |
+| --- | --- | --- | --- |
+| 7 Application · 6 Presentation · 5 Session | Application | 웹 브라우저(크롬), 메일 클라이언트 등 서비스 S/W | OSI Application과 범위가 다름(7·6·5 통합) |
+| 4 Transport | Transport | 운영체제(OS) | 포트·세션 전송 제어 |
+| 3 Network | Internet | 운영체제(OS) | 자격증 시험에서는 반드시 `Internet` 계층으로 표기 |
+| 2 Data Link · 1 Physical | Network Access | 랜카드(LAN Card) 및 케이블 (Ethernet) | 하드웨어 영역 통합 |
 
-![1796869358008](image/network_security/1796869358008.png)
+→ 컴퓨터는 7계층의 기능을 모두 가지고 있다.
 
-TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한다.
+### 2. TCP/IP 프로토콜 스택
 
-- Application Layer
-    - HTTP: Web Client와 Web Server 사이에서 **평문의** 웹문서를 송수신한다.
-        - 예) aphche
-    - HTTP**S**: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
-        - 인증서 기반의 암호화 기술을 사용한다.
-        - HTTP + SSL
-        - 예) apache + 인증서(apache 환경설정에 연동)
-    - **S**HTTP: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
-        - 키 기반의 암호화 기술을 사용
-        - HTTP + SSH: 보안에서 약간 light해서 사용하지 않고, HTTPS를 주로 사용한다.
-    - FTP: 파일 전송
-        - FTP server Pg(page)
-            - 20번 port: 일반 데이터 전송
-            - 21번 port: 제어 데이터 전송
-    - FTP**S**: 전송되는 파일을 암호화
-        - FTP + SSL(인증서 기반 암호화)
-    - **S**FTP: 전송되는 파일을 암호화
-        - FTP + SSH(키 기반 암호화): 주로 이용
-    - Telnet: 평문의 명령어 기반의 원격 접속
-    - SSH: 암호화된 명령어 기반의 원격 접속(Telnet + SSH)
-    - SNMP(Simple Network Management Protocol): 망 관리하기 위해 사용하는 프로토콜
-- Network 계층(3, 4계층): 외부망 통신을 할 때 사용(내부망 통신할 때는 LAN개념만 이용해도 된다.)
-    - Transport Layer
-        - TCP 방식의 수업
-            - 장점: 상호 신뢰성이 있다.
-            - 단점: 진도가 느림. 
-        - UDP 방식의 수업
-            - 장점: 빠르게 전달이 가능하다.
-            - 단점: 상호 신뢰성이 없다.
-    - Internet Layer
+![1796996084967](image/network_security/1796996084967.png)
 
-### 3) TCP(Transmission Control Protocol)
+패킷 분석에서는 프로토콜을 계층별로 수평 암기하는 것이 아니라, 상위 서비스 데이터가 내려오며 어떤 하위 헤더로 캡슐화되는지 수직(위 → 아래)으로 읽어야 한다.
+
+#### Application Layer
+
+- HTTP: Web Client와 Web Server 사이에서 **평문의** 웹문서를 송수신한다.
+    - 예) aphche
+- HTTP**S**: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
+    - 인증서 기반의 암호화 기술을 사용한다.
+    - HTTP + SSL
+    - 예) apache + 인증서(apache 환경설정에 연동)
+- **S**HTTP: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
+    - 키 기반의 암호화 기술을 사용
+    - HTTP + SSH: 보안에서 약간 light해서 사용하지 않고, HTTPS를 주로 사용한다.
+- FTP: 파일 전송
+    - FTP server Pg(page)
+        - 20번 port: 일반 데이터 전송
+        - 21번 port: 제어 데이터 전송
+- FTP**S**: 전송되는 파일을 암호화
+    - FTP + SSL(인증서 기반 암호화)
+- **S**FTP: 전송되는 파일을 암호화
+    - FTP + SSH(키 기반 암호화): 주로 이용
+- Telnet: 평문의 명령어 기반의 원격 접속
+- SSH: 암호화된 명령어 기반의 원격 접속(Telnet + SSH)
+- SNMP(Simple Network Management Protocol): 망 관리하기 위해 사용하는 프로토콜
+
+##### 보안 방식(SSL vs SSH)
+응용 계층의 기존 평문 프로토콜에 암호화 보안을 결합할 때 S가 붙는 위치에 따라 기반 기술이 달라진다.
+
+| 구분 | `S` 위치 | 기반 보안 기술 | 특징 | 프로토콜 예시 | 실무 채택 여부 |
+| --- | --- | --- | --- | --- | --- |
+| SSL 계열 | 뒤 (`...S`) | SSL (인증서 기반) | 암호화·무결성·신뢰성 통합 제공, 상대적으로 무거움 | `HTTPS` (HTTP+SSL, 443), `FTPS` (FTP+SSL) | `HTTPS` 채택 / `FTPS` 미채택 |
+| SSH 계열 | 앞 (`S...`) | SSH (키 기반) | 키 기반 암호화 수행, SSL 대비 가벼움 | `SHTTP` (HTTP+SSH), `SFTP` (FTP+SSH) | `SFTP` 채택 / `SHTTP` 미채택 |
+
+- 실무 채택 기준: 웹 서비스는 결제·개인정보·인증 등 높은 신뢰성과 무결성이 요구되므로 인증서 기반의 HTTPS(예: Apache + 인증서)를 채택하고 SHTTP는 사용하지 않는다. 반대로 파일 전송은 인증서 기반 암호화가 너무 무거워 FTPS 대신 키 기반의 SFTP를 채택한다.
+
+##### 주요 응용 계층 프로토콜과 기본 포트
+
+| 프로토콜 | 전송 계층 | 기본 포트 | 주요 역할 및 실무 포인트 |
+| --- | --- | --- | --- |
+| `HTTP` / `HTTPS` | TCP | `80` / `443` | 평문(`80`) 및 SSL 암호화(`443`) 웹 문서 송수신 |
+| `FTP` | TCP | `20`, `21` | `20`번은 일반 데이터 전송, `21`번은 제어 데이터(인증·수신 확인). 방화벽 정책 설정 시 `21`번뿐 아니라 `20`번도 함께 고려해야 하며 Active/Passive 모드에 따라 동작이 달라질 수 있음 |
+| `Telnet` / `SSH` | TCP | `23` / `22` | 평문(`23`) 및 암호화(`22`) 원격 접속 |
+| `DNS` | UDP / TCP | `53` | 도메인-IP 조회(주로 UDP) 및 서버 간 DB 동기화(TCP) |
+| `TFTP` | UDP | `69` | 인증·연결 절차 없이 단순·경량으로 수행하는 파일 전송 |
+| `SNMP` | UDP (기본) | `161` | 네트워크 장비·서버의 설정, 성능, 로그를 중앙에서 수집·관제 |
+
+##### SNMP 중앙 관제 구조와 보안 영역·망별 통신 원리
+
+- SNMP(Simple Network Management Protocol) 동작 구조: 중앙의 `SNMP Manager` 서버가 관리 대상 장비(라우터·스위치·방화벽·서버) 내부에 탑재된 `SNMP Agent` 및 `MIB`(관리 정보 DB)와 통신하여 장비 상태와 로그를 수집·모니터링한다. 기본 전송은 빠른 수집을 위해 UDP(`161`)를 사용하지만, 실무에서는 중요 로그 유실을 막기 위해 TCP로 전환해 운영하기도 한다.
+- 보안 영역 구분:
+    - Application(7계층) 영역은 애플리케이션 보안에 해당하며, 그중 `HTTP`/`HTTPS`는 공격 빈도가 매우 높아 웹 보안(웹 해킹)으로 독립 분리해 다룬다.
+    - Transport(4계층) + Internet(3계층) 영역이 네트워크 보안의 핵심이며, 3·4계층 분석 대상 핵심 5개 프로토콜은 `TCP`, `UDP`, `IP`, `ARP`, `ICMP`이다.
+- 내부망 vs 외부망 통신 원리: 동일 LAN 내부망에서는 L2 MAC 주소만으로 통신이 가능하지만, 외부망(인터넷 구간)을 통과할 때는 L3(IP)와 L4(TCP/UDP)가 필수적으로 동작한 뒤 목적지 LAN에 도착해 다시 L2 MAC 주소로 최종 전달된다.
+
+#### Network 계층(3, 4계층)
+
+외부망 통신을 할 때 사용(내부망 통신할 때는 LAN개념만 이용해도 된다.)
+- Transport Layer
+    - TCP 방식의 수업
+        - 장점: 상호 신뢰성이 있다.
+        - 단점: 진도가 느림. 
+    - UDP 방식의 수업
+        - 장점: 빠르게 전달이 가능하다.
+        - 단점: 상호 신뢰성이 없다.
+- Internet Layer
+    - 필수: `IP` / 유틸리티: `IGMP`(LAN 구간 멀티캐스트), `ICMP`, `ARP`, `RARP`
+    - 상위 데이터 전송 시 `IP` 헤더는 필수 부착, 유틸리티는 필요 시만 사용한다.
+
+#### Network Access Layer
+
+- `LAN or WAN` (Ethernet Card, `CSMA/CD`)
+- 2계층 헤더·트레일러(`FCS`/`CRC`) 및 물리 전송
+
+### 3. TCP(Transmission Control Protocol)
 
 #### TCP(Transmission Control Protocol) Header
 
-![1796777418981](image/network_security/1796777418981.png)
+![1796996677856](image/network_security/1796996677856.png)
 
 - C:\Users\EZ\Downloads\수업자료\수업자료\추적파일\http_google
     - 분석 결과가 아니라 오리지날로 보는 방법
@@ -1165,71 +1186,79 @@ TCP/IP Protocol Stack을 가로가 아니라 세로로 읽을 줄 알아야 한�
 - TCP는 애플리케이션(FTP, SSH, Telnet, HTTP, HTTPS)의 비서 역할을 한다.
 - TCP는 Data를 싣고 갈 수도 있고, 싣고 가지 않을 수도 있다. 예를 들어 3-way handshake나 4-way handshake 과정의 TCP 세그먼트에는 Data가 없다.
 
-1. 데이터 전송 전: 3 way handshake(출석 체크와 같은 과정)
-2. 데이터 전송 중: 신뢰성, 오류제어, 흐름제어(수업 중에 일어나는 과정)
-3. 데이터 전송 후: 4 way handshake
+1. 데이터 전송 전: `3 way handshake`로 송수신지 간 상태 확인 및 가상 회선 수립
+2. 데이터 전송 중: 신뢰성, 오류제어, 흐름제어 수행
+3. 데이터 전송 후: `4 way handshake`로 세션 종료 확인
 
-- flags
-    - 데이터 전송 전 과정
+#### TCP Flags 6비트
+
+- 데이터 전송 전 과정<br>
     ![1796779774494](image/network_security/1796779774494.png)<br>
-    - 데이터 전송 후 과정
-        - 000001
-    - 데이터 전송 중 과정
-        - 나머지 Flags
-    - 비정상 패킷
-        - 000011 → 관제사가 drop시켜야 한다.
-        - urg, ack, psh, rst, syn, fin 순서가 맞지 않은 것도 비정상 패킷이다.
+- 데이터 전송 후 과정
+    - 000001
+- 데이터 전송 중 과정
+    - 나머지 Flags
+
+##### 제어 플래그(Flags) 6비트 순서와 보안관제 관점 판별 기준
+
+| 비트 순서 | 플래그 | 의미 | 보안관제 비정상 패킷 판별 관점 |
+| --- | --- | --- | --- |
+| 1 | `URG` | Urgent (긴급 데이터) | 정상 흐름에서는 전송 전 `SYN=1`, 전송 후 `FIN=1`(실제 종료 패킷에서는 `ACK`와 함께 사용될 수 있음), 전송 중에는 `SYN=0`·`FIN=0` |
+| 2 | `ACK` | Acknowledgement (수신 확인) | `SYN=1`과 `FIN=1`이 동시에 켜져 있거나 단계 순서가 맞지 않으면 비정상(공격) 패킷으로 간주해 폐기(Drop) |
+| 3 | `PSH` | Push (상위 계층 즉시 전달) | — |
+| 4 | `RST` | Reset (강제 연결 초기화·종료) | — |
+| 5 | `SYN` | Synchronize (연결 요청·동기화) | — |
+| 6 | `FIN` | Finish (정상 연결 종료 요청) | — |
 
 #### TCP 연결 설정(3-Way Handshaking)
 
-전송 전 송수신지 간의 상태를 확인하는 작업을 말한다.
+3-Way Handshake는 데이터 전송 전 송수신지 간 통신 가능 상태를 사전 확인하고 양방향 가상 회선을 수립하는 과정이다.
 
-![1796780313988](image/network_security/1796780313988.png)
+![1796998949183](image/network_security/1796998949183.png)
 
-- 3계층 명령어: ipconfig
-- 4계층 명령어: netstat -an
-![1796780880691](image/network_security/1796780880691.png)
-- 로컬 주소: 나
-    - 135, 445 -> 포트 번호
-- 상태
-    - LISTENING: 포트 열려 있음, 포트를 활성화 시켜 놓았다.
-    - ESTABLISHED: 127.0.0.1 → localhost → 나(현재 이 컴퓨터)
+- 핵심 응답 번호 공식:`AN = SN + DL` (단, `3-Way Handshake`와 `4-Way Handshake`에서는 실제 데이터 길이 `DL`이 `0`이어도 제어 플래그 점유를 반영해 잠정적으로 `DL = 1`로 계산)
+- 1단계 (Client → Server):
+    - 클라이언트가 `SYN=1`, `SP=1606`, `DP=80`, `SN=300`(클라이언트 초기화 번호 ISN/INI), `AN=0`으로 연결 요청을 전송한다.
+    - 상태 전이: Client `Closed` → `SYN Sent`
+- 2단계 (Server → Client, 포트 상태에 따른 분기):
+    - 포트가 닫혀 있는 경우(비활성): 서버가 `ACK=1`, `RST=1`, `AN=301`을 회신하고 연결 시도를 즉시 종료한다(반드시 암기해야 할 포트 닫힘 응답 패턴).
+    - 포트가 열려 있는 경우(정상): 서버가 `ACK=1`, `AN=301`(`300+1`), `SYN=1`, `SN=100`(서버 독립 초기화 번호), `SP=80`, `DP=1606`을 회신한다. 이 시점에 Client → Server 방향 가상 회선이 수립된다.
+    - 상태 전이: Server `Listen` → `SYN Received`
+    - syn과 ack이 1이므로 2번째 단계이다.<br>![1796782882219](image/network_security/1796782882219.png)
+- 3단계 (Client → Server):
+    - 클라이언트가 `ACK=1`, `SN=301`, `AN=101`(`100+1`)을 회신한다. 이 시점에 Server → Client 방향 가상 회선(virtual channel)도 수립되어 양방향 통신이 가능해진다.
+    - 상태 전이: Client `Established`, Server `Established`
+- 연결 지향(Connection-Oriented)의 의미: 대형마트에 출발하기 전 휴무일 여부를 미리 전화로 확인하는 것처럼, 1~3번 패킷으로 상대 서비스가 열려 있음을 확인한 뒤에만 4번 실제 응용 데이터(`HTTP GET`)를 전송한다.
+
+##### netstat 실습과 3-Way Handshake의 본질
+
+3계층 주소 확인이 `ipconfig`라면, 4계층 포트 및 연결 상태 확인은 `netstat` 명령어를 사용한다.
+
+- 주요 옵션:
+    - `netstat -an`: 호스트명·서비스명 변환 없이 IP와 포트 번호를 숫자로 그대로 표시<br>
+    ![1796780880691](image/network_security/1796780880691.png)
+    - `netstat -ano`: 각 연결을 점유 중인 프로세스 식별자(`PID`)까지 함께 출력. 확인한 `PID`는 Windows 작업 관리자의 `자세히` 탭에서 역추적할 수 있다(예: `0.0.0.0:135 LISTENING`의 `PID 1884` → `svchost.exe`).<br>
+    ![1796781003949](image/network_security/1796781003949.png)
+    - 로컬 주소: 나
+        - 135, 445 -> 포트 번호
+- 주요 상태 해석:
+    - `LISTENING`: 서버 측 포트가 개방되어 연결 요청을 대기 중인 상태이다.
+    - `ESTABLISHED`: 3-Way Handshake가 완료되어 가상 회선이 수립된 상태(예: `127.0.0.1:39001 ↔ 127.0.0.1:61145`)
         - http://127.0.0.1:2000 => 현재 이 컴퓨터에 설치된 프로그램 중에 2000번째 프로그램을 웹 브라우저로 보여줘.
         - http://localhost:8000 => 현재 이 컴퓨터에 설치된 프로그램 중에 8000번째 프로그램을 웹 브라우저로 보여줘.
-        - ` TCP    127.0.0.1:39001        127.0.0.1:61145        ESTABLISHED     16296`
-            - 127.0.0.1 내 컴퓨터 안에 39001 프로그램과 61145 프로그램이 있는데 39001 프로그램이 syn를 던져서 61145이 `syn + ack`를 던진 상태이다.
-            - 서로 다른 컴퓨터끼리만이 아니라, 한 컴퓨터 내에 있는 프로그램끼리 3-Way Handshaking를 할 수 있다. 3-Way Handshaking은 서로 데이터를 주고 받기 전에 선행하는 작업이다. 
-        -  `192.168.200.131:50812  13.107.5.93:443        ESTABLISHED`
-            - 131과 93사이에 vc가 established 되었다.
-![1796781003949](image/network_security/1796781003949.png)
-- PID를 확인할 수 있다.
-    - '작업관리자 - 자세히'에서도 확인할 수 있다.
-
-| 단계 | 클라이언트 상태 | 전송 | 서버 상태 | 필기 |
-| --- | --- | --- | --- | --- |
-| ❶ | Closed | - | Listen | |
-| ❷ | SYN Sent | SYN → | | `syn=1`<br>`sp=1606 dp=80`<br>`SN(INI)=300 AN=0`<br>서버: `AN=SN(300: client가 server와 작업하기 위해 생성한 번호)+DL(1)` (DL = Data Length; 데이터를 싣고 가지 않아도 3-Way Handshaking와 4-Way Handshaking에서는 잠정적으로 1로 취급하고 있다.) |
-| ❸ | | ← SYN + ACK | SYN Received | `ACK=1, AN=301`<br>`SYN=1, SN=100(서버의 ISN: 서버가 클라이언트에게 보낼 데이터의 순서 번호 시작값)` → 80번 서비스를 열어 놨다는 의미이다.<br>`ACK=1, RST=1` → 서비스를 아직 개시하지 않았다는 의미<br>`ACK=1 AN=1`<br>`RST=1`: 원하지 않는 경우 |
-| ❹ | Established | ACK → | Established | ACK=1 AN=101 → 세션이 수립되었다. |
-
-3-Way Handshaking이 끝나면 양방향 통신이 가능하다. 이는 client와 server사이에 2개의 virtual channel이 활성화 되기 때문이다.
-
-![1796782882219](image/network_security/1796782882219.png)
-syn과 ack이 1이므로 3번째 단계이다.
+- 루프백 주소(`127.0.0.1` = `localhost`): 현재 내 컴퓨터 자신을 가리키는 주소이다(예: `http://127.0.0.1:2000`, `http://localhost:8000`).
+- 3-Way Handshake의 핵심 본질: 3-Way Handshake는 물리적인 컴퓨터 간 연결이 아니라 프로그램(프로세스) 간의 연결 설정이다. 따라서 서로 다른 PC 사이뿐 아니라 동일 PC 내부의 두 프로그램 사이(`127.0.0.1` ↔ `127.0.0.1` `ESTABLISHED`)에서도 정상적으로 발생한다.
+    - ` TCP    127.0.0.1:39001        127.0.0.1:61145        ESTABLISHED     16296`
+        - 127.0.0.1 내 컴퓨터 안에 39001 프로그램과 61145 프로그램이 있는데 39001 프로그램이 syn를 던져서 61145이 `syn + ack`를 던진 상태이다.
 
 - Q. 3WHS의 일부분이다. 괄호 부분을 모두 합한 값은?
 
-    | 순서 | 플래그 | SN | AN |
-    | --- | --- | --- | --- |
-    | Client → Server | SYN=(❶), ACK=(❷) | 767 | (❸) |
-    | Server → Client | ACK=(❹), SYN=(❻) | 373 | (❺) |
-    | Client → Server | SYN=(❼), ACK=(❾) | (❽) | (❿) |
+    ![1797001241033](image/network_security/1797001241033.png)
 
     그 다음 sn은 374가 될 것이다.
     
     A. ❶1 + ❷0 + ❸0 + ❹1 + ❺768 + ❻1 + ❼0 + ❽768 + ❾1 + ❿374 = **1914**
     - SYN 패킷은 1바이트를 소비한 것으로 보므로 AN = 상대 SN + 1이다.
-    - sn: 송신지의 sn와 연관.
     - 대화로 풀면 다음과 같다.
 
         ```
@@ -1245,86 +1274,34 @@ syn과 ack이 1이므로 3번째 단계이다.
             네가 768 달라고 했으니 768부터 보낼게(SN)."
         ```
 
-    - AN = 받은 SN + 받은 데이터 길이(SYN, FIN은 데이터가 없어도 1로 친다)
     - 내 다음 SN = 상대가 마지막으로 보낸 AN
+
+- 번호 체인 규칙: 이전 단계의 `AN`이 다음 단계(반대 방향)의 `SN`이 되며, 이 연결 고리는 `4-Way Handshake`로 세션이 종료될 때까지 끊어지지 않고 이어진다.
+- 보안 관점(4계층 vs 5계층 세션 하이재킹): 4계층에서는 `Sequence Number`가 사실상 통신 상대를 확인하는 인증값 역할을 한다. 중간자 공격(MITM)으로 이 시퀀스 번호를 가로채 세션을 탈취하는 것이 4계층 세션 하이재킹이며, 웹 쿠키·세션 인증값을 탈취하는 것이 5계층 세션 하이재킹이다.
 
 #### 정상적인 트래픽 전송 과정
 
-```mermaid
-sequenceDiagram
-    participant S as 송신호스트
-    participant R as 수신호스트
-    Note over S: 보낼 데이터<br>SN=5000 (500) / SN=5500 (600) / SN=6100 (300)
-    rect rgb(204, 226, 245)
-        S->>R: HTTP<br>SN=5000 (Data Size: 500)
-        R-->>S: TCP(잘 도착했다고<br>비서가 대답한다.)<br>AN=5500 (5000+500)
-    end
-    rect rgb(214, 236, 200)
-        S->>R: HTTP SN=5500 (Data Size: 600)
-        R-->>S: TCP AN=6100 (5500+600)
-    end
-    rect rgb(252, 221, 200)
-        S->>R: SN=6100 (Data Size: 300)
-        R-->>S: AN=6400 (6100+300)
-    end
-    Note over S,R: AN = SN + DataSize
-```
-
+![1797002395414](image/network_security/1797002395414.png)
 - 수신 호스트는 `AN = SN + Data Size`로 응답한다.
 - SN=5000(500) → AN=5500 / SN=5500(600) → AN=6100 / SN=6100(300) → AN=6400
 - 속도가 느릴 수 밖에 없다 → 흐름 제어 기술이 출현했다.
+- AN을 통해 TCP의 신뢰성을 더해준다.
+- 정상 전송 시 `SN`/`AN` 누적: `SN=5000`(`500B` 전송) → `AN=5500` 수신 → `SN=5500`(`600B` 전송) → `AN=6100` 수신 → `SN=6100`(`300B` 전송) → `AN=6400` 수신.
 
 #### 비정상적인 트래픽 전송 과정
 
-- 수신 측이 일부만 받은 경우: SN=5000(500)을 보냈는데 AN=5200, AN=5400처럼 받은 만큼만 응답하면 송신 측은 SN=5000을 다시 보낸다. AN=5500이 오면 다음 세그먼트(SN=5500)를 보낸다.
+![1797002385235](image/network_security/1797002385235.png)
 
-    ```mermaid
-    sequenceDiagram
-        participant S as 송신호스트
-        participant R as 수신호스트
-        Note over S: 보낼 데이터<br>SN=5000 (500) / SN=5500 (600) / SN=6100 (300)
-        rect rgb(255, 215, 215)
-            S->>R: SN=5000 (Data Size: 500)
-            R-->>S: AN=5200
-            Note right of R: 300 byte가 Loss됐다<br>→ 전송 실패
-        end
-        rect rgb(255, 215, 215)
-            S->>R: SN=5000 (Data Size: 500)
-            R-->>S: AN=5400
-        end
-        rect rgb(204, 226, 245)
-            S->>R: SN=5000 (Data Size: 500)
-            R-->>S: AN=5500
-            Note right of R: 전송 성공
-        end
-        rect rgb(214, 236, 200)
-            S->>R: SN=5500 (Data Size: 600)
-            R-->>S: AN=6100
-        end
-        Note over S,R: AN을 통해 TCP의 신뢰성을 더해준다.
-    ```
-- 송신 측 재전송: AN=5500이 중간에 유실되면 송신 측은 타이머가 만료된 뒤 SN=5000을 재전송한다. 다시 AN=5500을 받으면 SN=5500을 전송한다.
+- 부분 손실 시 재전송: `SN=5000`으로 `500B`를 보냈으나 수신 측이 `AN=5200`을 회신하면 뒤 `300B` 손실을 인지하고 재전송한다. 다시 `AN=5400`이 오면 남은 `100B`를 재전송해 `AN=5500`을 확인한 뒤에야 다음 데이터를 보낸다.
+- TCP 헤더에 데이터 크기 필드가 없는 이유: TCP 헤더에는 페이로드 길이를 알려주는 필드가 없다. 수신 측에 크기 힌트를 주지 않았는데도 송신 측이 계산한 정확한 `AN` 값이 회신된다면, 데이터가 중간에 유실되지 않고 무사히 도착했음을 확신할 수 있다.
+- `HLEN` (Header Length, 4 bits): TCP 헤더는 기본 `20B`에 옵션 최대 `40B`가 추가되는 `20~60B` 가변 길이 구조이다. 헤더가 끝나는 지점(데이터 시작점)을 정확히 알아야 하므로 `HLEN` 필드가 반드시 필요하다.
 
-    ```mermaid
-    sequenceDiagram
-        participant S as 송신호스트
-        participant R as 수신호스트
-        Note over S: (예) 송신측에서 재전송 시도
-        rect rgb(255, 215, 215)
-            S->>R: SN=5000 (Data Size: 500)
-            R--xS: AN=5500 (중간에 유실)
-            Note over S: RTT(Round Trip Time) 타이머 만료
-        end
-        rect rgb(204, 226, 245)
-            S->>R: SN=5000 (Data Size: 500) 재전송
-            R-->>S: AN=5500
-        end
-        rect rgb(214, 236, 200)
-            S->>R: SN=5500 (Data Size: 600)
-        end
-    ```
-- RTT는 3-way-handshaking에서 결정된다.
-- AN을 통해 TCP의 신뢰성을 더해준다.
+##### 송신측에서 재전송 시도
+
+![1797002594382](image/network_security/1797002594382.png)
+
+- ACK 유실·미수신 시 재전송 타이머: 응답(ACK)이 일정 시간 동안 오지 않으면 재전송하며, 기준 타이머는 대략 RTT × 2이다. 여기서 TCP의 RTT(왕복 지연 시간)는 3-Way Handshake 시점에 양측이 측정해 기록해 둔다.
+    - RTT는 3-way-handshaking에서 결정된다.
 
 #### 트래픽 흐름제어
 
@@ -1954,7 +1931,7 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     - 데이터 사이즈를 조절하며 테스트할 수 있다.<br>
     ![1796870413197](image/network_security/1796870413197.png)
 - `ping -f 192.168.200.254`
-    -  패킷에 조각화 안 함 플래그를 설정(IPv4에만 해당)합니다.
+    -  패킷에 조각화 안 함 플래그를 설정(IPv4에만 해당)한다.
 - `ping -?`
     - 도움말
 - `tracert`
