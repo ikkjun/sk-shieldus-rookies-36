@@ -24,6 +24,16 @@
     - [Statistics 메뉴](#4-statistics-메뉴)
     - [파일 집합으로 수집](#5-파일-집합으로-수집)
     - [TShark 커맨드라인 수집](#6-tshark-커맨드라인-수집)
+4. [네트워크 공격](#04-네트워크-공격)
+    - [정보보안의 기본 3대 요소](#정보보안의-기본-3대-요소)
+    - [CIA를 기반한 공격 유형 분류](#cia를-기반한-공격-유형-분류)
+    - [Scanning](#1-scanning)
+    - [Spoofing](#2-spoofing)
+    - [Sniffing](#3-sniffing)
+    - [Session Hijacking](#4-session-hijacking)
+    - [MITM(Man-In-The Middle)](#5-mitmman-in-the-middle)
+    - [Evil Twin(이블트윈)](#6-evil-twin이블트윈)
+    - [서비스 거부 공격(DoS)](#7-서비스-거부-공격dos-denial-of-service)
 
 ---
 
@@ -962,7 +972,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 
 ## 02. TCP/IP 프로토콜 분석
 
-### 1) OSI 7 참조모델
+### 1. OSI 7 참조모델
 
 - ISO(국제 표준 기구)가 서로 다른 시스템 간의 통신을 허용하기 위해 만든 모델이다(OSI: Open System Interconnection).
 - OSI 참조모델은 네트워크가 제공하는 기능을 7개의 계층으로 나누어 식별한다.
@@ -980,15 +990,15 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 | --- | --- | --- | --- |
 | 7 | Application | - 사용자에게 User Interface(UI)를 제공하고 **UI 통해 전송할 원본 데이터를 생성**한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 프로토콜별 클라이언트 프로그램 예시: `HTTP`(크롬, 엣지), `FTP`(WS_FTP), `Telnet`(PuTTY), `SMTP`(Outlook Express, 웹메일) | 상위 3계층 (Software 기능) |
 | 6 | Presentation | - 3가지 기능을 담당하며 필수와 선택으로 나뉜다.<br>- 부호화(Encoding, 필수): 문자를 컴퓨터가 이해하는 이진 체계로 변환하는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). <br>- 압축(Compression, 선택): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption, 선택): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
-| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- 온라인 상에서 지속적 인증: HTTP → stateless<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· HTTP는 이전 요청을 기억하지 않으므로(stateless) 요청마다 사용자를 다시 확인해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 인증값에 만료 시간을 두어 세션하이재킹으로부터 보호한다.<br>- 서비스 해지: 인증값 만료 | 상위 3계층 |
-| 4 | Transport | - End-to-End 사이에 가상회선(Virtual Circuit) 설정, 유지, 해지<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화되었다. | 중계 계층 (Middleware 기능) |
-| 3 | Network | - 최적 경로 선정(**Routing**): 3계층의 주요 기능이다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 최적 경로 | 하위 3계층 (Hardware 기능) |
-| 2 | Data Link | - **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- LAN(Local Area Network): 공유 장비(스위치, 허브)를 이용해서 데이터를 전달하는 구간이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 해결안: 공유 매체 접근 제어 기술(CSMA/CD)<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CD: 유선 LAN card(PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· CSMA/CD 기술이 장착된 LAN card를 ethernet card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· ethernet card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- CSMA/CA: 무선 LAN card에 들어 있다.<br>- **부계층**: LLC(Logical Link Control → 오류 제어) + MAC(Media Access Control → 매체 접근 제어; CSMA) <br>- **ethernet LAN Card의 기능**: CSMA/CD, 오류 검출<br>- 예시: `스위치` | 하위 3계층 |
-| 1 | Physical | 전기적, 기계적, 기능적, 절차적인 수단 제공.<br>데이터를 오류 없이 제공하기 위해 실제 데이터 전송할 때 사용하는 하드웨어를 규격화시킨 것. | 하위 3계층 |
+| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- HTTP의 Stateless 한계: HTTP는 이전 인증 상태를 유지하지 못하므로 5계층 도움이 없으면 페이지 이동마다 ID·PW를 반복 입력해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>- 서비스 해지: 인증값 만료<br>- 보안 관점: 공격자가 통신 중 인증값을 가로채는 공격이 5계층 세션 하이재킹(Session Hijacking)이다. 은행 사이트 등이 10분 등 세션 타임아웃(유효시간 제한)을 두는 이유는 인증값이 탈취되더라도 장시간 악용되지 못하게 효력을 제한하기 위함이다. | 상위 3계층 |
+| 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Middleware 기능) |
+| 3 | Network | - 최적 경로 결정(**Routing**)을 수행한다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업을 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 선정된 최적 경로<br>- 라우팅 테이블에는 최적 경로(Best Route)만 등록된다. | 하위 3계층 (Hardware 기능) |
+| 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
+| 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
 
-Q. pc는 몇 계층 장비인가?
-A. 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다.<br>
-OSI Layer는 수평적으로 보지 말고 수직적으로 봐야 한다. 상위 계층은 하위 계층의 기능을 제공할 수 있다.
+Q. pc는 몇 계층 장비인가?<br>
+A. 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다. 
+
 
 - **Payload & Encapsulation**
     - 원본 데이터(Data) → TCP 헤더(송신/목적지 Port) 추가 = **Segment** → IP 헤더(송신/목적지 IP) 추가 = **Packet** → Ethernet 헤더(목적지/송신 MAC) + CRC(Trailer) 추가 = **Frame** → 네트워크 어댑터 카드
@@ -1022,36 +1032,41 @@ OSI Layer는 수평적으로 보지 말고 수직적으로 봐야 한다. 상위
     |                               Network Adapter Card                              |
     +---------------------------------------------------------------------------------+
     ```
-    - Ethernet 헤더는 주소 순서가 반대인 것에 주의해야 한다.
-        - TCP 헤더(SrcPort | DstPort), IP 헤더(SrcIP | DstIP)는 근원지가 먼저 온다.
-        - Ethernet 헤더(DstMAC | SrcMAC)는 목적지 MAC이 먼저 온다.
-        - 목적지 MAC이 먼저 오는 이유: 프레임은 앞에서부터 비트 단위로 도착하므로, 목적지 MAC을 맨 앞에 두면 프레임을 다 받기 전에 빨리 판단할 수 있다.
-            - LAN 카드: 목적지 MAC(6바이트)만 읽고 내 것이 아니면 바로 폐기한다.
-            - 스위치: 목적지 MAC만 읽고 MAC 테이블을 조회해 바로 해당 포트로 전달을 시작할 수 있다(Cut-through 방식).
-    - Service program이 원본데이터(data)를 만든다. 
-    - TCP Header나 IP Header는 4, 3계층이므로 OS가 생성한다.
-    - Ethernet Header는 LAN card가 만든다.
-    - CRC: 오류검출 코드값(FCS)
+#### 장비별 수직 계층 포함 관계
 
-- 데이터
-    - 원본 데이터
-    - 제어 데이터: 주소 정보를 비롯한 기타 데이터
-        - 헤더(Header): 원본 데이터 앞에 붙는 제어 데이터
-        - 트레일러(Trailer): 원본 데이터 뒤에 붙는 제어 데이터
-    - 송신 데이터 = 원본 데이터(편지지) + 제어 데이터(편지지에 동봉되는 내용)
+OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 위 계층이 동작하는 수직 구조이다. N계층 장비는 1계층부터 N계층까지의 기능을 모두 포함한다.
 
-- **통신 기능**
-    - **Encapsulation(캡슐화)**: 송신자 측에서 상위 계층에서 하위 계층으로 내려가며 제어정보(헤더)를 추가한다.
-        - Data Link 계층은 헤더 외에 FCS(Trailer)도 붙인다.
-        - 헤더를 추가하는 과정에서 캡슐화가 진행된다.
-        - 송신 쪽에서 주로 진행된다.
-        - HTTP Data를 전달하기 위해서 L4, L3, L2(어떤 2계층 구간에서 돌아가는냐에 따라 다르다. Ethernet LAN카드를 쓰면 Ethernet 헤더가 부착된다.) 헤더가 부착되어야 한다.
-        - DNS Data는 TCP 또는 UDP 헤더가 부착된다. 90%는 UDP로 진행된다. DNS는 UDP방식이 더 많다.
-    - **De-encapsulation(역캡슐화)**: 수신자 측에서 하위 계층에서 상위 계층으로 올라가며 제어정보(헤더)를 제거한다.
-        
-    - 근원지 → 라우터 → 목적지 흐름: 근원지는 L7~L1까지 캡슐화하고, 중간 라우터는 L1~L3까지만 열어 보고 다시 내려보내며, 목적지는 L1~L7까지 역캡슐화한다.
-    - 중계장비를 7계층 장비를 둬도 된다. (o, x)<br>
-        o. 7계층은 라우터 기능 가지고 있으므로 가능은 하다. 하지만 송신지부터 수신지까지 전송되는 데 딜레이가 많이 발생할 수 있다.
+- L3 장비(라우터) = L1 + L2 + L3 포함 / L2 장비(스위치) = L1 + L2 포함 / PC = L1~L7 전체 포함
+- 실무 응용: 스위치가 부족할 때 라우터의 3계층 기능(라우팅 테이블)을 끄고 2계층 기능(MAC Address Table)만 활성화하는 다운그레이드 방식으로 스위치처럼 전환해 사용할 수 있습니다.
+
+- Ethernet 헤더는 주소 순서가 반대인 것에 주의해야 한다.
+    - TCP 헤더(SrcPort | DstPort), IP 헤더(SrcIP | DstIP)는 근원지가 먼저 온다.
+    - Ethernet 헤더(DstMAC | SrcMAC)는 목적지 MAC이 먼저 온다.
+    - 목적지 MAC이 먼저 오는 이유: 프레임은 앞에서부터 비트 단위로 도착하므로, 목적지 MAC을 맨 앞에 두면 프레임을 다 받기 전에 빨리 판단할 수 있다.
+        - LAN 카드: 목적지 MAC(6바이트)만 읽고 내 것이 아니면 바로 폐기한다.
+        - 스위치: 목적지 MAC만 읽고 MAC 테이블을 조회해 바로 해당 포트로 전달을 시작할 수 있다(Cut-through 방식).
+- Service program이 원본데이터(data)를 만든다. 
+- TCP Header나 IP Header는 4, 3계층이므로 OS가 생성한다.
+- Ethernet Header는 LAN card가 만든다.
+- CRC: 오류검출 코드값(FCS)
+
+#### 캡슐화, 역캡슐화
+
+송신 데이터는 원본 데이터와 제어 데이터로 구성된다. 제어 데이터 중 원본 데이터 앞에 붙는 제어 데이터를 헤더(Header), 뒤에 붙는 제어 데이터를 트레일러(Trailer)라고 하며, 상위 계층에서 내려와 누적된 본체 영역을 페이로드(Payload)라고 한다.
+
+##### 캡슐화(Encapsulation)
+
+송신지 PC가 상위 계층에서 하위 계층(L7 → L1)으로 내려가며 계층별 제어 정보를 추가하는 과정이다.
+- Data Link 계층은 헤더 외에 FCS(Trailer)도 붙인다.
+- 헤더를 추가하는 과정에서 캡슐화가 진행된다.
+- 송신 쪽에서 주로 진행된다.
+- HTTP Data를 전달하기 위해서 L4, L3, L2(어떤 2계층 구간에서 돌아가는냐에 따라 다르다. Ethernet LAN카드를 쓰면 Ethernet 헤더가 부착된다.) 헤더가 부착되어야 한다.
+- DNS Data는 TCP 또는 UDP 헤더가 부착된다. 90%는 UDP로 진행된다. DNS는 UDP방식이 더 많다.
+- **De-encapsulation(역캡슐화)**: 수신자 측에서 하위 계층에서 상위 계층으로 올라가며 제어정보(헤더)를 제거한다.
+    
+- 근원지 → 라우터 → 목적지 흐름: 근원지는 L7~L1까지 캡슐화하고, 중간 라우터는 L1~L3까지만 열어 보고 다시 내려보내며, 목적지는 L1~L7까지 역캡슐화한다.
+- 중계장비를 7계층 장비를 둬도 된다. (o, x)<br>
+    o. 7계층은 라우터 기능 가지고 있으므로 가능은 하다. 하지만 송신지부터 수신지까지 전송되는 데 딜레이가 많이 발생할 수 있다.
 
 - **통신 모델과 Protocol**
 
@@ -1968,7 +1983,7 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 - Checksum: ICMP 메시지의 이상 유무를 판단한다.
 - window는 32bit 사이즈로 쓰레기 값을 보내서 테스트한다.
 
-#### ❸ ICMP Type/Code
+#### ❸ ICMP Code
 
 <table>
     <thead>
@@ -2198,6 +2213,7 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
 ![1796882142873](image/network_security/1796882142873.png)
 - 스위치는 목적지 MAC이 연결된 포트로만 프레임을 전달하므로, 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
 - 관제범위를 합법적으로 넓히기 위한 세 가지 방법: 포트 미러링, 허빙 아웃, 탭 사용
+- 시험!!! 그림 잘 보기
 
 ##### 포트 미러링(Port Mirroring)
 
@@ -2484,4 +2500,1277 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     tshark -r TST.pcapng -Y "tcp.analysis.flags" -w tcpflag.pcapng
     tshark -r TST.pcapng -Y "http.request.method == GET"
     ```
+
+---
+
+## 04. 네트워크 공격
+
+### 정보보안의 기본 3대 요소
+
+- **기밀성(Confidentiality)**
+    - 인가된 사용자만 정보에 접근할 수 있도록 보장하는 원칙
+- **무결성(Integrity)**
+    - 인가된 사용자가 정당한 방법으로만 정보를 변경할 수 있도록 하여 데이터의 정확성과 일관성을 유지하는 원칙
+- **가용성(Availability)**
+    - 인가된 사용자가 필요한 시점에 언제든지 정보와 시스템에 정상적으로 접근해 사용 할 수 있도록 보장하는 원칙
+
+### CIA를 기반한 공격 유형 분류
+
+| 구분 | 내용 | 공격 유형 |
+| --- | --- | --- |
+| 기밀성 침해 | 정보 수집 및 도청 | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Middle) |
+| 무결성 및 인증 침해 | 위장 및 변조 | 스푸핑(Spoofing)<br>세션 하이재킹(Session Hijacking)<br>이블 트윈(Evil Twin) |
+| 가용성 침해 | 서비스 거부 공격 | DoS / DDoS |
+
+위조 vs 변조
+- 위조: 원래 없는 것을 만드는 것
+- 변조: 원래 있던 내용을 수정하는 것
+
+### Scanning
+
+공격 전 대상 네트워크와 시스템의 취약점을 파악하기 위해 다양한 패킷을 보내고 그 응답을 분석하는 사전 정보 수집 단계의 공격 기법이다.
+
+**모의해킹 순서**
+1. 공격 전 공격 대상(target) 선정 → Scanning
+2. 공격 대상의 정보 수집
+3. 공격 대상의 취약점 검색
+4. 취약점을 이용한 공격을 통한 정보 수집
+5. 목적 달성 했으면 백도어 설치
+6. 로그 삭제
+
+- KALI<br>
+    - Scanning을 하기 위한 1번에 있는 내용이 공격용 툴들이다.
+        ![1796950679763](image/network_security/1796950679763.png)
+    - 실탄 → 공격자들이 공격에 실제로 사용한다. → metaspolitable에서 테스트 해봐야 한다.
+    - wireshark 열기
+    ![1796951546207](image/network_security/1796951546207.png)
+    ![1796951713149](image/network_security/1796951713149.png)
+        - ethernet 0 선택
+    
+
+**Scanning하는 방법**
+1. **IP Scanning(Ping Sweep)**
+    - 특정 IP 대역에 ICMP Echo request 등을 보내 어떤 호스트가 활성화 되어 있는지를 확인한다.
+        - 전원이 켜져 있는 컴퓨터 찾기: `fping -g 192.168.10.0/24`
+            - g: group
+            - 실행결과
+                ```
+                192.168.10.2 is alive
+                192.168.10.10 is alive
+                192.168.10.20 is alive
+                192.168.10.100 is alive
+                ```
+                ping을 254까지 보낸 것이다.
+                - ping이면 echo request, echo reply가 와야 할 것 같지만, wireshark에서는 arp가 많이 잡힌다.
+                    - 이유: ICMP를 보내기 전에 상대 MAC을 알아야 해서 254개 IP마다 ARP Request를 브로드캐스트한다. 켜져 있는 호스트만 ARP Reply를 하고 그 뒤에 Echo Request/Reply가 오간다. 없는 IP는 MAC을 모르니 ICMP는 보내지도 못하고 ARP만 반복된다.
+                    - ping하는 순간 일어나는 일
+                        1. ARP Cache Table 조회 -> 목적지 mac 주소 조회
+                        2. ARP Request
+                        3. ARP Reply(Reply가 오지 않으면 그 이후의 과정은 없다.)
+                        4. ARP Cache Table 목적지 mac 주소 등록
+                        5. ICMP echo request
+                        6. ICMP echo reply
+                    - ping 관련 패킷 보고 싶다면 디스플레이 필터에다가 icmp를 치면 된다. ping 관련 프로토콜은 ICMP이다.
+                    - arp request만 화면에 표시해주세요.
+                        - Opcode 1: request / Opcode 2: reply
+                        - Opcode 1: request 우클릭 > Prepare as Filter > arp.opcode == 1 엔터
+                    - echo-request만 화면에 표시해주세요.
+                        - icmp <br>type: 8 code: 0
+                        - `(icmp.type==8) && (icmp.code==0)`
+                    - echo-reply만 화면에 표시해주세요.
+                        - `(icmp.type==0) && (icmp.code==0)`
+                    - 갑자기 다수의 패킷을 보내면 이상하다고 감지해야 한다.
+                        - 패킷을 본다는 것은 wireshark를 보고 판단하는 것이다. 공격자가 terminal 화면을 본다. 
+2. **Port Scanning**
+    - 활성화된 호스트의 개방된 포트를 확인한다.
+    - 방화벽으로 잠겨져 있지 않은 포트를 확인하는 것이다.
+    - 열려있는지만 확인하는 작업인데 공격이라고 본다. 공격이라고 간주하므로 실제 서버한테 하면 안 된다. 공격 전 사전준비라고 생각해서 경찰청에서 연락올 수도 있다!
+    - Port Scanning을 할 수 있는 툴
+        - nmap
+3. **취약점 스캐닝(Vulnerability Scanning)**
+    - 활성화된 호스트의 OS 종류, 소프트웨어 버전, 개방된 포트를 파악 후 보안 취약점을 자동으로 검색한다.
+
+#### nmap(network mapper)
+
+- 스캔 도구(port scanning 도구)
+- 운영체제 종류 및 사용 서비스에 대한 정보 스캔도구
+
+| 스캔 옵션 | 내용 |
+| --- | --- |
+| `-sT` | connect( ) 함수를 이용한 Open 스캔 |
+| `-sS` | 세션을 성립시키지 않는 TCP syn 스캔 |
+| `-sF` | Fin 패킷을 이용한 스캔 |
+| `-sN` | Null 패킷을 이용한 스캔 |
+| `-sX` | XMas 패킷을 이용한 스캔 |
+| `-sU` | UDP 포트 스캔 |
+| `-sA` | Ack 패킷에 대한 TTL 값의 분석 |
+
+```mermaid
+flowchart TD
+    PS["Port Scan"] --> OS["Open Scan"]
+    PS --> SS["Stealth Scan"]
+    OS --> TCP["TCP Scan"]
+    OS --> UDP["UDP Scan"]
+    SS --> FIN["FIN Scan"]
+    SS --> XMAS["XMAS Scan"]
+    SS --> NULL["NULL Scan"]
+    classDef navy fill:#13294b,color:#fff,stroke:#13294b
+    class PS,OS,SS,TCP,UDP,FIN,XMAS,NULL navy
+```
+
+#### TCP Full Open Scan
+
+- 3-way handshake를 이용한 scan
+    - syn = 1 패킷이 많이 보일 것이다.
+    - ACK/SYN: 열어놨어? ACK / 받을 준비는 됐어? SYN
+        - 포트가 열려 있지 않을 때는 ACK/RST가 올 것이다.
+Port No: 0 ~ 65535
+Port scan
+- TCP port scan
+- UDP port scan
+
+```
+$ nmap -sT [대상IP]
+```
+
+실행 결과
+```
+┌──(root㉿kali)-[~]
+└─# nmap -sT 192.168.10.20
+Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-10 20:54 -0500
+mass_dns: warning: Unable to open /etc/resolv.conf. Try using --system-dns or specify valid servers with --dns-servers: No such file or directory (2)
+mass_dns: warning: Unable to determine any DNS servers. Reverse DNS is disabled. Try using --system-dns or specify valid servers with --dns-servers
+Nmap scan report for 192.168.10.20
+Host is up (0.00090s latency).
+Not shown: 977 closed tcp ports (conn-refused)
+PORT     STATE SERVICE
+21/tcp   open  ftp
+22/tcp   open  ssh
+23/tcp   open  telnet
+25/tcp   open  smtp
+53/tcp   open  domain
+80/tcp   open  http
+111/tcp  open  rpcbind
+139/tcp  open  netbios-ssn
+445/tcp  open  microsoft-ds
+512/tcp  open  exec
+513/tcp  open  login
+514/tcp  open  shell
+1099/tcp open  rmiregistry
+1524/tcp open  ingreslock
+2049/tcp open  nfs
+2121/tcp open  ccproxy-ftp
+3306/tcp open  mysql
+5432/tcp open  postgresql
+5900/tcp open  vnc
+6000/tcp open  X11
+6667/tcp open  irc
+8009/tcp open  ajp13
+8180/tcp open  unknown
+MAC Address: 00:0C:29:EA:39:09 (VMware)
+
+Nmap done: 1 IP address (1 host up) scanned in 0.19 seconds
+```
+열려 있는 포트를 확인할 수 있다.
+
+공격에 대한 패턴을 찾는 것을 시그니처라고 한다.
+![1796954170540](image/network_security/1796954170540.png)
+- 이 화면을 보고 공격에 대한 시그니처를 찾아야 한다.
+    1. 송신지 ip, 수신지 ip를 살펴본다. <br>
+        ![1796954415137](image/network_security/1796954415137.png)
+        - 송신지 ip는 주로 192.168.10.10이다. 수신지 ip는 주로 192.168.10.20이다.
+    2. 송신지 Port, 수신지 Port도 봐야 한다.
+    3. 시그니처
+        - 10 → 20: SYN을 보낸다.
+        - 20 → 10: RST, ACK가 많이 왔다.
+        - port scan은 4계층 공격이므로 tcp flow만 보면 된다.<br>
+        ![1796955863843](image/network_security/1796955863843.png)
+
+client의 3whs 2단계의 패킷만 화면에 표시해달라.
+- (tcp.flags.syn == True) && (tcp.flags.ack == True)<br>
+![1796956416710](image/network_security/1796956416710.png)
+
+- 포트가 열려 있는 경우 SYN/ACK 패킷 수신
+- SYN/ACK에 ACK 패킷을 전송함으로써 연결을 완료
+- 스캔하고자 하는 포트에 접속을 시도해 완전한 TCP 연결을 맺어 신뢰성 있는 결과 얻음
+- 속도가 느리고 로그를 남기므로 탐지가 가능하다는 단점을 가짐
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트인 경우
+        A->>T: SYN
+        T->>A: ACK/SYN
+        A->>T: ACK
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트인 경우
+        A->>T: SYN
+        T->>A: RST/ACK
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: SYN
+        Note right of T: 응답 없음
+    end
+```
+
+#### TCP Half Open Scan
+
+```
+$ nmap -sS [대상IP]
+```
+
+- 세션에 대한 로그가 남는 TCP Full Open scan을 보완하기 위한 기법
+- 공격대상으로부터 SYN/ACK 패킷을 받으면 공격자는 RST 패킷을 보내 연결을 끊음
+    - TCP Half Open Scan에서는 RST를 많이 볼 수 있다.
+- 세션을 완전히 연결하지 않음
+- 로그를 남기지 않아 추적이 불가능하도록 하는 기법
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트인 경우
+        A->>T: SYN
+        T->>A: ACK/SYN
+        A->>T: RST
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트인 경우
+        A->>T: SYN
+        T->>A: RST/ACK
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: SYN
+        Note right of T: 응답 없음
+    end
+```
+
+#### Stealth Scan (스텔스 스캔)
+
+- **TCP 헤더를 조작**하여 특수한 패킷을 만들어 스캔 대상의 시스템에 보내어 그 응답으로 포트 활성화 여부를 알아내는 기법
+- 3Way Handshaking 연결 기법을 이용한 것이 아님
+- 세션을 성립하지 않고 공격 대상 시스템 포트 활성화 여부를 알아내기 때문에 공격 대상 시스템에 로그를 남기지 않음
+- 시스템 관리자는 어떤 IP를 가진 공격자가 시스템을 스캔 했는지 확인 할 수 없음
+
+#### FIN scan
+
+```
+$ nmap -sF [대상IP]
+```
+
+- 대표적인 stealth scan이다.
+- TCP 헤더 내에서 FIN 플래그를 설정하여 공격 대상으로 메시지를 전송
+- 포트가 열려 있는 경우 응답이 없음
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트의 경우
+        A->>T: FIN
+        Note right of T: target이 80번 포트에서 서비스를 제공하고 있지만,<br>attacker와 session을 연결한 적이 없다. 그래서 응답이 없다.
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트의 경우
+        A->>T: FIN
+        T->>A: RST/ACK
+        Note right of T: 닫힌 포트는 친절하게 답한다.
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: FIN
+        Note right of T: 응답 없음
+    end
+```
+
+- **Target은 해당 포트가 Open 상태이면 Packet 무시**
+- **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
+
+| 스캔 결과 | 응답 패킷 상태 | 의미 |
+| --- | --- | --- |
+| Open \| Filtered | 응답 없음(No Response) | 포트가 열려 있거나, 방화벽이 패킷을 차단함 |
+| Closed | RST 패킷 수신 | 포트가 확실히 닫혀 있음 |
+| Filtered | ICMP 에러 수신 또는 응답 없음 | 방화벽(ACL 등)에 의해 통신이 차단됨 |
+
+#### Xmas scan
+
+```
+$ nmap -sX [대상IP]
+```
+
+- TCP 헤더 내에서 URG, PSH, FIN을 동시에 설정해서 전송
+- 포트가 열려 있는 경우 응답이 없음
+- TCP의 약점
+    - 이상하게 헤더를 설정해서 보내면 열린 포트에 대해서 TCP는 답을 하지 않는다.
+    - 닫힌 포트에 대해서는 이상한 헤더가 들어와도 대답을 친절하게 해준다.
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트의 경우
+        A->>T: Xmas(PSH,URG,FIN)
+        Note right of T: 응답 없음
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트의 경우
+        A->>T: Xmas(PSH,URG,FIN)
+        T->>A: RST/ACK
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: Xmas(PSH,URG,FIN)
+        Note right of T: 응답 없음
+    end
+```
+
+- **Target은 해당 포트가 Open 상태이면 Packet 무시**
+- **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
+
+#### Null scan
+
+```
+$ nmap -sN [대상IP]
+```
+
+- TCP 헤더 내에 플래그 값을 설정하지 않고 패킷을 전송
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트의 경우
+        A->>T: null
+        Note right of T: 응답 없음
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트의 경우
+        A->>T: Null
+        T->>A: RST/ACK
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: null
+        Note right of T: 응답 없음
+    end
+```
+
+- **Target은 해당 포트가 Open 상태이면 Packet 무시**
+- **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
+
+#### 네트워크 Scanning 실습
+
+- 3WHS 이용한 Scan
+    - TCP Half Open Scan 시그니처 찾기
+        - 명령어: `nmap -sS 192.168.10.20`
+        - RST 패킷이 많이 나오면 TCP Half Open Scan인지 의심해야 한다. RST/ACK가 나오면 TCP Full Open Scan 일수도 있다. 하나의 Source에서 다양한 포트로 rst를 보낸 것이 TCP Half Open Scan의 시그니처이다.
+        - 디스플레이 필터: `tcp.flags.reset==1 && tcp.flags.ack==0`
+- Stealth Scan
+    - FIN Scan:
+        - 명령어: `nmap -sF 192.168.10.20`
+        - 열린 포트이거나 차단정책(방화벽)으로 차단되어 있는 경우 응답을 받지 못할 수 있다.
+        ```
+        PORT     STATE         SERVICE
+        21/tcp   open|filtered ftp
+        22/tcp   open|filtered ssh
+        ```
+        - 하나의 Source에서 하나의 Destination에 여러 포트 번호를 바꿔가면서 보낼 때 FIN을 보냈다면 FIN port scan이다. SYN을 보냈다면 Full 또는 Half open scan이다.
+    - XMas Scan
+        - 명령어: `nmap -sX 192.168.10.20`
+        - ![1796965001068](image/network_security/1796965001068.png)
+        포트스캔. 그 이유? 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 특히 이 공격은 XMas공격이다. 왜냐하면 플래그를 바꿔가며 보내고 있기 때문이다.
+    - Null Scan
+        - 명령어: `nmap -sN 192.168.10.20`
+        - 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 이 공격은 Null Scan이다. 플래그 부분에 아무것도 표시가 되지 않은 것이다. 그럼에도 불구하고 대답을 해준다는 것은 Null Scan을 의심해야 한다.
+
+#### TCP ACK Scan
+
+```
+$ nmap -sA [대상IP]
+```
+
+- 방화벽의 정책을 설계하는 데 사용
+- 대상 포트가 열려 있는지 확인하는 용도보다는, 주로 방화벽의 필터링 규칙을 파악
+    - 방화벽이 해당 패킷을 어떻게 처리하는가를 확인하기 위한 것
+    - 보안 장비의 필터링 수행 여부 판별하기 위한 목적
+- 방화벽이 상태 보존형(Stateful)인지 아닌지를 판별하기 위해 사용
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 235, 250)
+        Note over A,T: 방화벽 허용 포트 2007
+        A->>T: ACK 2000~2010
+        T->>A: RST 2007
+    end
+```
+
+| 응답 결과 | 판단 (Nmap 기준) | 의미 |
+| --- | --- | --- |
+| RST (Reset) | Unfiltered (비필터링) | 패킷이 방화벽을 통과해 대상 OS까지 도달함<br>OS는 세션을 맺은 적이 없으므로 ACK를 받았으므로 연결을 끊으라는 RST를 보냄<br>포트의 오픈 여부는 알 수 없음 |
+| 응답 없음 (Drop) | Filtered (필터링) | 방화벽이 중간에서 패킷을 차단함. |
+| ICMP 에러 | Filtered (필터링) | 방화벽이 명시적으로 패킷을 거부함 (Type 3, Code 13 등)<br>Type 3 : Destination Unreachable<br>Code 13 : Administratively Prohibited |
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant F as Firewall
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 방화벽에 차단정책(필터링)을 적용하지 않은 경우 : Unfiltered
+        A->>T: ACK, 2000 port
+        T->>A: RST (Reset)
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 방화벽이 차단정책(필터링)을 적용한 경우 : Filtered
+        A-xF: ACK, 2000 port
+        Note right of F: 응답이 없거나 ICMP 메시지 출력
+    end
+```
+
+- **ACK 스캔은 포트가 Open인지 Closed인지 구분하지 못함**
+- **둘 다 똑같이 RST를 보내기 때문**
+- **오직 방화벽 통과 여부만 확인 가능**
+
+#### UDP Scan
+
+```
+$ nmap -sU [대상서버IP]
+```
+
+- UDP(User Datagram Protocol)는 단방향 통신이다. 
+- UDP는 3-way handshake 와 같은 절차가 없음
+- UDP 패킷을 전송 시 열려 있는 포트로부터 특정 UDP 응답값으로 수신
+- UDP는 자기가 문제가 있다는 것을 상대방에게 ICMP를 통해 알려준다.
+    - 수신측의 포트가 닫혀 있는 경우 ICMP Port Unreachable 에러 메시지를 통해 포트 활성화 유무 확인
+    - Destination unreachable<br>!![1796965507607](image/network_security/1796965507607.png)
+        - kali(192.168.10.10)가 물어봤더니 192.168.10.20이 unreachable이라고 대답했다.
+        - Type: 3 / Code: 3이다.
+        - SourcePort는 44422이고, Destination Port는 18081포트이므로, 44422포트가 닫혀 있다고 192.168.10.10에게 알려주는 것이다.
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    rect rgb(220, 245, 220)
+        Note over A,T: 열린 포트인 경우
+        A->>T: UDP
+        T->>A: UDP
+    end
+    rect rgb(252, 228, 228)
+        Note over A,T: 닫힌 포트인 경우
+        A->>T: UDP
+        T->>A: ICMP Unreachable
+    end
+    rect rgb(235, 235, 235)
+        Note over A,T: 차단정책으로 차단되어 있는 경우
+        A->>T: UDP
+        Note right of T: 응답 없음
+    end
+```
+
+### Spoofing
+
+네트워크상에서 공격자가 자신의 신원(IP 주소, MAC 주소, 이메일 발신자 등)을 정상적인 사용자나 신뢰할 수 있는 시스템인 것처럼 **위조(위장)** 하여 속이는 공격
+- 스니핑(Sniffing; 도청 공격)을 하기 위해 이용하는 기술이다.
+
+| 공격 유형 | 타겟 계층 | 식별 정보 | 공격기법 |
+| --- | --- | --- | --- |
+| ARP Spoofing | 2계층 | MAC 주소 | 공격자가 특정 IP의 MAC 주소가 자신의 것인 처럼 허위 ARP Reply 패킷을 전송 |
+| IP Spoofing | 3계층 | IP 주소 | IP 인증 우회<br>- 특정 IP만 접속 가능한 서버에 침투 시 사용<br>패킷 헤더의 발신지 IP를 조작<br>공격자가 전송하는 패킷의 소스 IP 주소를 신뢰받는 호스트의 IP 주소로 변조하는 기법 |
+| DNS Spoofing | 응용 계층 | 도메인/IP 매핑 | 사용자가 특정 도메인을 요청했을 때, 실제 DNS 서버보다 빨리 조작된 응답을 보내어 공격자의 서버로 접속하게 만듦 |
+| 이메일 Spoofing | 응용 계층 | 이메일 헤더 | 이메일의 발신자 주소를 신뢰할 수 있는 사람이나 기관으로 위조하는 방식<br>발신자의 진위 여부를 강력하게 검증하지 않는다는 점을 악용 |
+
+#### ARP Spoofing
+
+- 공격자가 특정 호스트의 MAC 주소를 자신의 MAC 주소로 위조한 ARP Reply 패킷을 만들어 희생자에게 지속적으로 전송
+- 희생자의 ARP Cache에 특정 호스트의 MAC 정보가 공격자의 MAC 정보로 변경
+- 희생자로부터 특정 호스트로 나가는 패킷을 공격자가 스니핑
+- ARP Redirect로 IP forward 기능을 통해 사용자들이 눈치채지 못하도록
+
+#### ARP Spoofing & Redirect
+
+```mermaid
+flowchart TB
+    PCA["PCA<br>IP 10.1.1.2<br>MAC 00:00:10:00:00:20"]
+    PCA_T["ARP&nbsp;Table<br>10.1.1.1&nbsp;has&nbsp;MAC&nbsp;00:00:aa:aa:fa:fa"]
+    SW{{"Switch"}}
+    R1["R1<br>IP 10.1.1.1<br>MAC 00:00:ff:ff:00:00"]
+    R1_T["ARP&nbsp;Table<br>10.1.1.2&nbsp;has&nbsp;MAC&nbsp;00:00:aa:aa:fa:fa"]
+    ATK["Attacker<br>IP 10.1.1.3<br>MAC 00:00:aa:aa:fa:fa"]
+    ATK_T["ARP&nbsp;Table<br>10.1.1.1&nbsp;has&nbsp;MAC&nbsp;00:00:ff:ff:00:00<br>10.1.1.2&nbsp;has&nbsp;MAC&nbsp;00:00:10:00:00:20"]
+    PCA ~~~ PCA_T
+    R1 ~~~ R1_T
+    ATK_T ~~~ FRAME
+    PCA -->|"ARP Request: MAC for 10.1.1.1"| SW
+    SW --- R1
+    FRAME["00:00:10:00:00:20&nbsp;&nbsp;┃&nbsp;&nbsp;00:00:aa:aa:fa:fa&nbsp;&nbsp;┃&nbsp;&nbsp;0x0806&nbsp;&nbsp;┃&nbsp;&nbsp;10.1.1.1&nbsp;00:00:aa:aa:fa:fa(송)&nbsp;&nbsp;┃&nbsp;&nbsp;10.1.1.2&nbsp;00:00:10:00:00:20(수)"]
+    ATK --- FRAME
+    FRAME -->|"ARP Replies"| SW
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style PCA fill:#e3effa,stroke:#2e6da4
+    style R1 fill:#e3effa,stroke:#2e6da4
+    style FRAME fill:#fff8dc,stroke:#b8860b,stroke-dasharray: 4 3
+    style PCA_T fill:#ffffff,stroke:#333333
+    style R1_T fill:#ffffff,stroke:#333333
+    style ATK_T fill:#ffffff,stroke:#333333
+```
+
+- attacker의 mac address가 등록됐다.
+- attacker는 arp spoofing이라는 프로그램을 이용해서 arp reply를 보낸 것이다.
+- pca의 mac address는 r1의 mac address여야 하는데 attacker의 mac address가 들어간 것이다.
+- 그 이후에 pca가 보낸 패킷을 attacker가  받아서 r1으로 전송해주는 것을 redirect라고 한다.
+- attacker가 gw인 것처럼 위장해서 arp table에 자신의 주소를 채워 넣는 것을 arp spoofing이라고 한다.
+- attack의 목적지는 target의 arp cache table이다.
+- attacker는 도청을 위해 arp spoofing을 사용한 것이다. 이를 위해 arp cache table에 잘못된 정보를 넣어 둔 것이다.
+- arp의 취약점: request를 보낸 적이 없어도 reply가 오면 
+일단 송신지 주소가 cache table에 있는지 확인하고 없으면 신규로 등록한다.
+R1이 등록하기 전에 공격자가 계속 Reply를 보낸다.
+
+#### IP Spoofing
+
+- 공격자가 패킷의 송신지 IP 주소를 신뢰할 수 있는 정상 호스트(또는 타인)의 IP 주소로 위조하여, 시스템의 접근 통제를 우회하거나 공격자의 신원을 숨기는 공격
+
+```mermaid
+flowchart LR
+    SV["서버<br>192.168.1.10"]
+    TG["공격 대상<br>192.168.1.20"]
+    ATK["공격자<br>192.168.3.10"]
+    SV <-->|"❶ 공격 전 연결"| TG
+    ATK ==>|"❷ DoS 공격"| TG
+    ATK <-->|"❸ 공격자 IP 재설정 후<br>트러스트 관계를 이용해 서버에 접속"| SV
+    style ATK fill:#fde2e2,stroke:#c0392b
+    linkStyle 1 stroke:#c0392b,stroke-width:3px
+```
+
+- 트러스트 관계: 같은 대역대(회사망)는 별도로 id, pw를 물어보지 않고 작업을 하는 관계를 맺는다.
+    - 이때 ip를 통해 관계를 맺는다.
+    - 대응 정책: ip로 관계를 맺는 일을 하지 마라
+- 공격자의 ip가 192.168.3.10이면 1.20인 것처럼 ip를 위장해서 접속하는 것을 ip spoofing이라고 한다. 보통 송신지 ip주소를 속인다.
+
+#### DNS Spoofing
+
+- DNS 질의와 응답 과정에 공격자가 개입하여, 위조된 IP 주소를 전달함으로써 실제 목적지가 아닌 다른 곳으로 패킷을 전달 시키는 공격
+    - 문자주소에 대해 잘못된 ip를 알려주는 공격을 DNS Spoofing이라고 한다.
+        - DNS Spoofing 공격을 하기 위해 DNS 캐시, `host.txt` 파일, DNS 서버를 공격할 수 있다.
+- DNS 서버의 캐시 정보를 조작하여 사용자를 가짜 사이트로 유도하는 공격
+- 공격 방법
+    - LAN 구간에서 위조된 IP 주소를 DNS reply를 전달
+    - DNS 서버의 캐시 정보를 오염시켜 잘못된 DNS reply를 전달
+- 실제 DNS 서버보다 빠르게 위조된 DNS response 패킷을 보내 공격 대상이 잘못된 IP 주소로 웹 접속을 하도록 만드는 공격 방법
+- 클라이언트는 이미 DNS response를 받았으므로 정상 DNS response는 drop
+
+```mermaid
+flowchart LR
+    DNS["DNS 서버"] -->|"DNS 서버의 DNS Response 패킷"| R(("라우터"))
+    R --> CL["클라이언트"]
+    ATK["공격자"] ==>|"공격자의 DNS Response 패킷"| CL
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style CL fill:#e3effa,stroke:#2e6da4
+    linkStyle 2 stroke:#c0392b,stroke-width:3px
+```
+
+- client가 www.test.com ip주소가 뭐냐고 query를 DNS 서버로 날렸을 때 공격자도 알게 된다. DNS 서버와 공격자 둘 다 응답을 해주려고 한다. 클라이언트는 먼저 대답하는 사람의 말을 들으려고 한다. 그래서 공격자가 먼저 알려주는 공격을 할 수 있다. 
+
+##### Web Spoofing
+
+- DNS Spoofing 성공 시 위조된 사이트로의 이동을 유도
+- 정상적인 웹 서비스 접근 차단
+
+```mermaid
+flowchart LR
+    DNS["DNS 서버"] --- R(("라우터"))
+    CL["클라이언트"] ==>|"위조된 웹 서버로 접속"| FAKE["위조된 웹 서버"]
+    ATK["공격자"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style FAKE fill:#fde2e2,stroke:#c0392b
+    style CL fill:#e3effa,stroke:#2e6da4
+    linkStyle 1 stroke:#c0392b,stroke-width:3px
+```
+
+#### Pharming Attack
+
+- 피싱(Phishing)+ 조작(Farming)의 합성어
+- 정상 사이트에 접속하더라도 가짜 사이트로 접속을 유도하여 금융거래정보를 빼낸 후 금전적인 피해를 입히는 사기 수법
+
+```mermaid
+flowchart LR
+    H["해커"]
+    V["피해자<br>(악성코드 설치)"]
+    OK["정상 사이트<br>(은행)"]
+    FAKE["가짜 사이트<br>(보안카드 번호를<br>입력해주세요.)"]
+    H -->|"① 악성코드 유포"| V
+    V -.->|"② 접속시도"| OK
+    OK -.->|"③ 가짜사이트로 이동"| FAKE
+    FAKE -->|"④ 금융정보 입력 유도"| V
+    V -->|"⑤ 개인·금융 정보 입력"| FAKE
+    FAKE -->|"⑥ 금융정보 탈취"| H
+    H -->|"⑦ 수집한 금융정보 이용하여 예금인출"| OK
+    style H fill:#fde2e2,stroke:#c0392b
+    style FAKE fill:#fde2e2,stroke:#c0392b
+    style V fill:#e3effa,stroke:#2e6da4
+    linkStyle 1,2 stroke:#c0392b
+```
+
+- Q. 네트워크 공격을 당하는 이유?<br>
+A. 사람들은 실제 주소만 가지고 일한다. 사람들은 수신지 ip나 수신지 mac address를 모르고, 문자주소만 사용하고 있다. 실제 데이터 전송할 때는 ip나 mac address가 필요하기 때문에 이를 조작하여 공격하는 것이다. 유저들이 알고 있는 주소와 실제 데이터 전송에 필요한 주소가 다르기 때문에 발생한다.
+
+##### ARP Spoofing Attack
+
+수신지 MAC address를 속일 때 ARP Spoofing Attack를 사용하고 수신지 ip address를 속일 때 DNS Spoofing을 사용한다. 
+
+```
+┌──(kali㉿kali)-[~]
+└─$ ifconfig
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.10.10  netmask 255.255.255.0  broadcast 192.168.10.255
+        ether 00:0c:29:b1:59:69  txqueuelen 1000  (Ethernet)
+```
+ether: ethernet mac address
+- client에서 kali ip주소, mac address 동일한지 확인
+- 작업할 때 관리자에서 작업해야 한다.
+
+```
+# arpspoof -i eth0 -t 192.168.10.30 192.168.10.2
+```
+
+![1796969927590](image/network_security/1796969927590.png)
+- Q. 공격 성공했나 안 했나? <br>
+A. 공격 성공했다.
+
+- Q. 왜 공격자(kali)가 계속 arp reply를 보내는 것인가?<br>![1796971226065](image/network_security/1796971226065.png)
+A. arp cache는 휘발성과 aging time이 있으므로, 일정 시간이 지나면 만료되어 사라진다. 또 진짜 게이트웨이도 주기적으로 자기 실제 MAC을 알리는 arp를 보낸다. 그래서 arp reply를 한 번만 보내면, cache가 만료되거나 정상 arp로 덮어써지면서 피해자의 cache가 원래 MAC으로 되돌아가 공격이 풀린다. 위조 상태를 유지하려면 cache가 되돌아가기 전에 공격자가 계속 위조 arp reply를 보내 덮어써야 한다. 그래서 arpspoof 명령이 끝나지 않고 계속 실행되는 것이다.
+
+
+- 공격자(kali) `ifconfig`: `eth0` inet `192.168.10.10`, ether `00:0c:29:bc:ad:00`
+
+- 공격 전 (`192.168.10.40`의 ARP Cache)
+
+    ```
+    인터페이스: 192.168.10.40 --- 0xe
+      인터넷 주소           물리적 주소           유형
+      192.168.10.2          00-50-56-e5-76-78     동적
+      192.168.10.10         00-0c-29-bc-ad-00     동적
+      192.168.10.255        ff-ff-ff-ff-ff-ff     정적
+      224.0.0.22            01-00-5e-00-00-16     정적
+      224.0.0.251           01-00-5e-00-00-fb     정적
+      224.0.0.252           01-00-5e-00-00-fc     정적
+      239.255.255.250       01-00-5e-7f-ff-fa     정적
+    ```
+
+- 공격 후 (`192.168.10.2`의 MAC이 공격자 MAC `00-0c-29-bc-ad-00`으로 바뀐다)
+
+    ```
+    인터페이스: 192.168.10.40 --- 0xe
+      인터넷 주소           물리적 주소           유형
+      192.168.10.2          00-0c-29-bc-ad-00     동적
+      192.168.10.10         00-0c-29-bc-ad-00     동적
+      192.168.10.255        ff-ff-ff-ff-ff-ff     정적
+      224.0.0.22            01-00-5e-00-00-16     정적
+      224.0.0.251           01-00-5e-00-00-fb     정적
+      224.0.0.252           01-00-5e-00-00-fc     정적
+      239.255.255.250       01-00-5e-7f-ff-fa     정적
+    ```
+
+- `ctrl + z` 눌러서 종료할 수 있다.
+
+##### DNS Spoofing
+
+- 실습환경에서 gateway가 DNS서버이다.
+- arp spoofing 공격을 실행하는 도중에 해야 한다.
+
+- DNS Table 생성
+
+    ```
+    # cd /
+    # vi dns 또는 nano /dns
+    192.168.10.10 www.naver.com
+    :wq!
+    # cat /dns로 확인
+    ```
+    - DNS DB에 저장하는 것과 유사하다.
+- DNS Spoofing 수행
+
+    ```
+    # dnsspoof -f /dns
+    ```
+
+    - `/dns`: DNS table 파일이름
+
+![1796972695153](image/network_security/1796972695153.png)
+![1796972725886](image/network_security/1796972725886.png)
+![1796972773519](image/network_security/1796972773519.png)
+- 문자주소에 대해 잘못된 데이터를 준다. 이런 것을 DNS Spoofing이라고 한다.
+- `ctrl + z` 눌러서 종료할 수 있다.
+
+##### Social-Engineer Toolkit (SET; 사회공학적 공격 기법)
+
+사이트 위조
+- `setoolkit` > 1 > 2 > 3 > 2
+- Enter the IP address for POST back in Harvester/Tabnabbing: 192.168.10.10        
+[-] SET supports both HTTP and HTTPS
+[-] Example: http://www.thisisafakesite.com
+set:webattack> Enter the url to clone: www.google.com
+
+
+### Sniffing
+
+네트워크상에서 오가는 데이터 패킷을 가로채어 그 안의 내용(아이디, 비밀번호, 금융 정보, 기밀 문서 등)을 엿보는 수동적 도청 공격 기법
+
+1. 스위치 재밍 (Switch Jamming)
+2. ARP Spoofing
+3. ICMP Redirect
+4. Port Mirroring 악용
+
+#### 스위치 재밍 (Switch Jamming)
+
+- 스위치를 허브화 시키는 공격
+    - 스위치의 취약점을 이용한 공격이다.
+- 스위치의 MAC 주소 테이블을 가짜 MAC 주소로 가득 채워(버퍼 오버플로우) 플러딩 방식으로 데이터를 전달 시켜 도청하는 방식
+- mac address가 없는 것처럼 해서 forward 방식으로 전송하지 못하고 데이터를 flooding 방식으로 전달하게 하는 것이다.
+- 대응: 스위치에서 대응해야 한다.
+
+| Port | Mac |
+| --- | --- |
+| 1 | A |
+| 3 | X |
+| 3 | Y |
+
+**① MAC 주소 테이블 채우기 (공격자가 가짜 MAC을 플러딩)**
+
+```mermaid
+flowchart LR
+    A["Mac A"] --- SW{{"Switch"}}
+    SW --- B["Mac B"]
+    C["Mac C<br>Attacker"] ==>|"Port 3: X?, Y? ...<br>가짜 MAC 전송"| SW
+    style C fill:#fde2e2,stroke:#c0392b
+    linkStyle 2 stroke:#c0392b,stroke-width:3px
+```
+
+- Attacker(Mac C)가 Port 3으로 가짜 MAC(`X`, `Y`, ...)을 계속 보내 MAC 주소 테이블을 가득 채운다(버퍼 오버플로우).
+
+**② 플러딩으로 도청 (스위치가 허브처럼 동작)**
+
+```mermaid
+flowchart LR
+    A["Mac A"] -->|"A → B"| SW{{"Switch"}}
+    SW -->|"Port 2: A → B"| B["Mac B"]
+    SW ==>|"Port 3: A → B"| C["Mac C<br>Attacker"]
+    style C fill:#fde2e2,stroke:#c0392b
+    linkStyle 2 stroke:#c0392b,stroke-width:3px
+```
+
+- 테이블이 가득 차면 스위치는 목적지를 못 찾아, A → B 프레임을 Port 2(Mac B)뿐 아니라 Port 3(Attacker)으로도 플러딩한다. → Attacker가 도청한다.
+
+#### ARP Spoofing(ARP Redirect)
+
+- LAN 상에서 공격자가 자신의 MAC 주소를 다른 정상 기기(게이트웨이 공유기나 피해자 PC)의 MAC 주소인 것처럼 속여, 네트워크 트래픽을 자신에게로 가로채는 공격
+
+```mermaid
+flowchart TB
+    X["공격자<br>IP 주소 : 10.0.0.4<br>MAC 주소 : CC"]
+    C["클라이언트<br>IP 주소 : 10.0.0.2<br>MAC 주소 : AA"]
+    S["서버<br>IP 주소 : 10.0.0.3<br>MAC 주소 : BB"]
+    C -.-|"공격 전 패킷의 흐름"| S
+    C ===|"공격 후 패킷의 흐름"| X
+    X ===|"공격 후 패킷의 흐름"| S
+    style X fill:#fde2e2,stroke:#c0392b
+    style C fill:#e3effa,stroke:#2e6da4
+    style S fill:#e0f2ee,stroke:#1a7f6e
+    linkStyle 1,2 stroke:#c0392b,stroke-width:3px
+```
+
+| 호스트 | ARP Cache Table |
+| --- | --- |
+| 공격자 | `10.0.0.2 AA`<br>`10.0.0.3 BB` |
+| 클라이언트 | `10.0.0.3 CC`<br>`10.0.0.4 CC` |
+| 서버 | `10.0.0.2 CC`<br>`10.0.0.4 CC` |
+
+```mermaid
+flowchart LR
+    U1["사용자 1<br>GW MAC: XX"] -->|"변조된 패킷<br>(Dst MAC: XX)"| ATK["공격자<br>MAC: XX"]
+    U2["사용자 2<br>GW MAC: XX"] --> ATK
+    U3["사용자 3<br>GW MAC: XX"] --> ATK
+    ATK -->|"라우터로 중계<br>(Dst MAC: RR)"| R["라우터 (Gateway)<br>MAC: RR"]
+    R --- NET(("인터넷"))
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style NET fill:#d6eefb,stroke:#2e86c1
+```
+
+#### ICMP Redirect
+
+- 라우터가 호스트에게 더 효율적인 최적의 경로를 알려주기 위해 보내는 제어 메시지 (ICMP Type 5)
+- 일반적인 회사는 고장을 대비해 사내망에 게이트웨이를 2대 이상 구비해놓고 있다. 
+
+```mermaid
+flowchart LR
+    HA["호스트 A"] -->|"❶"| RA(("라우터 A"))
+    RA -->|"❷"| RB(("라우터 B"))
+    RA -->|"❸"| HA
+    HA -->|"❹"| RB
+    RB --- HB["호스트 B"]
+```
+- ❸에 ICMP redirect message를 호스트A에게 보낸다. 이는 운영을 최적화하기 위한 용도이다.
+
+- 공격자가 ICMP Redirect 메시지를 위조해 피해자의 공격대상의 라우팅 테이블을 변조하고 트래픽을 가로채는 기법
+- 공격자가 gw인 것처럼 위장해서 잘못된 메시지(icmp redirect 5)를 보낸다. 이로 인해 공격 대상은 공격자를 GW로 잘못알고 항상 외부망을 접근할 때 공격자를 통해서 접근한다.
+- PC에서 Redirect를 비활성화하는 기능을 켜놓으면 대비할 수 있다.
+
+```mermaid
+flowchart LR
+    ATK["공격자"] -->|"ICMP Redirect 패킷 송신"| TG["공격 대상"]
+    TG ==>|"공격자를 라우터로 인지하고 데이터 송신"| ATK
+    ATK -->|"라우터로 향하는 패킷을 공격자가 Relay"| R(("라우터"))
+    R --- NET(("인터넷"))
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style NET fill:#d6eefb,stroke:#2e86c1
+    linkStyle 0 stroke:#27ae60,stroke-width:3px
+    linkStyle 1 stroke:#c0392b,stroke-width:3px
+```
+
+### Session Hijacking
+
+- 5계층에서 Session Hijacking은 인증값(ID, PW와 같은 Session ID)을 가로채는 공격이다.
+- 4계층에서는 SN(Sequence Number)를 가로채는 공격이다.
+    - 여기는 네트워크이므로 4계층에서 공격(TCP Session Hijacking)을 할 것이다.
+- 사용자와 서버 간에 이미 인증이 완료되어 활성화된 '세션(연결 상태)'을 공격자가 가로채, 아이디나 비밀번호 없이 정상 사용자인 것처럼 행세하며 권한을 탈취하는 공격
+- 주요 피해 사례
+    1. 무단 계정 접근 : 공격자가 비밀번호를 모르더라도 피해자의 로그인된 세션을 그대로 이용해 개인정보를 열람하거나 계정을 탈취
+    2. 금전적 피해 : 인터넷 뱅킹 세션이 탈취될 경우 무단 송금이나 결제가 발생
+    3. 시스템 장악 : 관리자(Admin)의 원격 접속(Telnet 등)이나 관리자 페이지 세션이 하이재킹 되면 서버 전체의 제어권을 빼앗김
+
+#### TCP Session Hijacking
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant X as 공격자
+    participant S as 서버
+    rect rgb(235, 242, 250)
+        Note over C,S: 1
+        Note over C: Established<br>(Synchronized)
+        Note over X: Closed
+        Note over S: Established<br>(Synchronized)
+    end
+    rect rgb(252, 228, 228)
+        Note over C,S: 2
+        X->>S: RST
+        Note over S: Closed
+    end
+    rect rgb(255, 243, 220)
+        Note over C,S: 3
+        Note over X: SYN_Sent
+        X->>S: SYN(A_Client_My_Seq)
+    end
+    rect rgb(255, 243, 220)
+        Note over C,S: 4
+        S->>X: SYN/ACK(Server_My_Seq)
+        Note over S: SYN_Received
+    end
+    rect rgb(220, 245, 220)
+        Note over C,S: 5
+        X->>S: ACK(A_Client_My_Seq)
+        Note over X,S: Established
+    end
+    rect rgb(240, 230, 245)
+        Note over C,S: 6
+        C->>X: Packet
+        X->>S: Packet
+        S->>X: ACK
+        X->>C: ACK
+    end
+```
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트 (Client)<br>정상 사용자
+    participant X as 공격자 (Attacker)<br>공격자 (중간자)
+    participant S as 서버 (Server)<br>서버 (대상)
+    rect rgb(235, 242, 250)
+        Note over C,S: 1 정상 연결 (Established)
+        C->>S: 정상 통신 중 (Established)
+        Note over X: 대기/감청<br>패킷 감청 (Sniffing)
+    end
+    rect rgb(252, 228, 228)
+        Note over C,S: 2 서버 연결 끊기 (RST)
+        X->>S: RST 패킷 전송 (클라이언트로 위장)
+        Note right of S: 연결 강제 종료 (Closed)
+        Note left of C: 연결 유지 (Established)<br>- 서버 단절 모름
+    end
+    rect rgb(255, 243, 220)
+        Note over C,S: 3 공격자-서버 새 세션 연결 (3-Way Handshake)
+        X->>S: ① SYN (새 연결 요청)
+        S->>X: ② SYN/ACK
+        X->>S: ③ ACK (새로운 세션 수립)
+        Note over C: 이전 연결 유지 중<br>(단절 인지 못함)
+        Note over X,S: Established
+    end
+    rect rgb(240, 230, 245)
+        Note over C,S: 4 중간자 가로채기 (패킷 중계 및 변조)
+        C->>X: 데이터 패킷 (Packet)
+        Note over C,X: 클라이언트는 서버와 통신 중이라고 착각,<br>공격자가 대화 장악
+        X->>S: 변조/위조된 패킷 (Forged Packet)
+        S->>X: ACK 응답
+        X->>C: ACK 중계
+    end
+```
+
+- **스니핑(도청/감청) 정보** (1 정상 연결 단계에서 대기/감청으로 얻는 정보)
+    1. 클라이언트 IP 주소와 서버 IP 주소
+        - 클라이언트 IP 위조
+    2. 클라이언트 포트번호와 서버 포트번호
+        - 서버의 어떤 세션(프로세스)을 끊을 것인지 지정하기 위해 필요
+    3. 현재 시퀀스 번호 (Sequence Number)
+        - 서버가 다음에 받을 것으로 기대하는 정확한 순서 번호가 일치해야만 서버가 해당 RST 패킷을 신뢰하고 연결을 종료
+- IP와 포트 번호만 맞춰서 RST 패킷을 보내더라도, 시퀀스 번호가 현재 진행 중인 대화의 순서와 다르면 서버는 이를 이전의 잘못된 패킷이나 공격으로 간주하고 무시(폐기)함
+
+##### 실습
+
+1. metasploitable로 가서 관리자 계정으로 로그인
+    - `sudo su - root`
+2. kali > wireshart만 켜놓기(패킷 수집x)
+3. client > xshell > 개인 및 교육 용도로 무료 사용 > xshell 설치 또는 putty
+4. 
+![1796986965293](image/network_security/1796986965293.png)
+![1796986987651](image/network_security/1796986987651.png)
+- client에서 metasploitable를 접속한 것이다.
+![1796987227594](image/network_security/1796987227594.png)
+- 20과 30사이의 통신을 보는 것이다.
+![1796987308070](image/network_security/1796987308070.png)
+- meta가 client에게 접속할 때 보여주는 화면
+- metasploitable login이라는 표시가 있다.
+![1796987372461](image/network_security/1796987372461.png)
+![1796987387298](image/network_security/1796987387298.png)
+- id와 pw가 그대로 노출된다. TELNET은 평문으로 전송하기 때문에 보안이 안 좋다. 그래서 TELNET을 사용하면 안 된다. 
+- client와 meta사이에 session을 맺어서 작업하는 것을 kali가 session을 끊고, kali가 10.10인 것처럼 meta와 작업하려고 한다. 
+
+##### session hijacking 공격 실습
+
+- kali에서 github.com/soraddang > shijack<br>
+    ![1796977254833](image/network_security/1796977254833.png)
+    - 알고 있어야 하는 것<br>
+        ![1796987713036](image/network_security/1796987713036.png)
+        - Client IP: 192.168.10.30 / Port: 53688
+        - Server IP: 192.168.10.20 / Port: 23
+    - ./shijack-lnx 인터페이스명 송신지IP 송신지Port 수신지IP 수신지 Port
+    - ./shijack-lnx eth0 송신지IP 송신지Port 수신지IP 수신지 Port<br>
+    ![1796987853385](image/network_security/1796987853385.png)
+    - 원래는 SEQ 받고 mkdir을 해야 한다.
+- kali가 명령어를 보냈는지 client가 명령어를 보냈는지는 송신지 mac address를 확인해야 한다. ip는 위장을 했어도 mac address는 위장하지 못한다.
+- 작업할 때 알았던 session ID를 통해 client와 meta가 하던 작업을 이어서 할 수 있다.
+
+### 5) MITM(Man-In-The Middle)
+
+- 네트워크로 통신하는 두 당사자(예: 사용자와 웹사이트 서버) 사이에 공격자가 끼어들어 오가는 데이터를 실시간으로 도청하거나 변조하는 공격
+- 공격 종류
+    - SSH MITM
+    - SSL MITM : SSL Sniffing, SSL Strip
+
+| Sniffing | MITM |
+| --- | --- |
+| 비암호화 채널에서의 공격 | 암호화 채널에서의 공격 |
+| - MAC주소와 IP주소 변조 공격사용 | - Spoofing을 통해 패킷을 가로챔<br>- 가로챈 패킷 내용 변조 후 재전송 |
+
+#### SSH MITM(공개키 가로채기)
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant X as 공격자
+    participant S as 서버
+    rect rgb(255, 243, 220)
+        C->>X: 공개키 요청
+        X->>S: 공격자가 새로 서버에 공개키 요청
+        S->>X: 서버의 SSL 공개키 전송
+        X->>C: 공격자가 생성한 SSL 공개키 전송
+    end
+    rect rgb(252, 228, 228)
+        C->>X: 암호화된 데이터
+        Note over X: 복호화
+        X->>S: 공격자가 새롭게 암호화한 데이터
+    end
+```
+
+- 클라이언트가 서버에 SSH 접속을 요청 시 공격자는 SSH 서버인 것처럼 위장하여 자신의 공개키를 클라이언트에서 전달하고, 서버에게는 자신이 클라이언트인 것처럼 공개키를 요청
+
+#### SSL Sniffing(SSL MITM)
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant X as 공격자
+    participant S as 서버
+    rect rgb(255, 243, 220)
+        C->>X: 공개키 요청
+        X->>S: 공격자가 새로 서버에 공개키 요청
+        S->>X: 서버의 SSL 공개키 전송
+        X->>C: 공격자가 생성한 SSL 공개키 전송
+    end
+```
+
+- 공격자는 임의의 인증서를 생성한 뒤 클라이언트에게 보내 별도의 SSL 세션을 생성하고, 이를 중간에 스니핑
+
+#### SSL Strip(SSL MITM)
+
+```mermaid
+sequenceDiagram
+    participant C as 클라이언트
+    participant X as 공격자
+    participant S as 서버
+    rect rgb(252, 228, 228)
+        C->>X: HTTP 평문 통신
+        X->>C: HTTP 평문 통신
+    end
+    rect rgb(220, 245, 235)
+        X->>S: HTTPS 암호화 통신
+        S->>X: HTTPS 암호화 통신
+    end
+```
+
+- 공격자는 클라이언트와 서버 간의 모든 암호화된 HTTPS 데이터를 HTTP로 변조하여 클라이언트에게 전달
+
+### 6) Evil Twin(이블트윈)
+
+- 공격자가 카페, 공항 등의 정상적인 공용 Wi-Fi와 동일한 이름(SSID)을 가진 가짜 무선 액세스 포인트(AP)를 개설하여, 사용자를 속여 접속하게 만든 뒤 모든 통신 데이터를 가로채는 무선 네트워크 중간자 공격(MITM)
+- Spoofing(정상 AP로 위조)과 MITM(감청·변조)이 결합된 대표적인 무선 해킹 기법
+
+### 7) 서비스 거부 공격(DoS, Denial of Service)
+
+- 공격 대상의 자원을 고의적으로 고갈시켜, 정상적인 사용자가 서비스를 이용하지 못하게 만드는 공격(가용성 파괴)
+- 과도한 트래픽 또는 부하를 발생시켜 정상적인 통신이 불가능하게 만드는 통신 유형
+- 공격 목적
+    - 금전요구
+    - 개인적 원한
+    - 경쟁상에 의한 공격/청부
+    - 핵티비즘
+
+#### DoS (Denial of Service, 서비스 거부 공격)
+
+- 특정 공격 PC 또는 서버 1대에서 공격 대상 서버 1대로 과도한 트래픽 또는 패킷을 전송하는 1:1 형태
+
+```mermaid
+flowchart LR
+    ATK["공격자"] ==>|"과도한 트래픽 / 패킷"| T["공격 대상 서버"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+```
+
+#### DDoS (Distributed Denial of Service, 분산서비스거부공격)
+
+- 서버와 차단 장비의 성능이 높아짐에 따라 DoS와 같은 1:1 공격은 더 큰 효과를 낼 수 없게 되었음
+- 공격 성능을 증대 시키기 위해 탄생한 것
+- 악성코드에 감염된 여러 대의 좀비들을 이용하여 동시에 공격하므로 N:1 형태를 띰
+
+```mermaid
+flowchart LR
+    ATK["공격자"] --> CC1["C&C"]
+    ATK --> CC2["C&C"]
+    subgraph BOT["좀비(봇넷)"]
+        Z1["좀비 PC"]
+        Z2["좀비 PC"]
+        Z3["좀비 PC"]
+        Z4["좀비 PC"]
+    end
+    CC1 --> Z1
+    CC1 --> Z2
+    CC2 --> Z3
+    CC2 --> Z4
+    Z1 --> T["공격 대상"]
+    Z2 --> T
+    Z3 --> T
+    Z4 --> T
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style BOT fill:#eef5fb,stroke:#7f8c8d
+```
+
+```mermaid
+flowchart LR
+    ATK["공격자"] ==> M1["마스터"]
+    ATK ==> M2["마스터"]
+    ATK ==> M3["마스터"]
+    M1 --> A1["에이전트"] & A2["에이전트"] & A3["에이전트"]
+    M2 --> A4["에이전트"] & A5["에이전트"] & A6["에이전트"]
+    M3 --> A7["에이전트"] & A8["에이전트"] & A9["에이전트"]
+    A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 --> T["공격 대상"]
+```
+
+#### 2011년 3월 4일 DDoS
+
+```mermaid
+flowchart LR
+    ATK["공격자"] -.->|"❶ 해킹/악성코드 게시"| WEB["웹사이트"]
+    WEB -.->|"❷ 악성코드 유포"| ZB["좀비 PC<br>(10만대)"]
+    ATK -->|"❸ 공격 네트워크 접속"| CMD
+    subgraph CMD["공격명령서버 (70개국 746대)"]
+        S1["관리서버 (26대)"]
+        S2["공격/파괴 서버 (84대)"]
+        S3["마스터서버 (6대)"]
+        S4["악성코드 업데이트 서버 (630대)"]
+    end
+    CMD -->|"❹ 공격/파괴 명령전달"| ZB
+    ZB ==>|"❺ DDoS 공격"| SITE["주요 사이트 (40개)"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+```
+
+#### 2026년 DDoS 공격 사례
+
+| 시기 | 공격 대상 | 공격 배후 및 조직 | 주요 특징 및 기술적 수법 |
+| --- | --- | --- | --- |
+| 2월 | 주요 방산 기업 및 금융사<br>(방위사업청, HD현대, 다산, 풍산, 신한은행, 하나금융그룹 등) | 친무슬림 핵티비스트 그룹 '리퍼섹(RipperSec)' | 정치적 목적 공격, "이스라엘과 무기 거래 중단" 메시지 유포 |
+| 상반기 | 국가 안보 및 무역 기관<br>(육군 특수전사령부, 부산지역관세) | 미식별 핵티비스트 및 다크웹 위협 그룹 | - 대규모 좀비 PC를 동원한 봇넷 공격<br>- 국가 행정망 및 군 주요 인프라 마비시도 |
+| 10월 | **국내 금융권 연쇄 타격**<br>**(KB국민은행, 시중은행, 저축은행, 캐피털사 등)** | 중국계 대형 디도스 대행 조직 '갓넷(GodNet)' 및 '비타스(VITAS)' | **- 서비스형 디도스 결제 이용**<br>- 생성형 AI 기술을 결합한 고도화된 타격<br>**- 디도스 후 내부 개인정보유출연계** |
+| 10월 | 주요 행정 및 정부 기관<br>(대한민국 국세청, 조세심판원, KISA 등) | 국외 서버 경유 해킹 그룹 | - DNS·CLDAP 대규모 프로토콜 반사 증폭 수법 |
+
+#### DDoS 공격 유형 변화
+
+- AI 결합 및 빌드 속도 단축
+    - 공격자들이 생성형 AI를 취약점 탐색과 자동화 스크립트 작성에 도입하면서 초단기 기습 공격이 대폭 늘어남
+- 연막 작전(Smokescreen) 악용
+    - 단순히 사이트를 다운시키는 것에 그치지 않고, 보안팀의 시선을 디도스 방어에 묶어둔 사이 오픈소스 공급망 침투 및 API 키 탈취를 자행
+
+#### 서비스 거부 공격 유형
+
+| 구분 | 내용 |
+| --- | --- |
+| 네트워크 대역폭 고갈 | 네트워크 통로 자체를 막아버리는 공격방식<br>ICMP Flood (Smurf Attack), UDP Flood |
+| 서버 자원 고갈 | 서버의 커넥션 정보나 CPU/메모리 처리 능력을 소모 시킴<br>Ping of Death, SYN Flood, Teardrop |
+| 서버 자원 고갈 | 웹 서버나 DB 같은 특정 애플리케이션의 로직을 공략<br>HTTP GET Flood<br>Slowloris (Slow HTTP Header Dos)<br>Cache Control(CC) Attack<br>Hulk DoS |
+
+#### TCP SYN Flooding Attack
+
+- TCP의 3-way-handshake 과정에서 발생 가능한 취약점을 이용한 공격 유형
+- 송신지 IP를 존재하지 않는 IP주소로 위조하여 대량의 SYN Packet을 발송
+    - 해당 시스템의 백로그(backlog) 큐(queue)를 가득 채워 서비스 거부하도록 유도
+- 서비스를 제공하는 시스템은 수용할 수 있는 수가 제한
+    - 한정되어 있는 연결을 모두 사용하여 다른 사람이 사용하지 못하게 하는 공격
+
+- SYN Flooding 공격을 이용하여 Web Server의 HTTP 서비스를 지연 또는 정지시킴
+    - 10초 내에 패킷 50여만개의 SYN 전송
+
+```
+hping3 --rand-source 192.168.10.20 -p 80 -S --flood
+```
+
+```mermaid
+sequenceDiagram
+    participant S as Sender
+    participant R as Receiver
+    rect rgb(220, 245, 220)
+        S->>R: SYN
+        R->>S: ACK/SYN
+        S->>R: ACK
+    end
+```
+
+```mermaid
+sequenceDiagram
+    participant A as Attacker
+    participant T as Target
+    participant N as 미존재IP???
+    rect rgb(252, 228, 228)
+        A->>T: SYN
+        A->>T: SYN
+        A->>T: SYN
+        A->>T: SYN
+        A->>T: SYN
+    end
+    rect rgb(235, 235, 235)
+        T-xN: SYN-ACK
+        T-xN: SYN-ACK
+        T-xN: SYN-ACK
+        T-xN: SYN-ACK
+        T-xN: SYN-ACK
+    end
+```
+
+#### Fragmentation Flooding Attack
+
+- 문자열 65000 바이트로 네트워크에 ping전송
+
+```
+hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood
+```
+
+```mermaid
+flowchart LR
+    ATK["공격자"] ==>|"단편화"| F1["조각"] & F2["조각"] & F3["조각"]
+    F1 & F2 & F3 ==>|"재조립"| T["공격 대상"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style F1 fill:#fde2e2,stroke:#c0392b
+    style F2 fill:#fde2e2,stroke:#c0392b
+    style F3 fill:#fde2e2,stroke:#c0392b
+```
+
+- 네트워크 기기가 전송할 수 있는 최대전송단위 MTU이상의 크기의 패킷을 전송 시, 패킷이 분할되는 단편화(fragmentation)의 특징을 이용한 공격 유형
+
+#### Smurf Attack
+
+- IP 스푸핑과 ICMP의 특성을 결합한 대표적인 증폭 반사 공격 기법
+    - 증폭(Amplification): 공격자는 소량의 요청 패킷만 보내도, 다수의 서버로부터 대량의 응답 패킷이 공격 대상에게 한꺼번에 집중되게 함으로써 서버의 가용성을 떨어뜨리고 서비스 불능 상태를 유도
+    - 반사(Reflection): 요청을 받은 정상 서버들은 위조된 출발지 IP 주소, (즉, 공격 대상로 응답 패킷을 전송)
+
+- 공격 형태
+    - 단계 1. 송신지 IP를 희생자의 IP로 위조한 패킷 생성
+    - 단계 2. 위조된 패킷을 증폭 네트워크에 ICMP Echo request 브로드캐스팅
+    - 단계 3. 증폭 네트워크 내의 다수의 호스트가 희생자에게 다량의 echo reply 전송
+
+```
+(예) hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
+```
+
+```mermaid
+flowchart LR
+    ATK["공격자 (Attacker)<br>출발지 IP 위조<br>(IP Spoofing)"] -->|"① 1단계: 출발지 IP 위조 및 브로드캐스트 전송<br>위조된 발신지 IP: 희생자 IP<br>목적지 IP: 브로드캐스트 주소"| R(("라우터<br>(Router)"))
+    subgraph AMP["증폭 네트워크 (172.16.0.0 / 172.16.255.255 브로드캐스트 대역)"]
+        H1["에이전트 1"]
+        H2["에이전트 2"]
+        H3["에이전트 3"]
+        H4["에이전트 4"]
+        H5["에이전트 5"]
+    end
+    R -->|"② 2단계: 네트워크 내부 증폭 (브로드캐스트)<br>ICMP Request"| AMP
+    AMP ==>|"③ 3단계: 다량의 ICMP Echo Reply 전송<br>(DDoS 반사/증폭)"| V["공격 대상<br>(피해자 PC/서버)<br>10.10.10.10"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style R fill:#fff3dc,stroke:#e67e22
+    style AMP fill:#eef5fb,stroke:#7f8c8d
+    style V fill:#fde2e2,stroke:#c0392b
+    linkStyle 0 stroke:#c0392b,stroke-width:2px
+    linkStyle 1 stroke:#e67e22,stroke-width:2px
+    linkStyle 2 stroke:#c0392b,stroke-width:4px
+```
+
+- '작은 패킷'들이 모여 '거대한 트래픽'을 만듦 (증폭 효과)
+- 결과: 희생자의 네트워크 대역폭 고갈 및 서비스 중단
+- 대응 방안: 브로드캐스트 차단, ICMP 필터링
+
+#### DRDoS(Distributed Reflective Denial of Service)
+
+- 공격자가 송신지 IP 주소를 공격 대상의 IP 주소로 위조(Spoofing)하여, 다수의 정상적인 서버(Reflector, 반사 서버)에 서비스를 요청하는 방식
+- 공격자가 직접 공격 대상에게 패킷을 보내는 것이 아니라 정상적인 서버들을 경유하여 반사시키기 때문에 공격자의 실제 위치를 추적하기 어렵다는 특징
+
+```mermaid
+flowchart LR
+    ATK["공격자<br>10.0.0.10"] -.->|"① 공격대상 IP로 출발지 IP를<br>변조(192.168.100.200)하여<br>syn패킷 전송"| RS
+    subgraph RS["반사서버(정상 TCP서버 또는 라우터)"]
+        R1["서버"]
+        R2["서버"]
+        R3["서버"]
+        R4["서버"]
+        R5["서버"]
+    end
+    RS ==>|"② 서버는 변조된 공격대상<br>IP로 syn-ack 패킷 전송"| T["공격대상<br>192.168.100.200"]
+    style ATK fill:#fde2e2,stroke:#c0392b
+    style T fill:#e3effa,stroke:#2e6da4
+    linkStyle 0 stroke:#2e86c1,stroke-width:2px
+    linkStyle 1 stroke:#c0392b,stroke-width:3px
+```
 
