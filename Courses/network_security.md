@@ -1934,27 +1934,27 @@ netsh 명령어는 로컬 또는 원격 구성의 네트워크 설정을 변경�
 - ICMP는 IP 몸에 기생한다.
     - ICMP는 독립 전송되지 않고 항상 IP 헤더의 데이터 영역(`Frame Header | IP Header | ICMP Message | Trailer`)에 들어가 IP 몸에 기생한다.
 
-##### Wireshark 실시간 캡처 기반 `ping`·단편화(`-l`, `-f`)·`tracert`·TTL(`-i`) 분석
+##### Wireshark 실시간 캡처 기반 `ping`·단편화(`-l`, `-f`)·`tracert`·TTL(`-i`) 분석
 
-Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터 `icmp` 또는 `ip.addr==192.168.200.254`)와 Windows CMD(`ipconfig`로 확인한 PC `192.168.200.131`, 게이트웨이 `192.168.200.254`)를 병행하여 IP 헤더 조작과 응답을 검증했다.
+Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터 `icmp` 또는 `ip.addr==192.168.200.254`)와 Windows CMD(`ipconfig`로 확인한 PC `192.168.200.131`, 게이트웨이 `192.168.200.254`)를 병행하여 IP 헤더 조작과 응답을 검증했다.
 
-1. 기본 `ping 192.168.200.254`: 32B 데이터 4회 왕복(`Echo Request` 4개 + `Echo Reply` 4개 = 8패킷, `Type 8/0` ↔ `Type 0/0`, `Data 32 bytes`, 응답 `TTL=64`).
-    - 실제로 Wireshark에서 `ping` 패킷을 열면 3계층 프로토콜임에도 `Ethernet II → IPv4 → ICMP` 3단으로 표시된다.<br>
+1. 기본 `ping 192.168.200.254`: 32B 데이터 4회 왕복(`Echo Request` 4개 + `Echo Reply` 4개 = 8패킷, `Type 8/0` ↔ `Type 0/0`, `Data 32 bytes`, 응답 `TTL=64`).
+    - 실제로 Wireshark에서 `ping` 패킷을 열면 3계층 프로토콜임에도 `Ethernet II → IPv4 → ICMP` 3단으로 표시된다.<br>
     ![1796870236692](image/network_security/1796870236692.png)
-2. 데이터 크기 지정 `ping -l 100 192.168.200.254` 및 `ping -l 4000 192.168.200.254`:<br>
+2. 데이터 크기 지정 `ping -l 100 192.168.200.254` 및 `ping -l 4000 192.168.200.254`:<br>
     ![1796870413197](image/network_security/1796870413197.png)
-    - `-l 100`: `Data (100 bytes)`, 전체 패킷 길이 `142B`. 실제 앱 없이 원하는 용량의 전송 가능 여부를 가짜 데이터로 테스트할 때 사용.
-    - `-l 4000` (MTU 1,500B 초과): 필터를 `ip.addr==192.168.200.254`로 넓혀 보면 요청·응답 각각 3조각(`IPv4 1514B` + `IPv4 1514B` + `ICMP 1082B`)으로 분할·재조립됨을 확인. 단편화는 ICMP가 아니라 3계층 IP가 수행한다.
-3. 단편화 금지 `ping -f 192.168.200.254` 및 `ping -l 4000 -f 192.168.200.254`:
-    - IPv4 `Flags (3 bits)` 구성: 1번째 비트 `Reserved bit(0)`, 2번째 비트 `Don't fragment(DF)`(`-f` 옵션 시 `1` 마킹, `0x02`), 3번째 비트 `More fragments(MF)`.
-    - `-l 4000 -f` 실행 시 `패킷 조각화가 필요하지만 DF가 설정되어 있습니다.` 메시지와 함께 100% 손실 발생. 점보 프레임 환경 구축 후 단편화 없이 큰 프레임이 통과하는지 검증하는 용도로 활용한다.
+    - `-l 100`: `Data (100 bytes)`, 전체 패킷 길이 `142B`. 실제 앱 없이 원하는 용량의 전송 가능 여부를 가짜 데이터로 테스트할 때 사용.
+    - `-l 4000` (MTU 1,500B 초과): 필터를 `ip.addr==192.168.200.254`로 넓혀 보면 요청·응답 각각 3조각(`IPv4 1514B` + `IPv4 1514B` + `ICMP 1082B`)으로 분할·재조립됨을 확인. 단편화는 ICMP가 아니라 3계층 IP가 수행한다.
+3. 단편화 금지 `ping -f 192.168.200.254` 및 `ping -l 4000 -f 192.168.200.254`:
+    - IPv4 `Flags (3 bits)` 구성: 1번째 비트 `Reserved bit(0)`, 2번째 비트 `Don't fragment(DF)`(`-f` 옵션 시 `1` 마킹, `0x02`), 3번째 비트 `More fragments(MF)`.
+    - `-l 4000 -f` 실행 시 `패킷 조각화가 필요하지만 DF가 설정되어 있습니다.` 메시지와 함께 100% 손실 발생. 점보 프레임 환경 구축 후 단편화 없이 큰 프레임이 통과하는지 검증하는 용도로 활용한다.
     - IPv4에만 해당
-4. 경로 추적 `tracert 8.8.8.8`과 TTL 조작 `ping -i 7 8.8.8.8`:<br>
+4. 경로 추적 `tracert 8.8.8.8`과 TTL 조작 `ping -i 7 8.8.8.8`:<br>
     ![1796871346485](image/network_security/1796871346485.png)
-    - `tracert`는 `ping`의 확장 명령으로 목적지까지 거치는 모든 게이트웨이(라우터) IP, 홉 수(내 PC → `8.8.8.8` 총 15홉, 7번째 홉 `100.81.1.1`), 각 구간별 3회 왕복 응답 시간(RTT)을 확인해 지연 구간을 찾는 데 사용한다.
-    - `ping -i 7 8.8.8.8`: IP 헤더의 `Time to Live`를 강제로 `7`로 지정해 전송하면 7번째 게이트웨이(`100.81.1.1`)에서 TTL이 `0`이 되어 폐기되고, 목적지(`8.8.8.8`)가 아닌 7번째 게이트웨이가 `Type 11, Code 0 (Time-to-live exceeded in transit)` 오류 메시지를 회신한다(CMD: `100.81.1.1의 응답: 전송하는 동안 TTL이 만료되었습니다.`).
+    - `tracert`는 `ping`의 확장 명령으로 목적지까지 거치는 모든 게이트웨이(라우터) IP, 홉 수(내 PC → `8.8.8.8` 총 15홉, 7번째 홉 `100.81.1.1`), 각 구간별 3회 왕복 응답 시간(RTT)을 확인해 지연 구간을 찾는 데 사용한다.
+    - `ping -i 7 8.8.8.8`: IP 헤더의 `Time to Live`를 강제로 `7`로 지정해 전송하면 7번째 게이트웨이(`100.81.1.1`)에서 TTL이 `0`이 되어 폐기되고, 목적지(`8.8.8.8`)가 아닌 7번째 게이트웨이가 `Type 11, Code 0 (Time-to-live exceeded in transit)` 오류 메시지를 회신한다(CMD: `100.81.1.1의 응답: 전송하는 동안 TTL이 만료되었습니다.`).
 5. 도움말: `ping -?`
-- 핵심 결론: `ICMP`는 IP 헤더 필드(데이터 크기, `DF` 플래그, `TTL` 등)를 직접 수정·조작해가며 목적지 도달 여부와 장애 구간을 진단하는 프로토콜이다.
+- 핵심 결론: `ICMP`는 IP 헤더 필드(데이터 크기, `DF` 플래그, `TTL` 등)를 직접 수정·조작해가며 목적지 도달 여부와 장애 구간을 진단하는 프로토콜이다.
 
 #### ❶ ICMP 메시지 종류
 
@@ -1972,7 +1972,7 @@ Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터�
 - Type: ICMP의 업무, 즉 어떤 용도로 사용되는 ICMP인지 나타낸다.
 - Code: ICMP Type의 세부 내용을 나타내며, Type과 조합해 ICMP 메시지의 목적과 용도를 나타낸다.
 - Checksum: ICMP 메시지의 이상 유무를 판단한다.
-- 테스트용 더미(가짜) 데이터 기본 크기: Windows `32B`, Linux `64B`
+- 테스트용 더미(가짜) 데이터 기본 크기: Windows `32B`, Linux `64B`
 
 #### ❸ ICMP Code
 
@@ -2052,11 +2052,11 @@ Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터�
 
 ##### Ethernet Frame(DIX 2.0)과 IEEE 802.3 비교
 
-| 구분 | `Ethernet II` (DIX 2.0) | `IEEE 802.3 & IEEE 802.2` |
+| 구분 | `Ethernet II` (DIX 2.0) | `IEEE 802.3 & IEEE 802.2` |
 | --- | --- | --- |
 | 필드 구조 | `Preamble(8) \| Dst MAC(6) \| Src MAC(6) \| Type(2) \| DATA(46~1500) \| FCS(4)` | `Preamble(7) \| SFD(1) \| Dst MAC(6) \| Src MAC(6) \| Length(2) \| 802.2 LLC(4) \| DATA(42~1497) \| FCS(4)` |
-| 핵심 차이 | 3계층 프로토콜을 지정하는 `Type`(SAP) 사용 | `Type` 대신 `Length` + `802.2 Header(LLC)` 사용 (IEEE는 L2를 `LLC 802.2`와 `MAC 802.3`으로 분리) |
-| Wireshark 실물 (`ethernetframe.pcapng`) | `#1 VRRP` (`224.0.0.18` 멀티캐스트): `Ethernet II`, `Type: IPv4 (0x0800)` | `#2 STP`: `IEEE 802.3 Ethernet`, `Length: 39` → `Logical-Link Control` → `Spanning Tree Protocol` |
+| 핵심 차이 | 3계층 프로토콜을 지정하는 `Type`(SAP) 사용 | `Type` 대신 `Length` + `802.2 Header(LLC)` 사용 (IEEE는 L2를 `LLC 802.2`와 `MAC 802.3`으로 분리) |
+| Wireshark 실물 (`ethernetframe.pcapng`) | `#1 VRRP` (`224.0.0.18` 멀티캐스트): `Ethernet II`, `Type: IPv4 (0x0800)` | `#2 STP`: `IEEE 802.3 Ethernet`, `Length: 39` → `Logical-Link Control` → `Spanning Tree Protocol` |
 | 생성 주체 구분 (관제 관점) | 호스트(PC·클라이언트·서버 등 7계층 단말)가 생성 | 스위치 등 2계층 네트워크 장비가 생성 |
 
 LAN구간에는 스위치나 허브가 올 수 있다.
@@ -2066,70 +2066,104 @@ LAN구간에는 스위치나 허브가 올 수 있다.
 ![1797063941338](image/network_security/1797063941338.png)
 
 - ARP(Address Resolution Protocol)는 IP 주소를 기반으로 상대방의 MAC 주소를 찾는 프로토콜(3계층 프로토콜로서 2계층 헤더와 함께 캡슐화됨)이다.
-- Ethernet II의 SAP = `Type` 필드: 2계층 `Type` 필드에는 오직 3계층 프로토콜만 들어가며(TCP·UDP 같은 4계층은 표기 불가), `Type = 0x0806`이 ARP를 의미한다. ARP 데이터는 28 bytes이다.
-- `arp_resolution.pcapng` 실물 대조:
-    - `#1 ARP Request`: L2 Dst MAC = `ff:ff:ff:ff:ff:ff`(Broadcast), `Type: ARP (0x0806)`, `Opcode: request (1)`(`0x0001`), Sender `192.168.0.114` (`00:16:ce:6e:8b:24`), Target IP `192.168.0.1`, Target MAC `00:00:00:00:00:00`(모르므로 00으로 비워 요청), `Length: 42`.<br>
+- Ethernet II의 SAP = `Type` 필드: 2계층 `Type` 필드에는 오직 3계층 프로토콜만 들어가며(TCP·UDP 같은 4계층은 표기 불가), `Type = 0x0806`이 ARP를 의미한다. ARP 데이터는 28 bytes이다.
+- `arp_resolution.pcapng` 실물 대조:
+    - `#1 ARP Request`: L2 Dst MAC = `ff:ff:ff:ff:ff:ff`(Broadcast), `Type: ARP (0x0806)`, `Opcode: request (1)`(`0x0001`), Sender `192.168.0.114` (`00:16:ce:6e:8b:24`), Target IP `192.168.0.1`, Target MAC `00:00:00:00:00:00`(모르므로 00으로 비워 요청), `Length: 42`.<br>
     ![1796879092894](image/network_security/1796879092894.png)
-    - `#2 ARP Reply`: L2 Dst MAC = `00:16:ce:6e:8b:24`(Unicast), `Type: ARP (0x0806)`, `Opcode: reply (2)`(`0x0002`), 송수신자 반전(Sender `192.168.0.1` / `00:13:46:0b:22:ba` → Target `192.168.0.114`), `Length: 46`.<br>
+    - `#2 ARP Reply`: L2 Dst MAC = `00:16:ce:6e:8b:24`(Unicast), `Type: ARP (0x0806)`, `Opcode: reply (2)`(`0x0002`), 송수신자 반전(Sender `192.168.0.1` / `00:13:46:0b:22:ba` → Target `192.168.0.114`), `Length: 46`.<br>
     ![1796879113310](image/network_security/1796879113310.png)
         - 1번이 114번에게 unicast 방식으로 reply
-    - 판별 요령: 패킷 내부를 열기 전에도 L2 목적지가 `ff:ff:ff:ff:ff:ff`(Broadcast)면 Request, 특정 MAC(Unicast)이면 Reply일 가능성이 높다.
+    - 판별 요령: 패킷 내부를 열기 전에도 L2 목적지가 `ff:ff:ff:ff:ff:ff`(Broadcast)면 Request, 특정 MAC(Unicast)이면 Reply일 가능성이 높다.
 
 #### ARP Request / Reply 동작
 
--arp request는 broadcast 방식이다.
-- arp는 3계층이므로 2계층도 끼고 있어야 한다.
+브로드캐스트 패킷은 허브(L1)와 스위치(L2)가 플러딩(Flooding)하고 라우터(L3)는 폐기(Drop)한다. ARP 패킷을 수신한 모든 OS는 2계층 역캡슐화 후 아래 2단계 순서로 ARP Cache Table을 처리한다.
 
-- System A(`130.23.43.20` / `B23455102210`) → System B(`130.23.43.25` / `46EF45983AB`)
+1. 1단계 (송신지 IP 캐시 존재 여부 확인 → `Update`): ARP 헤더의 송신지 IP가 내 ARP Cache Table에 이미 등록되어 있으면 새 정보로 덮어쓰기(Update)하고 Aging Time(휘발성 타이머, 예: 30초)을 초기화(연장)한다. 랜카드 교체 등으로 MAC이 바뀌었을 때 PC 부팅 시 자동으로 ARP Request를 보내 주변 PC 캐시를 갱신하는 원리도 이에 해당한다.<br>
+    ![1797074886941](image/network_security/1797074886941.png)
+    - System A(`130.23.43.20` / `B23455102210`) → System B(`130.23.43.25` / `46EF45983AB`)
     - **ARP Request**: A가 Operation `0x0001`, Target MAC `0x000000000000`으로 채우고, 이더넷 목적지 MAC을 `0xFFFFFFFFFFFF`(브로드캐스트)로 보낸다.
+    - ARP request는 broadcast 방식이다.
+2. 2단계 (수신지 IP 일치 여부 확인 → 신규 등록 및 `Reply`): ARP 헤더의 수신지 IP가 내 IP와 일치하면, 먼저 송신지 IP–MAC 매핑을 내 캐시 테이블에 신규 등록한 뒤(요청 수신 시) ARP Reply를 회신한다.<br>
+    ![1797074912456](image/network_security/1797074912456.png)
     - **ARP Reply**: B가 Request 안의 A 정보를 자기 ARP Cache Table에 저장(`130.23.43.20 B234-5510-2210`)하고, Operation `0x0002`로 A에게 유니캐스트로 응답한다.
     - ARP 수행 후 A의 캐시에는 `130.23.43.25 46EF-4598-3AB`, B의 캐시에는 `130.23.43.20 B234-5510-2210`이 등록된다.
+3. ARP 수행 후 캐쉬 테이블<br>
+![1797075357666](image/network_security/1797075357666.png)
 
-- Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222.2222`), 같은 스위치에 PC(`192.168.1.30` / `3333.3333.3333`) 연결
+##### ARP Request 수신 ①
 
-    | 단계 | 동작 |
-    | --- | --- |
-    | ❶ | Client가 `Get /www.test.com` 전송 시 수신 MAC(`????`)을 알기 위해 ARP Cache Table을 조회한다 → 비어 있다. |
-    | ❷ ARP Request | 수MAC `FFFF.FFFF.FFFF`, 송MAC `1111.1111.1111`, Protocol `0x0806`, ARP Header 송신지 `1111.1111.1111/192.168.1.10`, 수신지 `0000.0000.0000/192.168.1.20`으로 브로드캐스트한다. 스위치는 Server와 `192.168.1.30` 모두에게 Flooding한다. `192.168.1.30`은 자기 IP가 아니므로 폐기한다. |
-    | ❶ (Server) | Server는 Request에 들어 있던 Client 정보(`192.168.1.10 1111.1111.1111`)를 자기 ARP Cache Table에 저장한다. |
-    | ❷ ARP Reply | Server가 수MAC `1111.1111.1111`, 송MAC `2222.2222.2222`, ARP Header 송신지 `2222.2222.2222/192.168.1.20`, 수신지 `1111.1111.1111/192.168.1.10`으로 유니캐스트 응답한다. |
-    | ❸ | Client의 ARP Cache Table에 `192.168.1.20 2222.2222.2222`가 등록되고, 비어 있던 수MAC을 채워 데이터를 전송한다. |
+Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222.2222`), 같은 스위치에 PC(`192.168.1.30` / `3333.3333.3333`) 연결
 
+![1797076319008](image/network_security/1797076319008.png)
 
-![1796879177489](image/network_security/1796879177489.png)
-- 1.10이 1.20
-- 브로드캐스트 방식이니까 arp request
-- 당신의 맥 어드레스를 채워주세요
-- 스위치는 브로드캐스트 받으면 플러딩한다.(cf. 허브는 브로드캐스트 받으면 flooding한다. - 라우터는 브로드캐스트 받으면 폐기한다.)
-- 브로드캐스트니까 패킷을 받아서 역캡슐화 해서 나한테 오는 게 맡군. 2계층 주소를 보니까 맞으니까 2계층 헤더 제외하고 3계층 헤더를 봐야 한다.
-- 예전에 통신한 적이 있다면 1.10의 mac address는 111.111.1111이 등록되어 있다. 그런데 arp cache table은 휘발성이 있고, aging time이 있다. 그래서 aging time이 30초일 때 25초가 지나 5초가 남은 시점에 arp request가 오면 모든 운영체제는 arp packet을 받으면 송신지 주소가 arp cache table있는지 확인한다. 있으면 덮어쓰고, aging time 초기화한다. 이를 arp cache table을 update한다고 한다.
-- client의 lan card를 교체해 mac address가 4444가 되면 arp cache table을 갱신한다고 한다.
+- 수신 호스트 및 초기 상태: PC `1.30` (캐시에 `1.10-1111` 있음)
+- 1단계 (송신지 IP `Update`): 있음 → `Update O` (덮어쓰기 + Aging Time 연장)
+- 2단계 (수신지 IP 일치 여부 및 처리): 불일치(`1.20 ≠ 1.30`) → `Reply X`
 
+| 단계 | 동작 |
+| --- | --- |
+| ❶ | Client가 `Get /www.test.com` 전송 시 수신 MAC(`????`)을 알기 위해 ARP Cache Table을 조회한다 → 비어 있다. |
+| ❷ ARP Request | 수MAC `FFFF.FFFF.FFFF`, 송MAC `1111.1111.1111`, Protocol `0x0806`, ARP Header 송신지 `1111.1111.1111/192.168.1.10`, 수신지 `0000.0000.0000/192.168.1.20`으로 브로드캐스트한다. 스위치는 Server와 `192.168.1.30` 모두에게 Flooding한다. `192.168.1.30`은 자기 IP가 아니므로 폐기한다. |
+| ❸ (Server) | Server는 Request에 들어 있던 Client 정보(`192.168.1.10 1111.1111.1111`)를 자기 ARP Cache Table에 저장한다. |
+| ❹ ARP Reply | Server가 수MAC `1111.1111.1111`, 송MAC `2222.2222.2222`, ARP Header 송신지 `2222.2222.2222/192.168.1.20`, 수신지 `1111.1111.1111/192.168.1.10`으로 유니캐스트 응답한다. |
+| ❺ | Client의 ARP Cache Table에 `192.168.1.20 2222.2222.2222`가 등록되고, 비어 있던 수MAC을 채워 데이터를 전송한다. |
+
+##### ARP Request 수신 ②
+
+![1797075813540](image/network_security/1797075813540.png)
+
+- 수신 호스트 및 초기 상태: PC `1.30` (캐시 비어 있음)
+- 1단계 (송신지 IP `Update`): 없음 → `Update X`
+- 2단계 (수신지 IP 일치 여부 및 처리): 불일치(`1.20 ≠ 1.30`) → `Reply X`
 - 컴퓨터는 전원을 키는 순간 현재 이 컴퓨터의 mac address를 보낸다. 
 
-- 
-- 192.168.1.30은 arp request 받아서 역캡슐화 arp header의 송신지 ip가 arp cache table이 있는지 확인한다. 있으니까 update만 하고 reply는 하지 않는다.
+| 단계 | 동작 |
+| --- | --- |
+| ❶ (전송) | Client(`192.168.1.10`)가 `192.168.1.20`의 MAC을 몰라 "당신의 MAC을 채워주세요"라며 ARP Request를 **브로드캐스트**(수MAC `FFFF.FFFF.FFFF`)로 보낸다. |
+| ❷ (스위치 Flooding) | 스위치는 브로드캐스트를 받으면 전 포트로 **Flooding** → `192.168.1.20`과 `192.168.1.30` **양쪽 모두 수신**한다. (cf. 허브도 flooding / 라우터는 브로드캐스트를 폐기) |
+| ❸ (수신·역캡슐화) | 각 호스트는 수신 MAC이 브로드캐스트라 프레임을 받아 **역캡슐화**하고, 2계층 주소 확인 후 3계층(ARP 헤더)을 본다. |
+| ❹ (송신지 IP → Update 판정) | 송신지 IP(`192.168.1.10`)가 자기 ARP Cache에 있으면 **Update**(덮어쓰기 + aging time 초기화). <br>· `192.168.1.30`: 캐시 비어 있음 → **Update X** <br>· `192.168.1.20`: 캐시 비어 있음 → **Update X** (대신 수신지 일치 시 신규 등록) |
+| ❺ (수신지 IP → Reply 판정) | 수신지 IP가 자기 IP와 일치하면 **Reply O**, 불일치면 **Reply X**. <br>· **`192.168.1.30`**: `1.20 ≠ 1.30` → **Reply X** (즉 update·reply 둘 다 안 함) <br>· **`192.168.1.20`**: `1.20 == 1.20` → `1.10-1111` 등록 후 **Reply O** |
 
-![1796879825833](image/network_security/1796879825833.png)
-- 192.168.1.30은 update, reply 둘 다 하지 않는다.
+##### ARP Request 수신 ③
 
-![1796879944222](image/network_security/1796879944222.png)
-- 192.168.1.20은 update는 안 하지만, 신규 등록하고 reply한다.
+![1797075865750](image/network_security/1797075865750.png)
 
-![1796880034487](image/network_security/1796880034487.png)
-- 192.168.1.10은 캐시테이블 확인해서 있으면 update. 지금은 update하지 않는다. 그 후에 수신지를 확인해서 받고, 캐시테이블에 등록한다.
-- 받으면 역캡슐화, 송신지 ip주소가 arp cache table에 있는지 확인한다. 없으면 update작업은 하지 않는다. 수신지 ip주소를 통해 내 주소가 맞으면, 이 때 송신지 ip주소와 mac address를 arp cache table에 등록한 후, 나의 mac address를 reply해준다. 
+- 수신 호스트 및 초기 상태: Server `1.20` (캐시 비어 있음)
+- 1단계 (송신지 IP `Update`): 없음 → `Update X`
+- 2단계 (수신지 IP 일치 여부 및 처리): 일치(`1.20 == 1.20`) → `1.10-1111` 신규 등록 후 `Reply O`
 
-![1796880904695](image/network_security/1796880904695.png)
-- 송신지 ip를 우선 확인한다. arp cache table에 없으니까 update는 하지 않고, 신규로 등록한다.
+| 단계 | 동작 |
+| --- | --- |
+| ❶ (전송) | Client(`192.168.1.10`)가 `192.168.1.20`의 MAC을 몰라 ARP Request를 **브로드캐스트**(수MAC `FFFF.FFFF.FFFF`)로 보낸다. |
+| ❷ (스위치 Flooding) | 스위치는 브로드캐스트를 전 포트로 **Flooding** → `192.168.1.20`(Server)도 수신한다. |
+| ❸ (수신·역캡슐화) | Server(`192.168.1.20`)는 수신 MAC이 브로드캐스트라 프레임을 받아 **역캡슐화**하고, 3계층(ARP 헤더)을 본다. |
+| ❹ (송신지 IP → Update 판정) | 송신지 IP(`192.168.1.10`)가 자기 ARP Cache에 있는지 확인 → **비어 있음 → Update X**. |
+| ❺ (수신지 IP → 등록 + Reply 판정) | 수신지 IP가 자기 IP와 **일치**(`1.20 == 1.20`) → 송신지 정보 `192.168.1.10 1111.1111.1111`을 **신규 등록**한 뒤, 자기 MAC을 **유니캐스트로 Reply O**. |
 
-![1796880986907](image/network_security/1796880986907.png)
+##### ARP Reply 수신 ④
 
-- arp cache table이 없데이트 되는 과정이다.
+1. ARP Reply 수신<br>
+    ![1797078401095](image/network_security/1797078401095.png)
+2. ARP Reply 수신<br>
+    ![1797078437166](image/network_security/1797078437166.png)
+
+- 수신 호스트 및 초기 상태: Client `1.10` (캐시 비어 있음)
+- 1단계 (송신지 IP `Update`): 없음 → `Update X`
+- 2단계 (수신지 IP 일치 여부 및 처리): 일치(`1.10 == 1.10`) → `1.20-2222` 신규 등록 (`Reply` 불필요)
 - 192.168.1.20도 192.168.1.10의 mac address를 등록한다. 왜냐하면 추후에 192.168.1.10의 mac address가 필요한 순간이 오기 때문이다. 
-- Q. 192.168.1.10은 request를 보낸 적이 없는데 갑자기 reply가 온다면 arp cache table에 등록을 할까 하지 않을까?<br>
-A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이라, 자기가 request를 보냈는지 확인하지 않고 받은 reply를 그대로 ARP cache table에 넣는다.
-    - 이 허점을 이용한 공격이 ARP 스푸핑이다. 공격자가 가짜 reply를 계속 보내 "게이트웨이 IP = 공격자 MAC"으로 덮어쓴다.
+
+| 단계 | 동작 |
+| --- | --- |
+| ❶ (전송) | Server(`192.168.1.20`)가 ARP Reply를 Client(`192.168.1.10`) MAC으로 **유니캐스트**로 보낸다. |
+| ❷ (스위치 전달) | 스위치는 수신 MAC(`1.10`)을 이미 학습해 두었으므로, Flooding 없이 **해당 포트로만 Forwarding**한다. |
+| ❸ (수신·역캡슐화) | Client(`192.168.1.10`)는 수신 MAC이 자기 것이라 프레임을 받아 **역캡슐화**하고, 3계층(ARP 헤더)을 본다. |
+| ❹ (송신지 IP → Update 판정) | 송신지 IP(`192.168.1.20`)가 자기 ARP Cache에 있는지 확인 → **비어 있음 → Update X**. |
+| ❺ (수신지 IP → 등록) | 수신지 IP가 자기 IP와 **일치**(`1.10 == 1.10`) → 송신지 정보 `192.168.1.20 2222.2222.2222`을 **신규 등록**. 이미 Reply를 받은 상황이라 **다시 Reply하지 않는다**. |
+
+- Server가 Reply 전 Client MAC을 미리 등록하는 이유: Ping 등 네트워크 통신은 대부분 양방향이므로, 곧바로 응답을 보낼 때 다시 ARP Request를 보내는 번거로움을 없애기 위함이다. 결과적으로 1회 교환만으로 양측 모두 상대 정보를 등록한다.
+- 보안 관점 (`ARP Spoofing` 취약점): 클라이언트가 ARP Request를 보낸 적이 전혀 없는데도 갑작스러운 ARP Reply가 도착하면, OS는 수신지 IP만 일치해도 송신지 정보를 캐시 테이블에 그대로 등록·갱신한다. 공격자가 이를 악용해 조작된 MAC이 담긴 ARP Reply를 보내 피해자의 ARP Cache Table을 오염시키는 공격이 `ARP Spoofing`이다.
     - OS마다 조금 다르다. Windows는 대체로 그냥 받아들인다. Linux는 기본 설정에서 처음 보는 IP는 새로 등록하지 않지만, 이미 있는 항목은 갱신한다. 그래서 Linux에서도 스푸핑이 통한다.
 
 ---
@@ -2137,12 +2171,14 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
 ## 03. Sniffing 환경구성과 Wireshark
 
 ### Wireshark
-- 도청 → sniffing → sniffer
-- 패킷 수집 + 패킷 분석
+
+Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공격 관점에서는 스니퍼(Sniffer)입니다. 패킷 수집을 위해서는 먼저 랜카드(NIC)를 일반 모드(내 주소가 아니면 폐기)에서 무차별 모드(Promiscuous Mode: 모든 도달 패킷을 CPU로 전달)로 전환해야 한다(Unix/Linux: ifconfig eth0 promisc, Windows: npcap 설치).
+
+#### Wireshark `http_google` 실습
+
 - spark line → 데이터가 들어오고 있음을 알려준다.
 - capturing from Wi-Fi: 패킷이 수집되고 있다.
 - 편집 - 설정 - name resolution 해제
-- C:\Users\EZ\Downloads\수업자료\수업자료\추적파일\http_google
 - 패킷 자세한 정보(Packet Detail): [ ] -> 메타 데이터: 속성 정보
     - `Frame` 줄: 패킷 안의 헤더가 아니라 Wireshark가 붙인 수집 정보(번호, 수집 시각, 길이, 인터페이스)이다.
     - 실제 헤더는 `Ethernet II`(2계층) → `Internet Protocol`(3계층) → `Transmission Control Protocol`(4계층) 3개이며, 데이터가 있으면 `HTTP` 등 상위 계층이 이어진다.
@@ -2153,15 +2189,10 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
         - TCP 계열의 서비스는 7계층. TCP자체는 4계층이다.
     - 용량이 작은 데이터는 flag에 push가 마크 되어 있다.
         - 큰 조각은 push에 체크가 되어 있지 않다.
-        - 단편화의 마지막 조각에 psh가 체크 되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
+        - 단편화의 마지막 조각에 psh가 체크되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
 - arp_resolution
     - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
         arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ether / DNS → UDP →IP → Ethernet / ARP → ethernet
-
-### Sniffing 환경구성
-
-- 패킷 스니핑(sniffing) 또는 프로토콜 분석(protocol analysis) 툴
-- 네트워크를 통해 전달되는 데이터를 수집하고 해석
 
 #### 패킷 수집과 패킷 분석
 
@@ -2175,130 +2206,145 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     </tbody>
 </table>
 
-- LAN card 모드
-    - 일반 모드
-        - 관제사 컴퓨터의 LAN card는 반드시 일반모드에서 무차별 모드로 변경시켜 놓아야 한다.
-    - **무차별 모드(Promiscuous mode)**★
-        - 데이터 링크 계층(L2)과 네트워크 계층(L3)의 주소 필터링을 해제한 모드
-        - (수신) 주소 지정에 관계없이 호스트의 프로세서에 모든 패킷을 전달
-        - 패킷이 CPU에 전달되면 분석을 위해 패킷 스니핑 애플리케이션에 넘겨짐
-        - 유닉스 또는 리눅스에서는 `ifconfig eth0 promisc`로 설정
-        - Window에서는 `Npcap` 설치로 무차별 모드 설정 → 일반모드에서 무차별 모드로 전환시켜주는 프로그램
+### LAN card 모드
+
+#### 일반 모드
+        
+관제사 컴퓨터의 LAN card는 반드시 일반모드에서 무차별 모드로 변경시켜 놓아야 한다.
+
+#### 무차별 모드(Promiscuous mode)★
+
+- 데이터 링크 계층(L2)과 네트워크 계층(L3)의 주소 필터링을 해제한 모드
+- (수신) 주소 지정에 관계없이 호스트의 프로세서에 모든 패킷을 전달
+- 패킷이 CPU에 전달되면 분석을 위해 패킷 스니핑 애플리케이션에 넘겨짐
+- 유닉스 또는 리눅스에서는 `ifconfig eth0 promisc`로 설정
+- Window에서는 `Npcap` 설치로 무차별 모드 설정 → 일반모드에서 무차별 모드로 전환시켜주는 프로그램
+
+![1797080761941](image/network_security/1797080761941.png)
 
 ### Packet Sniffing 환경
 
-#### 허브 환경에서의 스니핑
+#### ❶ 허브 환경에서의 스니핑
 
-![1796881951902](image/network_security/1796881951902.png)
+![1797081270018](image/network_security/1797081270018.png)
+
 - 허브는 들어온 프레임을 모든 포트로 내보내므로, 같은 허브에 연결된 PC에서 Promiscuous Mode만 켜면 다른 PC의 트래픽을 볼 수 있다.
+- 유니캐스트·브로드캐스트·멀티캐스트 구분 없이 모든 포트로 플러딩(Flooding)하므로 스니퍼가 망 내 타 PC의 통신을 모두 수집할 수 있다(가시성 창 `Visibility Window` = 망 전체, 공격자 입장의 이상적 망이나 현대 사내망에서는 거의 미사용).
 
-#### 스위치 환경에서 스니핑 방법
+#### ❷ 스위치 환경에서 스니핑 방법(그림 ★)
 
-![1796882142873](image/network_security/1796882142873.png)
-- 스위치는 목적지 MAC이 연결된 포트로만 프레임을 전달하므로, 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
+![1797081346202](image/network_security/1797081346202.png)
+
+- 스위치는 목적지 MAC이 연결된 포트로만 프레임을 전달한다.
+- MAC Address Table(MAT)의 약 90%를 스위치 스스로 학습해 유니캐스트는 대상 포트로만 포워딩(Forwarding)한다(ARP·DHCP·DNS 등 브로드/멀티캐스트와 포워딩 비율은 거의 반반). 따라서 스위치 망에서는 타 PC 간 1:1 유니캐스트가 관제사 PC로 도달하지 않아 관제 범위(Visibility Window)가 내 PC로 국한된다.
+- 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
 - 관제범위를 합법적으로 넓히기 위한 세 가지 방법: 포트 미러링, 허빙 아웃, 탭 사용
-- 시험!!! 그림 잘 보기
 
-##### 포트 미러링(Port Mirroring)
+##### 포트 미러링(`Port Mirroring` / `SPAN`)
 
-![1796882156376](image/network_security/1796882156376.png)
+![1797081396313](image/network_security/1797081396313.png)
 
-- 포트 미러링을 하고 싶으면 스위치 담당자에게 말해야 한다.
-- 특정 포트의 트래픽을 복사해 모니터링 포트로 보낸다.
-    - **SPAN(Switched Port Analyzer)**: 한 스위치 안에서 Source 포트의 트래픽을 Destination 포트로 복사한다.
+- 동작 원리 및 구성 예시: 관제 대상(Target) 포트의 송·수신(`In/Out`) 패킷을 스위치에서 복사해 관제사 포트로 전달.
+    - 스위치의 SPAN/RSPAN으로 복사된 트래픽을 수집한다.
+Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1 destination interface Fa0/8` / 확인 `SW1#show monitor`
+- 실무·보안관제 특징: 실무에서 매우 자주 쓰는 용어이나, 관제사가 직접 설정할 수 없고 스위치 담당자에게 요청·협의해야 한다.
 
-        ```
-        Switch(config)# monitor session 1 source interface Fa0/7
-        Switch(config)# monitor session 1 destination interface Fa0/8
-        Switch# show monitor
-        ```
-        - 7번에서 오가는 패킷을 복사해달라
-    - **RSPAN(Remote SPAN)**: 다른 스위치에 연결된 포트의 트래픽을 RSPAN 전용 VLAN을 통해 원격 스위치의 모니터링 포트로 전달한다.
+- **SPAN(Switched Port Analyzer)**: 한 스위치 안에서 Source 포트의 트래픽을 Destination 포트로 복사한다.<br>
+    ![1797081930323](image/network_security/1797081930323.png)
+    ```
+    Switch(config)# monitor session 1 source interface Fa0/7
+    Switch(config)# monitor session 1 destination interface Fa0/8
+    Switch# show monitor
+    ```
+    - 7번에서 오가는 패킷을 복사해달라
 
-        ```
-        Switch(config)# vlan 100
-        Switch(config-vlan)# remote-span
-        ```
+- **RSPAN(Remote SPAN)**: 다른 스위치에 연결된 포트의 트래픽을 RSPAN 전용 VLAN을 통해 원격 스위치의 모니터링 포트로 전달한다.<br>
+    ![1797082090178](image/network_security/1797082090178.png)
+    ```
+    Switch(config)# vlan 100
+    Switch(config-vlan)# remote-span
+    ```
 
-        - 양쪽 스위치의 RSPAN VLAN 번호는 일치해야 하지만, monitor session 번호는 달라도 된다.
-##### 허빙 아웃(Hubbing Out)
+    - 양쪽 스위치의 RSPAN VLAN 번호는 일치해야 하지만, monitor session 번호는 달라도 된다.
 
-![1796882284922](image/network_security/1796882284922.png)
-- 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
+##### 허빙 아웃(`Hubbing Out`)
 
-##### 탭 사용(Tapping)
+![1797081527879](image/network_security/1797081527879.png)
+
+- 동작 원리 및 구성 예시: 스위치 하단에 허브(HUB)를 연결하고 Target과 Sniffer를 허브에 꽂아 플러딩을 유도한다.
+    - 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
+- 실무·보안관제 특징: 편법적 방식이라 실무 거의 미사용. 보안이 철저한 기업은 임의 허브 연결 탐지 시 해당 포트를 강제 폐쇄한다.
+
+##### 탭 사용(`Tapping` / `TAP`)
+
+![1797081562077](image/network_security/1797081562077.png)
+
+- 동작 원리 및 구성 예시: `TAP`(Test Access Ports): 통신 중단·영향 없이 양방향 패킷을 복사하는 전용 H/W 장비.
+휴대용(3포트 `Aggregated Tap`: A↔B TX/RX를 모니터 포트 1개로 통합) / 고정형(12·24포트 `Aggregation TAP`: 스위치–라우터 길목 상시 설치)
+    - 회선에 설치한 TAP 장비로 복사된 트래픽을 수집한다.
+- 실무·보안관제 특징: 실무 보안관제 주력 방식. 스위치 담당자 협조 불필요. 장비 장애 시에도 원본 통신이 끊기지 않도록 내부 이중 회로 설계(고가 장비)
 
 - TAP(Test Access Ports)
     - 데이터 흐름의 중단 없이, 네트워크에 전혀 영향을 주지 않으면서 트래픽을 모니터링 할 수 있게 해주는 모니터링 장비이다.
     - 최근 네트워크 탭은 스위치처럼 12포트, 24포트가 있어 많은 수의 장비를 동시에 사용 가능하다.
-- Aggregated Tap: 
+- Aggregated Tap<br>
+    ![1797082390690](image/network_security/1797082390690.png)
     - 3개 포트로 구성된다.
     - 양방향 트래픽을 스니핑하기 위한 물리적 모니터 포트를 하나만 갖고 있다.
-- Aggregation TAP
+- Aggregation TAP<br>
+    ![1797082579279](image/network_security/1797082579279.png)
     - 1개 이상의 Network Links 또는 Ports에서 수집한 Packet Data들을, 1개의 NIC를 사용하는 Monitor 또는 그 이상의 여러 Monitor 장비로 보내 분석할 수 있게 해 주는 TAP이다.
-
-- **수집 위치 3가지**
-
-    | 방법 | 설명 |
-    | --- | --- |
-    | 호스트에서 직접 수집 | 분석 대상 호스트에 Wireshark를 설치해 수집한다. |
-    | Port Mirroring | 스위치의 SPAN/RSPAN으로 복사된 트래픽을 수집한다. |
-    | TAP | 회선에 설치한 TAP 장비로 복사된 트래픽을 수집한다. |
 
 ### Wireshark 필터
 
 - Wireshark 시작 화면에는 인터페이스 목록과 각 인터페이스의 트래픽량을 보여 주는 sparkline이 표시된다.
+- Wireshark 필터는 패킷 수집 시점부터 대상을 제한하는 캡처 필터(Capture Filter)와, 수집 완료 후 화면 표시만 거르는 디스플레이 필터(Display Filter)로 나뉜다.
 
-#### 캡처 필터(Capture Filter)
+#### 캡처 필터(Capture Filter) 실습 (Wireshark v5.0.0)
 
-- 패킷이 캡처(수집)될 때 지정한다.
-- 지정된 표현식에 포함되거나 제외된 패킷만 캡처한다.
+- 시작 화면의 스파크라인(Sparkline)으로 활성 랜카드(`이더넷`, `Wi-Fi`)를 식별한다.
+- `캡처 → 캡처 필터`에서 `+`로 북마크(예: 이름 `Gildong`, 표현식 `tcp`)를 등록할 수 있으나, 5.0.0 환경에서 북마크 선택만으로 필터가 미적용되는 경우가 있어 인터페이스(`이더넷`) 선택 후 `...using this filter:` 입력창에 직접 `tcp`를 입력하고 `Enter`로 수집을 시작한다.
+    - 패킷이 캡처(수집)될 때 지정한다.
+    - 지정된 표현식에 포함되거나 제외된 패킷만 캡처한다.
+- 실무 팁: 캡처 필터를 `tcp port 443`처럼 처음부터 좁게 잡으면 중요 패킷을 놓칠 수 있으므로, 캡처 필터는 넓게(`tcp` 등) 잡아 수집한 뒤 디스플레이 필터로 정밀 분석하는 것이 좋습니다.
+- 수집 후 `파일 → 지정한 패킷 내보내기...`로 별도 저장(예: `20261210_PM15.pcapng`).
 
-- 캡처 > 캡처 필터 > + 클릭 > 새로운 캡처필터가 만들어짐 > 기본화면 > 초록색 북마크 클릭
-- tcp 입력 엔터
-- 캡처 > 옵션
-    - 로컬 영역 연결 내용 확인하는 방법: 인터페이스 관리 > 로컬 인터페이스 주석을 확인하면 된다.
-- 저장 자동화하는 방법
-    - 캡처 > 출력 > 찾아보기 > 파일 선택
-        - 자동으로 새 파일 생성하기
-            - 조건 부여
-            - 여러 조건은 OR 개념
-        - 링 버퍼 파일 개수: 최대 생성되는 파일의 개수를 제한할 수 있다.
-            - 2로 설정해놓으면 2개가 넘었을 때 계속 덮어쓴다.
-            - 체크하지 않으면 파일이 무한대로 생성된다.
-    - 캡처 > 옵션
-        - 다음 이후 자동으로 캡처 정지
-            - 10개 파일 생성되면 자동으로 캡처를 정지해라.
-            - OR 조건이다.
-- 캡처할 때는 범위를 넓게 잡아서 나중에 필터를 거는 것이 좋다.
+##### 가상 인터페이스 정체 확인
+
+`캡처 → 옵션(Ctrl+K)` → `입력` 탭 우하단 `인터페이스 관리...` → `인터페이스 설명`에서 `WAN Miniport`, `Hyper-V Virtual Ethernet Adapter`, `VMware Virtual Ethernet Adapter(VMnet1/8)`, `VirtualBox Host-Only`, 물리 `Realtek PCIe GbE Family Controller` 등을 구분한다.
+
+
+##### 캡처 자동 저장·분할 및 자동 중지 설정 (`캡처 → 캡처 옵션(Ctrl+K)`)
+
+1. 사전 준비: 바탕화면에 `20261210` 폴더 생성 후 빈 텍스트 파일의 확장자를 `.pcapng`로 변경해 `20261210.pcapng` 생성.
+2. `출력` 탭: `영구 파일로 캡처`에 `20261210.pcapng` 지정, 형식 `pcapng`(구버전 연동 시 `pcap`), 압축 `없음`. `자동으로 새 파일 생성하기` 체크 후 조건 설정(`100`개 패킷 / `10`킬로바이트 / `30`초). 조건은 모두 `OR` 조건(하나라도 만족하면 즉시 `YYYYMMDDHHMMSS_NNNNN` 형태로 새 파일 분할). 장시간 수집 시 용량 고갈 방지를 위해 오래된 파일부터 덮어쓰는 `링 버퍼 파일 개수` 옵션 제공.
+    - 링 버퍼 파일 개수: 최대 생성되는 파일의 개수를 제한할 수 있다.
+        - 2로 설정해놓으면 2개가 넘었을 때 계속 덮어쓴다.
+        - 체크하지 않으면 파일이 무한대로 생성된다.
+3. `옵션` 탭: `다음 이후 자동으로 캡처 중지` 역시 `OR` 조건(`3`개 파일 체크 시 파일 3개 생성 후 자동 중지 확인).
+4. `입력` 탭: 대상 인터페이스(`이더넷`) 및 캡처 필터(`tcp`) 재확인 후 시작(인터페이스 재선택 시 출력·옵션이 초기화될 수 있으므로 주의).
 
 #### 디스필레이 필터(Display Filter)
 
 - 원하지 않는 패킷을 숨긴다.
 - 지정된 표현식을 기반으로 원하는 패킷을 본다.
-- "C:\Users\EZ\Downloads\수업자료\수업자료\추적파일(2)\http_espn.pcapng"
-    - 수집 -> 필터
-    - 제일 밑 상태 표시줄을 잘 볼 필요가 있다.
-    - 송신지 ip(ip.src) 
-    - Source Address > 우클릭 > 필터로 준비 > 선택됨 > 엔터 > ip.src가 122번인 것들만 필터링
-        - 조건을 수정해서 엔터를 누를 수 있다.
-    - 필터로 적용: 엔터를 치지 않아도 바로 적용된다.
-    - 송신지 ip 250 & 수신지 ip address = 122
-        - 송신지 ip 선택
-        - Destination Address 우클릭 > ...그리고 선택됨
-        - (ip.src == 199.181.132.250) && (ip.dst == 172.16.0.122)
-        - 3way handshake에서 1단계만 뽑아라
-            - (tcp.flags.syn == True) && !(tcp.flags.ack == True)
-- 원하는 것을 뽑아내는 것이 디스플레이 필터. 제대로 쓰려면 필드명을 알아야 한다. 그리고 문법을 잘 알고 있어야 한다. 문법 대신 필터로 적용 또는 준비를 사용할 수도 있다.
-- 편집 > 설정 > Name Resolution(이름 풀이)
-    - resolve ip: 3계층 이름 풀이
-    - transport: 4계층
-    - mac address: 2계층
-    - 통계 > IPv4 이름 해석이 아직 안 되어 있다.  > 이름 해석 활성화 되어 있다.
-- 처음부터 몇 만개를 분석할 수는 없다. → 개별 패킷으로 뽑아내는 작업을 우선해야 한다. 그 다음 분석하면 된다.
-- 공격 패킷의 시그니처를 보기 위해 wireshark를 학습하는 것이다.
 
-##### 네트워크 보안 실습 환경 구성
+##### `http_espn.pcapng`(총 956개 패킷) 디스플레이 필터 작성법 실습
+
+- 문법 검사 색상: 오류 시 주황색(예: `htt`), 정상 시 녹색(예: `http` → 503개 표시).
+- 필드명 조회 요령: 패킷 상세 창에서 항목을 클릭하면 하단 상태 표시줄에 정확한 `프로토콜명.필드명`이 표시된다.
+    - L2: `eth.dst`, `eth.src`, `eth.type` / L3: `ip.version`, `ip.hdr_len`, `ip.src`, `ip.dst`, `ip.addr`(송·수신지 무관) / L4: `tcp.srcport`, `tcp.dstport`, `tcp.seq`, `tcp.flags.fin`, `tcp.flags.syn`, `tcp.flags.ack`
+- 우클릭 필터 조작:
+    - `필터로 적용 → 선택됨`: 입력과 동시에 즉시 실행
+    - `필터로 준비 → 선택됨`: 필터 바에 식만 올려두고 실행하지 않아 IP·값을 직접 수정할 때 유용
+    - 복합 조건 추가 시 `선택됨`을 누르면 앞 조건이 덮어쓰이므로 `...그리고 선택됨` (`&&`)을 사용
+- 실습 필터 예시:
+    - 송·수신지 복합 조건: `ip.src == 199.181.132.250 && ip.dst == 172.16.0.122` → 2개(`#4 [SYN, ACK]`, `#7 HTTP 301`)
+    - 3-Way Handshake 1단계(`[SYN]` 단독) 추출: `tcp.flags.syn == 1`만 쓰면 2단계(`[SYN, ACK]`)까지 50개가 잡히므로, `(tcp.flags.syn == 1) && (tcp.flags.ack == 0)`으로 작성해 1단계 패킷 25개만 정확히 추출한다.
+
+### 네트워크 보안 실습 환경 구성
+
+![1797083499886](image/network_security/1797083499886.png)
 
 1. VMware 설치
     - 네트워크 환경 구성
@@ -2324,6 +2370,21 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     ![1796890286730](image/network_security/1796890286730.png)
     - id: kali / pw: kali
 3. Metaspolitable(서버)
+    ```
+    $sudo su – root
+    #ifconfg
+    #cd /etc/network
+    #nano interfaces
+    auto eth0
+    iface eth0 inet static
+    address 192.168.10.20
+    network 192.168.10.0
+    netmask 255.255.255.0
+    gateway 192.168.10.2
+    broadcast 192.168.10.255
+    #ifdown eth0
+    #ifup eth0
+    ```
     - 압축 풀고 네트워크 환경 구성
         - 192.168.10.20
         - 255.255.255.0
@@ -2364,126 +2425,6 @@ A. 등록한다. ARP는 상태를 기억하지 않는(stateless) 프로토콜이
     ![1796948620414](image/network_security/1796948620414.png)
     ![1796948638326](image/network_security/1796948638326.png)
     ![1796948742171](image/network_security/1796948742171.png)
-
-#### Capture Filter 예
-
-| 구분 | 필터 | 의미 |
-| --- | --- | --- |
-| 호스트 | `host 10.3.1.1` | 10.3.1.1이 출발지 또는 목적지인 패킷 |
-| 호스트 | `src host 10.3.1.1` / `dst host 10.3.1.1` | 10.3.1.1이 출발지 / 목적지인 패킷 |
-| 네트워크 | `net 10.3.0.0/16` | 10.3.0.0/16 대역의 패킷 |
-| 네트워크 | `net 10.3.0.0 mask 255.255.0.0` | 위와 같다(mask 표기) |
-| 네트워크 | `ipv6 net 2406:da00:ff00::/64` | IPv6 대역의 패킷 |
-| 브로드캐스트·멀티캐스트 | `ip broadcast` / `ip multicast` | IPv4 브로드캐스트 / 멀티캐스트 패킷 |
-| 브로드캐스트·멀티캐스트 | `dst host ff02::1` | IPv6 All-nodes 멀티캐스트 패킷 |
-| MAC | `ether host 00:08:15:00:08:15` | 해당 MAC이 출발지 또는 목적지인 프레임 |
-| MAC | `ether src ...` / `ether dst ...` | 해당 MAC이 출발지 / 목적지인 프레임 |
-| 포트 | `port 53` | 53번 포트(TCP/UDP) |
-| 포트 | `udp port 67` | UDP 67번 포트 |
-| 포트 | `tcp portrange 1-80` | TCP 1~80번 포트 |
-| 조합 | `host 10.3.1.1 and not port 80` | 10.3.1.1의 패킷 중 80번 포트를 제외 |
-| 조합 | `udp src port 68 and udp dst port 67` | DHCP 클라이언트 → 서버 패킷 |
-
-#### Display Filter 문법
-
-- 대소문자를 구분한다.
-- 필터 입력창 배경색으로 문법을 검사한다.
-
-    | 배경색 | 의미 | 예 |
-    | --- | --- | --- |
-    | 빨강 | 문법 오류 | - |
-    | 초록 | 문법은 맞다(논리는 검사하지 않는다) | `http && udp` (결과 없음) |
-    | 노랑 | 경고(의도와 다르게 동작할 수 있다) | `ip.addr != 10.1.1.1` |
-
-- **비교 연산자**
-
-    | 기호 | 영문 | 의미 |
-    | --- | --- | --- |
-    | `==` | `eq` | 같다 |
-    | `!=` | `ne` | 같지 않다 |
-    | `>` | `gt` | 크다 |
-    | `<` | `lt` | 작다 |
-    | `>=` | `ge` | 크거나 같다 |
-    | `<=` | `le` | 작거나 같다 |
-    | - | `contains` | 포함한다 |
-
-- **Capture Filter ↔ Display Filter 대응**
-
-    | Capture Filter | Display Filter |
-    | --- | --- |
-    | `host 10.3.1.1` | `ip.host == 10.3.1.1` |
-    | `src host 10.3.1.1` | `ip.src == 10.3.1.1` |
-    | `port 8080` | `tcp.port == 8080` |
-
-- **Display Filter 예**
-    - `ip.addr == 10.3.1.1`: 출발지 또는 목적지 IP가 10.3.1.1인 패킷
-    - `ip.addr >= 10.3.0.1 && ip.addr <= 10.3.0.255`: 범위 지정
-    - `ip.addr == 10.3.0.0/16`: 서브넷 지정
-
-#### Apply as Filter / Prepare as Filter
-
-- 패킷 상세 창에서 필드를 우클릭해 필터를 만든다.
-    - Apply as Filter: 만든 필터를 바로 적용한다.
-    - Prepare as Filter: 필터 입력창에 넣기만 하고 적용은 하지 않는다.
-- 선택지: Selected, Not Selected, ... and Selected, ... or Selected, ... and not Selected, ... or not Selected
-
-#### Conversation Filter
-
-- 두 호스트 간 대화만 골라 보는 필터이다.
-- 패킷 목록에서 우클릭 → Conversation Filter, 또는 Statistics > Conversations에서 사용한다.
-- 실습(http-espn101.pcapng): Statistics > Conversations에서 Packets 열로 정렬한 뒤, 가장 많은 대화를 우클릭 → Apply as Filter > Selected > A→B를 선택한다.
-
-### 4) Statistics 메뉴
-
-| 메뉴 | 내용 |
-| --- | --- |
-| Endpoints | 통신에 참여한 각 호스트(MAC, IP, 포트)별 패킷·바이트 수를 보여 준다. |
-| Conversations | 두 Endpoint 간 대화별 패킷·바이트 수를 보여 준다. |
-| Protocol Hierarchy | 프로토콜별 비율을 계층 구조로 보여 준다. |
-| Packet Lengths | 패킷 길이 구간별 분포를 보여 준다. 예: 긴 패킷 66.43%, 짧은 패킷 33.44%이다. |
-
-### 5) 파일 집합으로 수집
-
-- 장시간 수집하면 파일 하나가 너무 커지므로 여러 파일로 나눠 저장한다.
-- Capture Options > **Output** 탭 > "Create a new file automatically after..."
-    - packets, kilobytes, seconds 기준을 지정하며, 여러 조건 중 먼저 도달한 조건에 새 파일을 만든다.
-    - Ring buffer를 지정하면 정해진 개수의 파일만 유지하고 오래된 파일부터 덮어쓴다.
-- Capture Options > **Options** 탭 > "Stop capture automatically after...": 수집을 자동으로 멈추는 조건을 지정한다.
-- 저장된 파일 집합은 File > File Set > List Files에서 확인한다.
-
-### 6) TShark 커맨드라인 수집
-
-- 도구 위치는 Help > About Wireshark > Folders에서 확인하며, 기본 경로는 `C:\Program Files\Wireshark`이다.
-    - capinfos, dumpcap, editcap, mergecap, tshark 등이 들어 있다.
-- TShark는 실제 수집을 dumpcap을 호출해 수행한다.
-
-| 명령 | 의미 |
-| --- | --- |
-| `tshark -h` | 도움말을 출력한다. |
-| `tshark -D` | 수집 가능한 인터페이스 목록을 출력한다. |
-| `tshark -i 3` | 3번 인터페이스에서 수집한다. |
-| `tshark -i 3 -w TST.pcapng` | 수집 결과를 파일로 저장한다(Ctrl+C로 중지). |
-| `tshark -r TST.pcapng` | 저장된 파일을 읽는다. |
-| `tshark -i 3 -a files:3 -b duration:10 -w myshark.pcapng` | 10초마다 새 파일을 만들고 3개 파일이 만들어지면 멈춘다. |
-
-- `-a files:3`: 파일 3개가 되면 자동으로 중지한다.
-- `-b duration:10`: 10초마다 새 파일로 전환한다.
-- `-w`: 저장할 trace 파일 이름을 지정한다.
-
-- **Capture Filter 적용(`-f`)**
-
-    ```
-    tshark -i 3 -f "tcp port 443"
-    tshark -i 3 -f "tcp port 443 and host 192.168.1.1"
-    ```
-
-- **Display Filter 적용(`-Y`)**
-
-    ```
-    tshark -r TST.pcapng -Y "tcp.analysis.flags"
-    tshark -r TST.pcapng -Y "tcp.analysis.flags" -w tcpflag.pcapng
-    tshark -r TST.pcapng -Y "http.request.method == GET"
-    ```
 
 ---
 
