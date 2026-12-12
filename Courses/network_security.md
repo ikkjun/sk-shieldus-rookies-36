@@ -1727,9 +1727,14 @@ TCP, UDP, IP 헤더가 HLEN과 Total length 필드를 각각 보유하는 이유
 - 현재 시스템에서는 TOS, 우선순위 항목을 지원하지 않고 기본값을 사용한다.
 - 서비스 종류 및 혼잡 알리믕ㄹ 나타내며 DSCP(6비트) 필드와 ECN(2비트) 필드로 구성된다.
     - **DSCP(Differentiated Service Code Point)**: 요구하는 서비스의 우선순위 유형을 나타낸다.<br>
-    ![1797049697151](image/network_security/1797049697151.png)
-    - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.<br>
-    ![1797049790024](image/network_security/1797049790024.png)
+    ![1797084870406](image/network_security/1797084870406.png)
+    - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.
+
+        | 구분 | 내용 |
+        | --- | --- |
+        | `00` | 패킷이 ECN 기능을 사용하지 않음 |
+        | `01` 또는 `10` | 발신 측에서 종단점이 ECN 기능을 수용함을 나타냄 |
+        | `11` | 라우터가 혼잡이 발생했음을 알리고자 하는 표식 |
 
 #### MTU
 
