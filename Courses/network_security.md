@@ -690,7 +690,7 @@ Vlan    Mac Address       Type        Ports
 
 #### 정적 라우팅(C/S)과 양방향 통신
 
-PC A(192.168.1.10) — ROUTER-1(R1) — ROUTER-3(실습 R2) — PC C(192.168.5.10) 구조에서 라우팅 테이블(C: 직접 연결, S: 정적 경로) 유무에 따른 통신 성패는 다음과 같다.
+PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구조에서 라우팅 테이블(C: 직접 연결, S: 정적 경로) 유무에 따른 통신 성패는 다음과 같다.
 
 ① 초기 상태: 각 라우터에는 직접 연결된 네트워크(C)만 등록되어 있다.
 ```
@@ -1178,8 +1178,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
     - TCP헤더의 오류 검출 코드는 운영체제가 만들어서 붙여준다.
     - CRC는 랜카드가 부착하는 오류 검출 코드이다.
 - Payload가 생략될 수 있다.
-- Urgent pointer: 우선 처리
-    - 원래 sn으로 순차 전송을 하는데, 우선 순위를 변경하고 싶은 경우 urg와 Urgent pointer를 사용한다.
+- `URG` (Urgent) 플래그와 `Urgent Pointer`: 전송 순서를 바꿔 긴급하게 먼저 보내야 하는 패킷에 `URG=1`을 마킹하며, 여러 패킷에 `URG=1`이 설정된 경우 `Urgent Pointer` 값(예: `UP=100`, `200`, `300`)으로 우선순위를 구분한다. 과거 멀티미디어·품질 제어에 쓰였으나 현재는 거의 사용하지 않는다.
 
 #### TCP 기능
 
@@ -1205,10 +1204,10 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 | --- | --- | --- | --- |
 | 1 | `URG` | Urgent (긴급 데이터) | 정상 흐름에서는 전송 전 `SYN=1`, 전송 후 `FIN=1`(실제 종료 패킷에서는 `ACK`와 함께 사용될 수 있음), 전송 중에는 `SYN=0`·`FIN=0` |
 | 2 | `ACK` | Acknowledgement (수신 확인) | `SYN=1`과 `FIN=1`이 동시에 켜져 있거나 단계 순서가 맞지 않으면 비정상(공격) 패킷으로 간주해 폐기(Drop) |
-| 3 | `PSH` | Push (상위 계층 즉시 전달) | — |
-| 4 | `RST` | Reset (강제 연결 초기화·종료) | — |
-| 5 | `SYN` | Synchronize (연결 요청·동기화) | — |
-| 6 | `FIN` | Finish (정상 연결 종료 요청) | — |
+| 3 | `PSH` | Push (상위 계층 즉시 전달) | - |
+| 4 | `RST` | Reset (강제 연결 초기화·종료) | - |
+| 5 | `SYN` | Synchronize (연결 요청·동기화) | - |
+| 6 | `FIN` | Finish (정상 연결 종료 요청) | - |
 
 #### TCP 연결 설정(3-Way Handshaking)
 
@@ -1287,6 +1286,9 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 - 속도가 느릴 수 밖에 없다 → 흐름 제어 기술이 출현했다.
 - AN을 통해 TCP의 신뢰성을 더해준다.
 - 정상 전송 시 `SN`/`AN` 누적: `SN=5000`(`500B` 전송) → `AN=5500` 수신 → `SN=5500`(`600B` 전송) → `AN=6100` 수신 → `SN=6100`(`300B` 전송) → `AN=6400` 수신.
+- `Sequence Number`의 이중 역할
+    1. 데이터 전송 순서 표시
+    2. 단편화 시 재조립 번호 역할(`500B`, `600B`, `300B`처럼 단편화가 필요 없는 작은 데이터에도 전송 순서를 위해 `SN`이 부여됨).
 
 #### 비정상적인 트래픽 전송 과정
 
@@ -1300,204 +1302,168 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ![1797002594382](image/network_security/1797002594382.png)
 
-- ACK 유실·미수신 시 재전송 타이머: 응답(ACK)이 일정 시간 동안 오지 않으면 재전송하며, 기준 타이머는 대략 RTT × 2이다. 여기서 TCP의 RTT(왕복 지연 시간)는 3-Way Handshake 시점에 양측이 측정해 기록해 둔다.
+- ACK 유실·미수신 시 재전송 타이머: 응답(ACK)이 일정 시간 동안 오지 않으면 재전송하며, 기준 타이머는 대략 RTT × 2이다. 여기서 TCP의 RTT(왕복 지연 시간)는 3-Way Handshake 시점에 양측이 측정해 기록해 둔다.
     - RTT는 3-way-handshaking에서 결정된다.
 
 #### 트래픽 흐름제어
 
-- 데이터 전송량을 조절하는 작업이다.
-- 수신 호스트는 Window Size로 한 번에 받을 수 있는 양을 알려준다.
-    - Window Size=3000 → 송신 측은 1400 + 1400을 보낸다 → AN=7800
-    - Window Size=1000 → SN=7800(1000)만 보낸다 → ACK=8800
+흐름 제어(Flow Control)는 수신 측 처리 능력에 맞춰 송신 측이 한 번에 연속 전송할 수 있는 최대 데이터 용량(`Window Size`, 단위: bytes)을 조절하는 기능이다. `Window Size`는 수신 측의 `LAN Card(버퍼) → RAM → CPU` 리소스 사양에 따라 결정된다.
 
-    ```mermaid
-    sequenceDiagram
-        participant S as 송신호스트
-        participant R as 수신호스트
-        Note over S: 보낼 데이터<br>SN=5000 (1400) / SN=6400 (1400)<br>SN=7800 (1000) / SN=8800 (800)
-        rect rgb(204, 226, 245)
-            R-->>S: Window Size = 3000
-            S->>R: SN=5000 (Data Size: 1400)
-            S->>R: SN=6400 (Data Size: 1400)
-            R-->>S: AN=7800
-        end
-        rect rgb(252, 221, 200)
-            R-->>S: Window Size = 1000
-            S->>R: SN=7800 (Data Size: 1000)
-            R-->>S: ACK=8800
-        end
-    ```
+![1797039492887](image/network_security/1797039492887.png)
 
-    - window size는 언제 알려주는 것인가?
-        - 서로서로가 RAM, LAN, CPU상태를 가지고 Window Size를 알려준다.
-- 중간 세그먼트가 유실된 경우
-    - Window Size=5000에서 SN=4400, 5800, 7200을 보냈으나 SN=5800이 유실된다.
-    - 수신 측은 NAK=5800으로 빠진 세그먼트를 알린다 → SN=5800(1400)만 재전송한다.
-- Window Size가 0인 경우
-    - 수신 측 버퍼가 가득 차면 Window size 0을 보낸다.
-    - 송신 측은 전송을 멈추고 Keep Alive로 상태를 확인한다.
-    - Window size 1000이 오면 800 + 200바이트를 보낸다.
+- 수신 측이 `Window Size=3000`을 제시하면 송신 측은 2개 세그먼트(`1400+1400=2800B`)를 연속 전송하고, 수신 측은 `AN=7800`을 1회 응답한다.
+- 이어 수신 측이 여유 공간 부족으로 `Window Size=1000`으로 축소 통보하면, 송신 측은 `SN=7800`(`1000B`) 1개만 전송하고 `ACK=8800`을 수신한다.
+- 3-Way Handshake에서 최대 `Window Size`를 교환하더라도 처음부터 최대치를 한꺼번에 보내지 않고 2개 → 4개 → 8개처럼 2의 배수승으로 점진적으로 늘려 전송한다.
+- `Window Scale(WS)`: 기본 TCP 헤더의 `Window size` 필드는 16비트(최대 `65,535B`)로 제한된다. 고성능 장비·광케이블 환경에서 이 한계를 확장하기 위해 TCP Options의 `Window scale` 옵션을 사용한다. 예를 들어 1번 패킷의 기본값이 `8192B`이고 `Shift count: 2`(배율 ×4)이면 실제 최대 윈도우 크기는 `8192 × 4 = 32,768B`가 된다.
+
+- 흐름 제어 시나리오의 L7·MSS 관점 역추론:
+    - `SN=5000(1400)`, `SN=6400(1400)`, `SN=7800(1000)`, `SN=8800(800)` 구성은 원래 7계층에서 생성된 `3,800B` 데이터 1개와 `800B` 데이터 1개를 `MSS=1,400` 기준으로 분할(`1400+1400+1000`과 `800`)한 결과이다.
+
+##### `http_google.pcapng` 1~12번 전체 흐름 확인
 
 ![1796791993089](image/network_security/1796791993089.png)
-- 5번째 라인은 응답을 하는 패킷이기 때문에 데이터가 없다. ACK넘버를 보고 파악.
-- 왜 6, 7연속해서 줬을까?
-    - Window Size확인: 클라이언트의 Win=16872 범위 안에서는 ACK를 기다리지 않고 연속으로 보낼 수 있다.
-    - Window Scale을 옵션으로 줘서 Win 필드의 최대값(65535)보다 더 큰 용량을 알려줄 수 있다. (Win 값 × WS 배수)
-- 8번: 확인
-- 9, 10번: 데이터 연속으로 보내기
 
-- **중간 세그먼트가 유실된 경우**
+- 1~3번(3WHS) 
+- 4번(HTTP GET, Len=627, PSH, ACK) 
+- 5번(TCP ACK)
+    - 5번째 라인은 응답을 하는 패킷이기 때문에 데이터가 없다. ACK넘버를 보고 파악.
+- 6·7번(HTTP 200 OK + Continuation 각 1406B 2연속 전송)
+    - Q. 왜 6, 7연속해서 줬을까?
+        - Window Size확인: 클라이언트의 Win=16872 범위 안에서는 ACK를 기다리지 않고 연속으로 보낼 수 있다.
+        - Window Scale을 옵션으로 줘서 Win 필드의 최대값(65535)보다 더 큰 용량을 알려줄 수 있다. (Win 값 × WS 배수)
+- 8번(묶음 TCP ACK): 확인
+- 9·10번(HTTP 2연속): 데이터 연속으로 보내기
+- 11번(묶음 TCP ACK) 
+- 12번(Continuation): 매 패킷마다 1:1로 ACK를 보내지 않고 수신 가능한 범위 안에서 연속 전송 후 묶음 ACK를 회신한다.
 
-    ```mermaid
-    sequenceDiagram
-        participant S as 송신호스트
-        participant R as 수신호스트
-        Note over S: 보낼 데이터<br>① SN=3000 (1400) / ② SN=4400 (1400)<br>③ SN=5800 (1400) / ④ SN=7200 (1400)<br>⑤ SN=8600 (1000)
-        rect rgb(204, 226, 245)
-            R-->>S: Window Size = 1500
-            S->>R: SN=3000 (Data Size: 1400)
-            R-->>S: AN=4400
-        end
-        rect rgb(214, 236, 200)
-            R-->>S: Window Size = 5000
-            S->>R: SN=4400 (Data Size: 1400)
-        end
-        rect rgb(250, 200, 200)
-            S--xR: SN=5800 (중간에 유실)
-        end
-        rect rgb(214, 236, 200)
-            S->>R: SN=7200 (Data Size: 1400)
-            Note right of R: 받은 것: SN=4400, SN=7200<br>SN=???? (5800 빠짐)
-        end
-        rect rgb(252, 221, 200)
-            R-->>S: NAK=5800
-            S->>R: SN=5800 (Data Size: 1400)
-            R-->>S: AN=8600
-        end
-    ```
+##### 연속 전송 중 누락 처리(`SACK`)와 TCP 헤더 기능별 필드·`Checksum` vs `CRC`
 
-    - 5000을 요청했더니 3개를 더해도 5000이 되지 않아서 한 번에 보낸 것이다.
-    - 수신자 쪽에서는 누락됐는지 알 수 있다.
-        - 수신자도 대략적으로 다음 SN이 5800인데 7200이 왔기 때문이다.
-    - 누락된 값이 있을 때 송신자의 운영체제는 디폴트로 전부를 다 보낸다.
-        - TCP Option에서 SACK permitted를 활성화시키면 누락된 것만 재전송 받을 수 있다.
-        - 만약 체크하고 싶지 않으면 os의 레지스트리 편집기에 가서 직접 수정해야 한다.
-    - 프로그램이 원래 6600byte 데이터를 만들었는데, mss를 1400으로 정의했으니까 5조각으로 나눈 것이다. 조각 낸 것을 window size에 맞춰 전송하는 것이다.
+![1797039516338](image/network_security/1797039516338.png)
 
-- **Window Size가 0인 경우**
+- 연속 전송 중 중간 누락과 `SACK`: `SN + Data Size = 다음 SN` 규칙(`3000+1400=4400`, `4400+1400=5800`, `5800+1400=7200`)에 따라 `4400`, `5800`(누락), `7200` 3개가 연속 전송되면, 수신 측은 시퀀스 불연속을 통해 `5800` 누락을 인지한다(`NAK=5800`).
+    - OS 기본 정책: 누락 지점 포함 연속 구간 3개 패킷을 전부 재전송한다.
+    - `SACK`(`SACK_PERM`) 활성화 시: 누락된 `5800`번 세그먼트만 선택적으로 재전송해 대역폭 낭비를 줄인다(TCP/IP 옵션 설정 변경은 Windows OS 레지스트리 편집기에서 수행).
+- TCP 헤더 기능별 담당 필드 정리:
+    - 연결성: `Source/Destination Port`, `Sequence Number`, `Acknowledgement Number`, `SYN`/`ACK`/`FIN`
+    - 신뢰성: `Sequence Number`, `Acknowledgement Number`
+    - 흐름 제어: `Window Size`, `Window Scale`
+    - 오류 제어: `Checksum`, `Acknowledgement Number`
+- 오류 제어 주체별 비교(`Checksum` vs `CRC`):
+    - 송신자 측 오류 제어: `AN` 확인을 통한 미수신·부분 손실 재전송
+    - 수신자 측 오류 제어: 4계층 `Checksum`은 OS가 TCP 헤더와 Data를 검증하며, 2계층 `CRC`는 랜카드(NIC)가 프레임 전체를 검증한다.
+- 흐름 제어 시나리오의 L7·MSS 관점 역추론:
+    - `SN=3000(1400)`~`SN=8600(1000)` 5개 세그먼트는 `6,600B` 단일 데이터를 `MSS=1,400`으로 5분할한 것이며, 3WHS에서 `MSS=1,400`을 사전에 공유했기 때문에 중간 `5800`이 유실되어도 수신 측이 누락 구간을 파악해 `NAK=5800`을 요청할 수 있다.
 
-    ```mermaid
-    sequenceDiagram
-        participant S as 송신호스트
-        participant R as 수신호스트
-        rect rgb(220, 220, 220)
-            S->>R: 1400 바이트
-            S->>R: 1000 바이트
-        end
-        rect rgb(250, 200, 200)
-            R-->>S: Window size : 0 바이트
-            Note left of R: 데이터 보내지 마라는 것을 의미
-        end
-        rect rgb(255, 235, 170)
-            S->>R: Keep Alive
-        end
-        rect rgb(204, 226, 245)
-            R-->>S: Window size : 1000 바이트
-            S->>R: 800 바이트
-            S->>R: 200 바이트
-        end
-    ```
+##### Window Size가 0인 경우
+
+![1797038765969](image/network_security/1797038765969.png)
+
+- 수신 측 버퍼가 가득 차면 Window size 0을 보낸다.
+- 송신 측은 전송을 멈추고 Keep Alive로 상태를 확인한다.
+- Window size 1000이 오면 800 + 200바이트를 보낸다.
+- `Zero Window`와 `Keep-Alive`: 수신 측 버퍼·리소스가 가득 차 더 이상 받을 수 없으면 `Window size: 0`을 통보한다. 이는 무한대 전송 허용이 아니라 송신 중단 지시이다. 송신 측은 전송을 멈추고 대기하다가 주기적으로 `Keep-Alive` 패킷을 보내 수신 가능 여부를 확인하며, 수신 측이 `Window size: 1000` 등으로 회복 응답을 보내면 전송을 재개하고 무응답이면 세션을 종료한다.
 
 #### TCP 연결 종료(4-way Handshake)
 
-![1796793947045](image/network_security/1796793947045.png)
-
-| 순서 | 방향 | 패킷 | Client 상태 | Server 상태 | 의미 |
-| --- | --- | --- | --- | --- | --- |
-| ① | C → S | **FIN** | FIN_WAIT-1 | | "나(클라이언트)는 더 보낼 데이터가 없다. 끝내자." |
-| ② | S → C | **ACK** | | CLOSE_WAIT | "알았다." 바로 끊지 않고 Application에게 Close()를 요청한다. |
-| ③ | | | FIN_WAIT_2 | | 서버의 FIN을 기다린다. |
-| ④ | | | | | 서버의 Application이 남은 일을 마무리하고 Close()를 호출한다. |
-| ⑤ | S → C | **FIN** | | LAST_ACK | "나(서버)도 다 보냈다. 끝내자." |
-| ⑥ | | | TIME_WAIT (2MSL) | | 바로 닫지 않고 잠깐 기다린다. |
-| ⑦ | C → S | **ACK** | | **CLOSED** | "알았다." 서버는 이 ACK를 받으면 종료한다. |
-| ⑧ | | | **CLOSED** | | 2MSL이 지나면 클라이언트도 종료한다. |
-
+4-Way Handshake(4-Way Termination)는 양방향으로 열려 있던 가상 회선을 한 방향씩 순차적으로 닫는 과정이다. 먼저 Server → Client 방향이 종료되고, 클라이언트가 TIME_WAIT(2MSL)을 대기한 뒤 Client → Server 방향까지 완전히 종료된다.
 - 양쪽이 각자 FIN("이제 안 보낸다")을 보내고 상대가 ACK("알았다")로 답하는 과정이 두 번 일어나서 4번이 된다.
+
+![1797040576089](image/network_security/1797040576089.png)
+
+1. 1단계 (Client → Server): 클라이언트가 `FIN` 전송 (`Established` → `FIN_WAIT_1`).
+2. 2단계 (Server → Client): 서버가 `FIN`을 수신해 `CLOSE_WAIT` 상태로 진입하고 `ACK` 회신. 클라이언트는 `ACK`를 받고 `FIN_WAIT_2`로 전환.
+3. 3단계 (Server → Client): 서버 내부 애플리케이션이 `Close()` 종료 처리를 마치면 서버가 `FIN` 전송 (`CLOSE_WAIT` → `LAST_ACK`).
+4. 4단계 (Client → Server): 클라이언트가 `FIN`을 받고 `TIME_WAIT(2MSL)` 상태로 전환하며 최종 `ACK` 회신. 서버는 `ACK` 수신 즉시 `CLOSED`, 클라이언트는 `2MSL` 경과 후 `CLOSED`.
 - 3-way가 아니라 4-way인 이유
     - 연결 설정 때는 서버가 SYN과 ACK를 한 패킷(SYN+ACK)으로 합쳐 보낸다.
     - 종료 때는 서버에 아직 보낼 데이터가 남아 있을 수 있어서 ACK(②)를 먼저 보내고, Application 정리(④)가 끝난 뒤 FIN(⑤)을 따로 보낸다.
-- 빨간 점선 괄호는 기다리는 구간이다.
-    - Client ①~③: 서버의 ACK를 기다린다.
-    - Client ③~⑤: 서버의 FIN을 기다린다.
-    - Server ②~④: Application이 Close()할 때까지 기다린다.
-    - Client ⑥~⑧: TIME_WAIT 동안 기다린다.
 - 먼저 끊자고 한 쪽(Client)이 TIME_WAIT을 가지므로, 마지막에 CLOSED되는 쪽도 Client이다.
 - 2MSL: MSL(Max Segment Lifetime)의 2배만큼 기다린다.
-- Client가 TIME_WAIT 없이 바로 CLOSED가 되고 마지막 ACK가 유실되면, Server는 FIN을 계속 재전송하며 소켓을 종료하지 못하게 된다.
+- 패킷 판별 요령: 2번 ACK와 5번 FIN이 같은 방향(Server → Client)으로 연속 전송
+- 세션 종료 순서: Server → Client 방향 먼저 종료 후, 2MSL 경과 뒤 Client → Server 종료
+- 상태 확인 명령: Windows CMD에서 netstat -an / netstat -ano (PID 역추적)
+
+##### 실무 장애 포인트
+
+1. `CLOSE_WAIT` 과다 누적: 서버에 `CLOSE_WAIT` 상태가 비정상적으로 많이 쌓여 있다면 네트워크 회선 문제가 아니라 서버 애플리케이션의 `Close()` 종료 처리 로직 이상을 점검해야 한다.
+2. `TIME_WAIT(2MSL)`의 필요성: 클라이언트가 마지막 4단계 `ACK`를 보낸 직후 즉시 `CLOSED`로 닫아버리면, 만약 그 마지막 `ACK`가 네트워크에서 유실되어 서버가 `FIN`을 재전송했을 때 클라이언트가 응답할 수 없다. 그 결과 서버는 소켓을 닫지 못하고 리소스를 계속 점유하다 장애·다운으로 이어질 수 있으므로, 클라이언트는 마지막 `ACK` 유실에 대비해 `2MSL` 동안 대기한다.
+    ![1797040313143](image/network_security/1797040313143.png)
+
+
+#### WireShark 툴에 익숙해지기
+
+##### `dns_axfr.pcapng` - TCP 전체 생명주기와 4-Way 판별 요령
 
 ![1796795053936](image/network_security/1796795053936.png)
 
-- 1~3을 보면 3-way handshake방식을 사용하고 있는 것을 알 수 있다.
-- 53번은 DNS이다.
-- 8 ~ 11은 4-way handshake이다.
+`dns_axfr.pcapng`(총 11개 패킷, `172.16.16.164:1108` ↔ `172.16.16.139:53`)는 TCP 기반 DNS 영역 전송(DB 백업, `AXFR`, `contoso.local`)의 전송 전·중·후 전체 흐름을 한 번에 보여준다. 53번은 DNS이다.
 
-**WireShark 툴에 익숙해지기**<br>
-"C:\Users\EZ\Downloads\수업자료\수업자료\추적파일(2)\http_espn.pcapng"
-- 통계 → 플로 그래프(flow graph)
-    - ![1796795579409](image/network_security/1796795579409.png)
-        - 53: DNS서버
-        - 80: 웹 서버
-- 통계 → 대화<br>
+- No.1~3: `3-Way Handshake` (`SYN` → `SYN, ACK` → `ACK`)
+- No.4~7: `DNS` 데이터 송수신 및 `ACK`
+- No.8~11: `4-Way Handshake` (`FIN, ACK` → `ACK` → `FIN, ACK` → `ACK`)
+- 4-Way Handshake 판별 요령: 플래그 이름만 보지 말고 반드시 방향(송·수신 IP 위치)을 함께 확인해야 한다. 정상적인 4-Way라면 가운데 2번째 `ACK`(No.9)와 3번째 `FIN, ACK`(No.10)이 같은 방향(`172.16.16.139` → `172.16.16.164`)으로 연속 전송된다.
+
+##### `http_espn.pcapng` - 대용량 추적파일 분석 전략("숲 → 나무")
+
+패킷이 수백~수만 개에 달하는 추적파일(`http_espn.pcapng`, 956개 패킷)을 1번부터 무작정 읽는 것은 비효율적이므로, 전체 흐름(숲)을 먼저 파악한 뒤 의심 구간(나무)으로 좁혀 들어갑니다.
+
+- `통계 > 플로우 그래프(Flow Graph)`: 시간순 패킷 시퀀스를 화살표 다이어그램으로 자동 시각화한다. `All Flows`와 `TCP Flows` 전환이 가능하며, `내보내기(E)`로 PNG나 PDF(`espn.pdf`) 파일로 저장할 수 있다. 목적지 포트 `53`(`4.2.2.1`)은 DNS, 포트 `80`은 HTTP 웹 서버로 우선 추정한다.<br>![1796795579409](image/network_security/1796795579409.png)
+
+- `통계 > 대화(Conversations)`: 계층별 통신 쌍을 한눈에 집계한다(`Ethernet · 1`, `IPv4 · 14`, `TCP · 25`(모두 포트 80), `UDP · 14`(모두 `4.2.2.1:53`)).<br>
     ![1796795932575](image/network_security/1796795932575.png)
-    - IPv4 탭: 가장 많이 방문한 사이트는 패킷이 가장 큰 주소이다.
-        - 오른쪽 클릭 -> 필터로 준비 > 선택됨 > A↔B > `ip.addr==172.16.0.122 && ip.addr==199.181.132.250`<br>
-        ![1796796137033](image/network_security/1796796137033.png)
-            - 1~3: 3-way handshake
-            - 6: client → server에게 get 요청을 했다.
-                - 클라이언트가 서버에게 내 웹 브라우저에 대한 정보를 알려준다.
-                    - User-Agent, Accept, Accept-Language, Accept-Encoding, Accept-Charset
-            - 7: server → client
-                - Hypertext Transfer Protocol
-                    - .
-                    - Location 사이트 이전 주소: http://espn.go.com/
-        - 필터로 준비 -> enter를 누를 필요가 없다.
-- 파일 > 지정한 패킷 내보내기: 필터한 결과물을 내보낼 수 있다.
-- ![1796796992661](image/network_security/1796796992661.png)
-    - Ethernet 탭에 1개만 있는 이유?
+    - 트래픽 규모 파악: 단순 패킷 수보다 `바이트(Bytes)` 기준으로 정렬해 실제 송수신 용량을 확인한다(최다 `205.234.218.129` `440kB`, 최소 `199.181.132.250` `1kB`).
+        - 가장 많이 방문한 사이트는 패킷이 가장 큰 주소이다.
+    - 보안관제 관점: 트래픽이 많은 정상 대형 사이트보다 평소 잘 가지 않거나 소량만 통신한 희귀 사이트가 이상 징후 및 악성 통신의 핵심 관제 대상이다.
+    - `Ethernet` 탭에 MAC 쌍이 1개만 표시되는 이유<br>![1796796992661](image/network_security/1796796992661.png)
+        - 통신한 14개 IP가 모두 외부망 서버이므로, 2계층 프레임에서는 클라이언트 MAC(`00:21:70:b0:56:f0`, `172.16.0.122`)과 게이트웨이 MAC(`00:26:0b:31:07:33`) 1쌍만 기록되기 때문이다.
         - 주소 A는 외부망에 접근한 것이므로 gateway mac address만 있으면 된다. -> 주소 B는 gateway의 주소이다.
-- ![1796797338697](image/network_security/1796797338697.png)
-    - 1: 접속할 사이트(www.espn.com)의 ip를 dns서버에게 물어본 것이다.(3-way handshake가 없으므로 udp로 통신한 것이다.
-    - 2: ip address 를 알려준다.
+
+##### 필터링·패킷 추출과 HTTP `301 Redirect`·`200 OK` 통합 흐름
+
+- `필터로 준비` vs `필터로 적용`: 대화 목록에서 특정 통신 쌍 우클릭 시 `필터로 준비`는 디스플레이 필터 입력창에 구문만 채워 주고(Enter 필요), `필터로 적용`은 즉시 필터링을 실행한다(예: `ip.addr==172.16.0.122 && ip.addr==199.181.132.250`).<br>
+![1796796137033](image/network_security/1796796137033.png)
+
+- 지정 패킷 추출 및 포맷 변환: `파일 > 지정한 패킷 내보내기`에서 `표시된 패킷`만 선택해 별도 파일로 저장할 수 있다. 저장 형식은 구버전 `.pcap`과 최신 `.pcapng`(Next Generation)를 지원하므로 타사 분석기와 연동할 때 형식 변환 용도로도 활용한다.
+- `172.16.0.122` ↔ `199.181.132.250` (No.3~8) 분석: 클라이언트가 `GET / HTTP/1.1` 요청 시 `User-Agent`, `Accept-Language`, `Accept-Encoding`, `Accept-Charset` 등 브라우저·환경 정보를 함께 전달하고, 서버가 `301 Moved Permanently`(`Location: http://espn.go.com/`, 영구 이전 리다이렉트)로 응답한 뒤 클라이언트가 `ACK`를 보냅니다.
+- `172.16.0.122` ↔ `63.85.36.8` (No.418~424) 분석: 3WHS 이후 특정 리소스 URI(`GET /mas/js/external_alc.js HTTP/1.1`)를 요청하면 `ACK` → `200 OK (application/x-javascript)` → `ACK` 순으로 정상 수신한다.
+- `http_espn.pcapng` No.1~17 통합 흐름<br>
+    ![1796797338697](image/network_security/1796797338697.png)
+    - 1: 접속할 사이트(www.espn.com)의 ip를 dns서버에게 물어본다.(3-way handshake가 없으므로 udp로 통신) 
+    - 2: ip address(`199.181.132.250`)를 알려준다.
     - 3 ~ 5: 3-way handshake
-    - 6: www.espn.com으로 GET / HTTP/1.1 요청을 보냈다.
-    - 7: HTTP/1.1 301 Moved Permanently: 사이트 http://espn.go.com/로 이동했다
+    - 6: 1차 DNS(UDP): `www.espn.com` 질의(GET / HTTP/1.1 요청) → `199.181.132.250` 응답
+    - 7: 1차 TCP 3WHS: HTTP/1.1 `301 Moved Permanently`(`http://espn.go.com/`로 이동 안내) → `ACK`
     - 8: 알겠다.
-    - 9: http://espn.go.com/의 ip주소 dns서버에게 요청
-    - 10: http://espn.go.com/의 ip주소는 68.71.208.11이다.
-    - 11 ~ 13: 3-way handshake
+    - 9: 2차 DNS(UDP): `http://espn.go.com/`의 ip주소 dns서버에게 질의
+    - 10: http://espn.go.com/의 ip주소는 `68.71.208.11` 응답.
+    - 11 ~ 13: 2차 TCP 3WHS: `GET /` 요청 → `200 OK` 정상 웹페이지 수신
     - 14: 68.71.208.11로 get요청을 보낸다.
-- "C:\Users\EZ\Downloads\수업자료\수업자료\추적파일(2)\tcp_dupack.pcapng"<br>
-![1796798842248](image/network_security/1796798842248.png)
-    - 패킷 > 프로토콜 설정 
-    - TCP 관련 패킷들의 이상징후 파악 → 송수지간에 오가는 SN과 AN으로 파악해야 한다.
-    - 대괄호: 메타데이터를 붙여서 이상하다는 것을 알려준다.
-    - 3, 5, 7번이 똑같은 데이터를 보내준다.
-        - 하나가 누락되었을 때 똑같은 것을 3번 재요청한 것이다.
-- "C:\Users\EZ\Downloads\추가추적파일\추가추적파일\추적파일(3)\추적파일(3)\tcp_retransmissions.pcapng"<br>
-![1796798996395](image/network_security/1796798996395.png)
-    - 데이터를 보내면 ACK가 와야 하는데 응답(ACK)을 안 해서 계속 재전송하고 있는 것이다.
-- "C:\Users\EZ\Downloads\추가추적파일\추가추적파일\추적파일(3)\추적파일(3)\tcp_zerowindowdead.pcapng"<br>
-![1796799112360](image/network_security/1796799112360.png)
-    - window size가 0인 경우이다.
-    - 85번이 68번에게 window size가 0이라고 알린다.
-    - 3초 쉬었다가 keep-alive으로 재개할지 물어본다.
-    - 6초 -> 13초로 점점 늘려간다.
-    - window zero를 보낸 pc(85)의 리소스를 점검한다.
-- "C:\Users\EZ\Downloads\추가추적파일\추가추적파일\추적파일(3)\추적파일(3)\tcp_syn_scan.pcap"<br>
-    - rst, ack는 세션을 끊을 때 보내는 것이다.
-    - ![1796799414604](image/network_security/1796799414604.png)
-    - 21번 포트 열어놨어요? RST, ACK: 아니요, 안 열어놨어요. → 더 이상의 작업은 없다.
+
+##### Wireshark TCP 분석기 재활성화와 TCP 이상 징후 4종
+
+해제했던 `Allow subdissector to reassemble TCP streams`와 `Analyze TCP sequence numbers`를 다시 활성화하면, Wireshark가 `SN`/`AN` 흐름을 자동 추적해 이상 징후를 Info 열에 검은 배경·붉은 글씨와 대괄호(`[...]`) 태그로 강조 표시한다. 대괄호는 메타데이터를 붙여서 이상하다는 것을 알려준다.
+
+- `tcp_dupack.pcapng` (9패킷)<br>
+    ![1796798842248](image/network_security/1796798842248.png)
+    - 주요 관찰 패턴 및 Wireshark 표시: `[TCP Dup ACK 1#1~#3]` 3회 연속 후 `[TCP Fast Retransmission]`
+    - 발생 원인 및 실무 해석: 중간 패킷 누락 시 수신 측이 동일 ACK를 3회 반복 통보하면 타이머 만료 전 송신 측이 즉시 빠른 재전송 수행
+- `tcp_retransmissions.pcapng` (6패킷, `10.3.30.1`→`10.3.71.7`)<br>
+    ![1796798996395](image/network_security/1796798996395.png)
+    - 주요 관찰 패턴 및 Wireshark 표시: 동일 데이터(`Len=648`)를 약 2배 간격(`0.0s→0.2s→0.6s→1.2s→2.4s→4.8s`)으로 `[TCP Retransmission]`
+    - 발생 원인 및 실무 해석: 데이터를 보내면 응답(ACK)이 와야 하는데, 수신 측 ACK 미도착으로 재전송 간격을 점진적으로 늘리며 재시도
+- `tcp_zerowindowdead.pcapng` (8패킷, `195.81.202.68:80`↔`172.31.136.85:38760`)<br>
+    ![1796799112360](image/network_security/1796799112360.png)
+    - 주요 관찰 패턴 및 Wireshark 표시: `[TCP ZeroWindow]`(`Window: 0`) ↔ `[TCP Keep-Alive]` 간격 확대(약 3초→6초→13초)
+        - 85번이 68번에게 window size가 0이라고 알린다.
+        - 3초 쉬었다가 keep-alive으로 재개할지 물어본다.
+        - 6초 -> 13초로 점점 늘려간다.
+    - 발생 원인 및 실무 해석: 실무 장애 시 `ZeroWindow`를 보낸 호스트(`172.31.136.85`)의 CPU·RAM 리소스 포화 여부 점검
+- `tcp_syn_scan.pcap` (130,646패킷, `10.40.219.42`↔`10.40.201.225`)<br>
+    ![1796799414604](image/network_security/1796799414604.png)
+    - 주요 관찰 패턴 및 Wireshark 표시: `TCP Flows` 그래프에서 포트 `21`·`143`·`135` 등 `SYN` 전송 시 다수의 붉은 `[RST, ACK]` 확인
+        - `[RST, ACK]`는 세션을 끊을 때 보내는 것이다.
+    - 발생 원인 및 실무 해석: 닫힌 포트를 대상으로 대량 `SYN`을 보내 개방 포트를 탐색하는 포트 스캔 패턴
+        - 21번 포트 열어놨어요? RST, ACK: 아니요, 안 열어놨어요. → 더 이상의 작업은 없다.
 
 #### TCP Option Header
 
@@ -1541,34 +1507,48 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 #### TCP Checksum 생성 방법
 
-1. IP 프로토콜 + 송신지 IP + 수신지 IP + TCP Total length (Pseudo Header)
-2. TCP 헤더의 합 (Checksum 필드 제외)
-3. TCP 데이터의 합
-4. ① + ② + ③
-5. 자리 올림 값을 합산한다.
-6. 합산 결과를 이진화한 후 1의 보수를 취한다.
 
-### 4) UDP(User Datagram Protocol) Header
+① IP 프로토콜 + 송신지 IP + 수신지 IP + TCP Total length<br>
+② TCP 헤더의 합 (Checksum 필드 제외)<br>
+③ TCP 데이터의 합<br>
+④ ① + ② + ③ 합산<br>
+⑤ 자리 올림 값을 합산<br>
+⑥ 합산 결과를 이진화 후 1의 보수화<br>
 
-- TCP: 가변길이 헤더(20~60)
-- UDP: 고정 길이 헤더(항상 8byte)
-    - Total Length에 8byte를 빼면 data의 크기이다.
-- 항상 Payload가 있다.
-    - TCP는 3WHS나 4WHS에서 data생략되지만, UDP는 항상 data를 싣고 가고 있다. UDP는 상태를 확인하는 작업이 없기 때문이다. 그러므로 항상 data를 payload하고 있다. 
-- Data 전송을 위해 사전에 필요한 Process가 없다.
-- Best-Effort Delivery 방식이다.
+### 4. UDP(User Datagram Protocol) Header
+
+- Data 전송을 위해 사전에 필요한 Process가 없는 비연결형(Connectionless) 방식이다.
+- 최선형 전달(Best-Effort Delivery) 프로토콜 방식이다.
 - 신뢰성을 보장하지 못한다.
     - 오류가 발견되면 폐기를 하기 때문에 재전송은 없다.
-- "C:\Users\EZ\Downloads\수업자료\수업자료\추적파일\udp_dnsrequest.pcapng"<br>
+
+![1797043836268](image/network_security/1797043836268.png)
+
+- UDP 8바이트 고정 길이 헤더 구성(4개 필드, 각 16비트 = 2바이트; TCP는 가변길이 헤더 20 bytes ~ 60 bytes):
+    - `Source Port` (16 bits, `0~65535`)
+    - `Destination Port` (16 bits, `0~65535`)
+    - `Total Length` (16 bits): UDP 헤더(`8B`) + UDP Data 전체 길이. 예: `Total Length = 90B`이면 순수 Data는 `90 - 8 = 82B`.
+    - `Checksum` (16 bits): 오류 검출 시 패킷을 폐기만 하며 TCP처럼 재전송을 요청하지 않는다.
+- 항상 Payload(Data)가 있다.
+    - TCP는 3WHS나 4WHS에서 data생략되지만, UDP는 항상 data를 싣고 가고 있다. UDP는 상태를 확인하는 작업이 없기 때문이다. 그러므로 항상 data를 payload하고 있다. 
+
+
+- `udp_dnsrequest.pcapng` 실측 분석<br>
     ![1796800029802](image/network_security/1796800029802.png)
-    - udp의 전체 데이터가 39byte -> payload가 31byte이다.
+    - 단 1개 패킷, `192.168.100.138:1060` → `192.168.100.1:53`, `wireshark.org A` 질의
+        - DNS Data (UDP Payload): `31B`
+        - UDP Total Length: `8B`(UDP 헤더) + `31B`(DNS Data) = `39B`
+        - Wireshark Frame Length: `14B`(Ethernet 헤더) + `20B`(IP 헤더) + `8B`(UDP 헤더) + `31B`(DNS Data) = `73B`
     - Domain Name System(query)의 내용이 data에 들어간다.
-    - Length의 73바이트의 의미: ethernet 헤더, ip 헤더, udp헤더, data를 모두 합한 크기이다.
 
-![1796799807825](image/network_security/1796799807825.png)
+#### UDP Checksum 생성 방법
 
-- 헤더는 8바이트이다: Source port number(16) / Destination port number(16) / Total length(16) / Checksum(16)
-- UDP Checksum 생성 방법은 TCP와 같다(① IP 프로토콜 + 송신지 IP + 수신지 IP + UDP length → ② UDP 헤더 합 → ③ UDP 데이터 합 → ④ 합산 → ⑤ 자리 올림 합산 → ⑥ 1의 보수).
+① IP 프로토콜 + 송신지 IP + 수신지 IP + UDP length<br>
+② UDP 헤더 합<br>
+③ UDP 데이터 합<br>
+④ ① + ② + ③ 합산<br>
+⑤ 자리 올림 값을 합산<br>
+⑥ 합산 결과를 이진화 후 1의 보수화<br>
 
 #### UDP vs TCP 데이터 전송
 
@@ -1580,90 +1560,131 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ##### UDP 기반의 애플리케이션 데이터 전송
 
-![1796863692060](image/network_security/1796863692060.png)
+![1797052363948](image/network_security/1797052363948.png)
 
-- UDP Header와 4000byte를 고려해서 첫 번째 데이터의 크기를 결정한다.
-- UDP는 단편화 성향이 없기 때문에 7계층에서 4계층으로 그대로 Payload된다.
-- 그다음 4계층에서 3계층으로 내려간다. (3계층)IP에서 단편화를 진행한다.
+- 4계층 동작: `UDP(8B)+4,000B = 4,008B` UDP는 단편화 성향이 없기 때문에 7계층에서 4계층으로 그대로 전달한다(Payload 된다).
+- 3계층(IP) 동작: `4,008B > 1,500B` → L3 단편화 3조각 (1번 조각에만 UDP 헤더 포함)
+    - UDP Header와 4000byte를 고려해서 첫 번째 데이터의 크기를 결정한다.
+- 최종 전송 조각 구성
+    1. `1,500B`(`IP 20 + UDP 8 + Data 1,472`, `ID=1234`, `Offset=0`, `MF=1`) 
+    2. `1,500B`(`IP 20 + Data 1,480`, `MF=1`) 
+    3. `1,068B`(`IP 20 + Data 1,048`, `MF=0`)
+- 평가: L3 단편화 발생 → 재조립 부하 큼
 
-##### TCP 기반의 애플리케이션 데이터 전송
+##### TCP 기반의 애플리케이션 데이터 전송: `MSS = 5000B`
 
-![1796863735629](image/network_security/1796863735629.png)
+![1797052401935](image/network_security/1797052401935.png)
 
 - TCP는 단편화 기능을 가지고 있다.
-- MSS 사이즈가 5000byte인데 들어온 데이터가 4000byte이다. 그렇기 때문에 단편화를 하지 않고 7계층에서 4계층으로 그대로 Payload된다.
+- MSS 사이즈가 5000byte인데 들어온 데이터가 4000byte이다. 그렇기 때문에 단편화를 하지 않고 
 - TCP는 MSS에 따라 단편화를 할 수도 있고 안 할 수도 있다.
-- message(4000) > MSS(5000) 인 경우 단편화가 진행된다. → 4계층에서 단편화를 할 필요가 없다. → 3계층에서 단편화를 한다. → 첫 번째 데이터는 IP 헤더와 TCP헤더가 있어야 한다.
+- 4계층 동작: `4,000 < 5,000` → 단편화 안 하고(`TCP 20B + 4,000B = 4,020B`) 7계층에서 4계층으로 그대로 Payload된다.
+- 3계층(IP) 동작: `4,020B > 1,500B` → L3 단편화 3조각 (1번 조각에만 TCP 헤더 포함)
+- 최종 전송 조각 구성
+    1. `1,500B`(`IP 20 + TCP 20 + Data 1,460`, `ID=1`, `Offset=0`, `MF=1`) 
+    2. `1,500B`(`IP 20 + Data 1,480`, `Offset=185`, `MF=1`) 
+    3. `1,080B`(`IP 20 + Data 1,060`, `Offset=370`, `MF=0`)
+- 평가: L3 단편화 발생 → 재조립 시간 증가
 
-![1796863940453](image/network_security/1796863940453.png)
-- MSS(2000byte)로 분할한 뒤 TCP 헤더 부착한다.
-- 4계층과 3계층 모두에서 단편화가 진행되므로 좋지 않은 MSS이다.
-- MSS 사이즈가 2000byte인 경우이다. 7계층에서 4계층으로 내려올 때 단편화를 할 수밖에 없다.
-    - 2000byte씩 분할한다.
+##### TCP 기반의 애플리케이션 데이터 전송: `MSS = 2000B`
+
+![1797052473329](image/network_security/1797052473329.png)
+
+- 4계층 동작: `4,000 > 2,000` → L4 단편화 2조각 (`SN=1100` `2,020B`, `SN=3100` `2,020B`)
+    - MSS(2000byte)로 분할한 뒤 TCP 헤더 부착한다.
     - 데이터가 분할되면 분할된 데이터마다 sequence number를 부착한다.
     - 앞에 있는 SN=1100이면 두 번째 SN은 SN+DN(데이터 길이)을 해서 3100이 된다.
-- 그다음 4계층에서 3계층으로 올 때는 MTU가 1500으로 되어 있다. 그럼 또다시 단편화를 한다.
-- **MSS는 변할 수 있는 가변**이다. 반면 **MTU는 고정**이다.
+- 3계층(IP) 동작: 각 `2,020B > 1,500B` → 세그먼트마다 다시 2조각씩 L3 단편화 (총 4조각)
+    - MTU가 1500으로 되어 있다. 그럼 또다시 단편화를 한다.
+    - **MSS는 변할 수 있는 가변**이다. 반면 **MTU는 고정**이다.
+- 최종 전송 조각 구성: `SN=1100` 분할(`1,460B`+`540B`) + `SN=3100` 분할(`1,460B`+`540B`)
+- 평가: 가장 비효율적(L4·L3 이중 단편화)
 
-![1796864049988](image/network_security/1796864049988.png)
-- Stream의 사이즈가 1400을 넘어가면 안 된다.
-- MSS가 1400인 경우 7 → 4계층으로 내려올 때 단편화가 진행된다.
-- 4 → 3계층으로 내려올 때는 MTU를 넘어가지 않으므로 단편화 작업 없이 그대로 내려온다.
-- id는 데이터(TCP Header ~ 1400byte)의 번호이다.
+##### TCP 기반의 애플리케이션 데이터 전송: `MSS = 1400B`
 
-**정리**
-- MSS는 4계층, MTU는 3계층
-- 최적의 MSS는 3계층에서 단편화를 하지 않게 하기 위한 세그먼트의 크기이다.
-- 3계층에서 단편화를 하게 되면, 재조립하는데 시간이 많이 걸린다.
-- TCP header가 25바이트, IP header가 25바이트라면 최적의 MSS는 얼마인가?
-    - MTU는 1500, IP는 25, TCP는 25 → 1500 − 25 − 25 = 1450
-    - 최적의 MSS 사이즈는 1450이다.
-    - 이렇게 되면 3계층에서 단편화를 하지 않아도 된다.
+![1797052590092](image/network_security/1797052590092.png)
 
-Q. 왜 4계층에서 단편화가 이루어 져야 하는가?
+- 4계층 동작: `4,000 > 1,400` → L4 단편화 3조각 (`SN=1100` `1,400B`, `SN=2500` `1,400B`, `SN=3900` `1,200B`)
+    - 7 → 4계층으로 내려올 때 단편화가 진행된다.
+- 3계층(IP) 동작: `1,440B`/`1,440B`/`1,240B` (`≤ 1,500B`) → L3 단편화 없음 (단순 캡슐화)
+    - 4 → 3계층으로 내려올 때는 MTU를 넘어가지 않으므로 단편화 작업 없이 그대로 내려온다.
+- 최종 전송 조각 구성
+    1. `ID=232, SN=1100` (`1,440B`) 
+    2. `ID=233, SN=2500` (`1,440B`) 
+    3. `ID=234, SN=3900` (`1,240B`)
+    - id는 데이터(TCP Header ~ 1400byte)의 번호이다.
+- 평가: 최적 방식 (L4에서 단편화 완료)
 
-- 3계층(IP)에서 나누는 것보다 4계층(TCP)에서 나누는 게 훨씬 효율적이기 때문이다.
-    - IP 단편화는 조각 하나만 유실돼도 재조립을 못 해서 세그먼트 전체를 다시 보내야 한다. 4계층에서 MSS로 나누면 조각마다 TCP 헤더와 SN이 있어서 빠진 조각만 재전송하면 된다.
-    - IP 조각은 최종 목적지에서 전부 모일 때까지 기다렸다가 재조립해야 해서 시간이 많이 걸린다.
-- 즉, 4계층에서 MSS로 미리 나누면 3계층 단편화가 생기지 않아서, 유실 시 그 조각만 재전송하면 되고 재조립 부담도 없다.
+##### 시퀀스 번호(`SN`) 및 IP `ID` 부여 규칙
 
-- 재조립 때문이다. 4계층에서는 sn만 보면 된다.
-- 3계층에서 재조립할 때는 id, flag, fragmentation offset 등을 봐야 하지만
+다음 세그먼트 SN = 현재 SN + 현재 Data Length(1100 + 1400 = 2500, 2500 + 1400 = 3900). `MSS = 1400B`인 경우처럼 3계층 단편화가 없으면 Flags·Offset은 불필요하지만, IP ID는 데이터 고유 번호이므로 232, 233, 234처럼 순차 부여된다.
+
+##### Wireshark `http_google.pcapng` MSS 교환
+
+- 3-Way Handshake에서의 `MSS` 교환 확인 (`http_google.pcapng`, `172.16.16.128:1606` ↔ `74.125.95.104:80`):
+    - `#1 [SYN]` (Client → Server): `Header Length: 32 bytes`, `Options (12 bytes)` 안에 `TCP Option - Maximum segment size: 1460 bytes` (`Kind: 2`, `Length: 4`, `MSS Value: 1460`), `WS=4`, `SACK_PERM`. 클라이언트 OS가 `1460 + TCP 20 + IP 20 = 1500` 이하가 되도록 결정한 값이다.<br>
+    ![1797055068475](image/network_security/1797055068475.png)
+    - `#2 [SYN, ACK]` (Server → Client): `MSS=1406`, `SACK_PERM`, `WS=64`. 서버 OS가 헤더 옵션 크기를 고려해 결정한 값이다.<br>
+    ![1797055152743](image/network_security/1797055152743.png)
+    - 3-Way Handshake는 단순 포트 개방 확인뿐 아니라 실제 전송 조건(`MSS`, `WS`, `SACK`)을 상호 합의하는 절차이다.
+- `PSH` (Push) 플래그와 Wireshark 검증 (`Allow subdissector to reassemble TCP streams`, `Relative sequence numbers` 해제 상태):
+    - `MSS`보다 작은 데이터를 보낼 때 "단편화·재조립 기다리지 말고 바로 올려보내라"는 의미로 `PSH=1`을 마킹하며, 대용량 단편화 전송 시 마지막 조각에도 "조각의 끝이므로 조립하라"는 의미로 `PSH=1`이 마킹된다.
+    - `#4` (`HTTP GET`, `Length=681`, `TCP payload=627B`): 작은 데이터 → `Flags: 0x018 (PSH, ACK)` (`Push: Set`).
+    - `#6` (`200 OK`, `Length=1460`, `Segment Len=1406`) · `#7` (`Continuation`, `Length=1460`): 대용량 분할 중간 조각 → `Flags: 0x010 (ACK)` (`Push: Not set`).
+    - `#10` (`Length=356`) · `#12` (`Length=591`): 작은 크기·마지막 조각 → `Flags: 0x018 (PSH, ACK)` (`Push: Set`).
 
 #### TCP와 UDP 비교
 
 | TCP | UDP |
 | :---: | :---: |
-| Connection oriented(연결 지향성) | Connectionless(비연결성) |
-| Sequencing 지원(SN가 있으므로 데이터 전송 순서가 있다.) | Sequencing 지원하지 않음(sn대로 처리하지 않는다.) |
-| Error control을 한다(SN, AN를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control 하지 않음(checksum으로 데이터가 깨진 걸 알아도 그냥 버리고, 재전송을 요청하지 않는다. SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
-| Flow control을 한다(Window Size) | Flow control 하지 않음 |
+| Connection oriented(연결 지향성; `3-Way Handshake`) | Connectionless(비연결성) |
+| Sequencing 지원(`Sequence Number`가 있으므로 데이터 전송 순서가 있다.) | Sequencing 지원하지 않음(sn대로 처리하지 않는다.) |
+| Error control을 한다<br>(`SN`, `AN`를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control 하지 않음<br>(checksum으로 데이터가 깨진 걸 알아도 버리고, 재전송을 요청하지 않는다.<br>SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
+| Flow control을 한다(`Window Size`) | Flow control 하지 않음 |
 | Unicast 전송 | Unicast, Multicast, Broadcast 전송 |
-| Full duplex | Half duplex |
-| 데이터 전송 | 실시간 Traffic 전송<br>(VoIP, Multimedia 등) |
+| Full duplex(전이중) | Half duplex(반이중) |
+| 유실이 허용되지 않는 데이터 전송(웹, 파일 등) | 실시간 Traffic 전송<br>(VoIP, Multimedia, 화상회의 등) |
 
-### 5) IP(Internet Protocol) Header
+- 실시간 트래픽 확인: Zoom 수업이 진행 중인 상태에서 Wireshark로 `Wi-Fi` 인터페이스를 실시간 캡처하면 음성·영상 전송용 `UDP`와 `RTCP` 패킷이 대량으로 잡히는 것을 확인할 수 있다. 보안관제 환경에서도 대량 로그·환경설정 수집은 기본값으로 UDP를 많이 사용한다.
 
-![1796801232831](image/network_security/1796801232831.png)
+### 5. IP(Internet Protocol) Header
+
+TCP, UDP, IP 헤더가 HLEN과 Total length 필드를 각각 보유하는 이유는 헤더의 가변 길이 여부와 데이터 생략 가능 여부로 결정된다.
+
+![1797048070101](image/network_security/1797048070101.png)
+
+#### TCP·UDP·IP 헤더 특성 비교
+
+| 프로토콜 | 헤더 길이 | 길이 관련 필드 | Payload 특성 | 핵심 특징 및 암기 포인트 |
+| --- | --- | --- | --- | --- |
+| `TCP` | 가변 (`20~60B`, 기본 `20B` + Options 최대 `40B`) | `HLEN` (4 bits) | 생략 가능 | 포트 각 16비트(`0~65535`, 총 `65,536`개: Well-known·Registered·Dynamic), `SN`/`AN` 각 32비트, 4행 좌측 16비트 = `HLEN(4b) + Reserved(6b, 추후 확장용) + Flags(6b)`. Options를 적극 활용함 |
+| `UDP` | 고정 (`8B`) | `Total length` (16 bits) | 항상 있음 | 기능이 단순해 헤더가 짧음. `Data length = Total length - 8B`. `Checksum(16b)`은 OS가 삽입하며 오류 시 폐기만 하고 재전송 요청 안 함 |
+| `IP` | 가변 (`20~60B`, 기본 `20B` + Option 최대 `40B`) | `HLEN` (4 bits) + `Total length` (16 bits) | 항상 있음 | TCP(가변 길이)와 UDP(Payload 항상 포함) 성향을 모두 보유하나 Option은 거의 미사용. `Header checksum(16b)`은 데이터가 아닌 IP 헤더 자체의 무결성만 점검 |
 
 - 가변길이 헤더(20~60byte) → Header Length가 반드시 있어야 한다. → TCP 성향을 가지고 있다.
     - 가변 길이면 기능이 많은 것을 의미한다.
 - 항상 데이터(Payload)를 싣고 감. 쓰레기 값이라도 넣어야 한다. → total length 속성을 가지고 있어야 한다. → UDP 성향을 가지고 있다.
-- TCP, UDP, IP 헤더 모두 checksum(오류 검출 코드) 필드를 가지고 있다. 
-    - 오류 검출 코드는 os가 만든다.
-    - 층마다 오류 검출을 확인해야 한다.
-        - → 속도가 느리다. → 마지막 2계층에서만 오류 검출을 하게 할 수 있다. → 층마다 오류 검출을 하지 않는 것이 좋다.
-        - 실행: ncpa.cpl > 이더넷 > 속성 > 구성 > 고급 > TCP 체크섬 오프로드 / UDP 체크섬 오프로드
-            - 속도를 빠르게 하려면 'Rx/Tx 사용'에 체크해야 한다.
-            - 오프로드(Offload)는 "짐을 내려놓는다"는 뜻이다. 원래 CPU(운영체제)가 하던 일을 랜카드(NIC) 하드웨어에게 넘기는 것을 말한다.
-            - 오프로드 Rx/Tx 사용: 랜카드에서 오류 검수를 검사해라.
-            - 사용 안 함: 운영체제가 해라.
-    - IP는 Header checksum -> data가 아닌 Header만의 무결성을 확인한다.
-- IP 헤더는 기본 20Byte이며, 옵션을 사용해 최대 60Byte까지 가질 수 있다. 패킷 전체 길이는 20~65535 bytes이다.
+- 보안관제 관점(TCP Flags 6비트 위치 순서): 좌→우 기준 URG · ACK · PSH · RST · SYN · FIN (U A P R S F, 우측 LSB부터 FIN → SYN → RST → PSH → ACK → URG) 순서로 고정되어 있다. 공격자가 가짜 헤더를 제작해 보내는 변조 공격 시 플래그 위치를 뒤바꿔 전송하는 경우가 있으므로, 플래그 순서 확인을 통해 정상 헤더 여부를 판별할 수 있다.
+
+##### 체크섬 오프로드(Checksum Offload) 개념과 설정 확인
+
+오류 검출은 본래 3·4계층(IP·TCP·UDP)의 `Checksum`을 OS(소프트웨어)가 담당하고, 2계층(Ethernet)의 `CRC`를 랜카드(NIC, 하드웨어)가 담당한다. 계층마다 중복 검사를 수행하면 OS CPU 부담이 커지므로, 3·4계층 체크섬 계산 작업을 랜카드(NIC; 2계층)로 위임하는 기능이 체크섬 오프로드(Checksum Offload)이다.
+
+- 확인 경로: 실행 창 `ncpa.cpl` → 네트워크 어댑터 속성 → `구성` → `고급` 탭 → `IPv4 체크섬 오프로드`, `TCP 체크섬 오프로드`, `UDP 체크섬 오프로드` 항목 확인
+- 설정 의미 구분:
+    - `Rx 및 Tx 사용`: 송수신 오류 검출(Checksum) 작업을 랜카드(NIC)로 오프로드(위임)하여 하드웨어에서 처리
+        - 오프로드(Offload)는 "짐을 내려놓는다"는 뜻이다. 원래 CPU(운영체제)가 하던 일을 랜카드(NIC) 하드웨어에게 넘기는 것을 말한다.
+        - 오프로드 Rx/Tx 사용: 랜카드에서 오류 검수를 검사해라.
+    - `사용 안 함`: 오프로드를 끄고 원래 담당자인 OS가 직접 소프트웨어로 체크섬 처리
+
+#### IP 헤더 주요 필드
+
 - VER
     - 버전을 명시하는 이유: IP에는 IPv4와 IPv6가 있고 헤더 구조가 서로 다르기 때문에, 맨 앞 Version 필드(4 또는 6)를 보고 나머지 헤더를 어떻게 읽을지 결정한다.
 - Service Type
-    - 패킷의 우선순위와 서비스 품질(QoS)을 표시한다. ToS(Type of Service)라고도 한다.
+    - 서비스 품질(QoS; Quality of Service) 지정. 
+    - 멀티미디어 등 실시간 트래픽 전송 시 패킷의 우선순위·품질 요구 반영. 
+    - ToS(Type of Service)라고도 한다. 
     - 라우터는 이 값을 보고 음성·영상처럼 지연에 민감한 패킷을 먼저 처리할 수 있다.
 - Identification★
 - Flags★
@@ -1673,175 +1694,161 @@ Q. 왜 4계층에서 단편화가 이루어 져야 하는가?
 - Fragmentation offset★
 - Time to live
 - Protocol: 나 지금 누구 싣고 가고 있어~
-    - SAP(Service Access Point): 나 지금 어떤 애 싣고 가고 있다는 것을 대략적으로 알려준다.<br>
-    ![1796869163692](image/network_security/1796869163692.png)<br>
-    ![1796869194581](image/network_security/1796869194581.png)
-    - ip 는 sap가 프로토콜이다.
-    - "C:\Windows\System32\drivers\etc\protocol"
+    - `SAP`(Service Access Point)는 현재 헤더가 어떤 상위 계층 프로토콜 데이터를 싣고 가는지를 명시하는 지점이다. IP 헤더의 SAP가 `Protocol` 필드이다.
+    - SAP (개념: "윗 계층 가리키는 이정표")<br>
+    ├─ L2: EtherType   ← SAP의 한 사례<br>
+    ├─ L3: Protocol    ← SAP의 한 사례<br>
+    └─ L4: Port 번호   ← SAP의 한 사례
+    - Wireshark 검증: `http_google.pcapng` #4(`HTTP GET`) → IPv4 `Protocol: TCP (6)`, `udp_dnsrequest.pcapng` #1(`DNS`) → IPv4 `Protocol: UDP (17)`.<br>
+        ![1796869163692](image/network_security/1796869163692.png)<br>
+        ![1796869194581](image/network_security/1796869194581.png)
+    - `C:\Windows\System32\drivers\etc\protocol` 파일 확인
         - tcp        6     TCP          # Transmission control protocol
         - udp        17    UDP          # User datagram protocol
+    - 보안 관점: 양측 PC의 `protocol` 번호 매핑이 다르게 변조되면 엉뚱한 프로토콜 분석기를 불러와 패킷이 비정상 해석되며, 공격자가 분석을 방해하기 위해 의도적으로 설정을 꼬아두는 경우도 있다.
+- Header checksum -> data가 아닌 Header만의 무결성을 확인한다.
 
-#### ❶ 식별(Identification) 필드
+#### 식별(Identification) 필드
 
 - IP 패킷의 식별 필드 값은 패킷의 유일함을 보장한다.
 - 식별 필드 값을 통해 캡처한 패킷이 재전송 패킷인지, 네트워크 장애인 루프 상황에서 만들어진 복제 패킷인지 판단할 수 있다.
-- 값의 범위는 0~65,535이며, 시스템에서 순차적으로 증가시켜 사용한다.
+- 값의 범위는 0~65,535이다.
+- 시스템에서 순차적으로 증가시켜 사용한다.
 - 패킷 수가 많으면 식별 필드 값은 재사용될 수 있다.
 - 단편화된 조각들은 같은 식별 값을 갖는다. 예) Frame 1, Frame 2 모두 `Identification: 0x7474 (29812)`
 
-#### ❷ Type of Service Field
+#### Type of Service Field
+
+![1797049359333](image/network_security/1797049359333.png)
 
 - 데이터그램이 라우터에서 어떻게 처리되어야 하는지 정의한다.
-- 총 8비트로, 최초 3비트는 우선순위(Precedence), 다음 4비트는 TOS 설정용(D, T, R, C), 나머지 1비트는 예약이다.
-
-    | ToS bit | 의미 |
-    | --- | --- |
-    | 0000 | Normal (default) |
-    | 0001 | Minimize cost |
-    | 0010 | Maximize reliability |
-    | 0100 | Maximize throughput |
-    | 1000 | Minimize delay |
-
+- 총 8비트로 구성. 최초 3비트는 우선순위(Precedence), 다음 4비트는 TOS 설정용(D, T, R, C), 나머지 1비트는 예약이다.
 - 예) Telnet은 D=1로 설정해 지연시간을 최대한 단축시키도록 요구한다.
 - 현재 시스템에서는 TOS, 우선순위 항목을 지원하지 않고 기본값을 사용한다.
-- 현재는 DSCP(6비트) + ECN(2비트)로 구성된 Differentiated Services Field로 쓰인다.
-    - **DSCP(Differentiated Service Code Point)**: 요구하는 서비스의 우선순위 유형을 나타낸다.
+- 서비스 종류 및 혼잡 알리믕ㄹ 나타내며 DSCP(6비트) 필드와 ECN(2비트) 필드로 구성된다.
+    - **DSCP(Differentiated Service Code Point)**: 요구하는 서비스의 우선순위 유형을 나타낸다.<br>
+    ![1797049697151](image/network_security/1797049697151.png)
+    - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.<br>
+    ![1797049790024](image/network_security/1797049790024.png)
 
-        | DSCP | 16진수/10진수 | 우선순위 |
-        | --- | --- | --- |
-        | CS0(default) | 0x00/0 | 낮음 |
-        | CS1 ~ CS6 | 0x08/8 ~ 0x30/48 (8씩 증가) | ↑ |
-        | CS7 | 0x38/56 | 높음 |
+#### MTU
 
-    - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.
+- 네트워크 기기(Lan 카드)가 전송할 수 있는 **최대 전송 단위**(Maximum Transfer Unit)이다(↔ mTU: 최소 전송 단위).
+- 네트워크 환경에 따라 각각의 크기는 다르다.
+- 현재 대부분 Ethernet 환경이므로 MTU는 1500바이트로 통용된다.
 
-        | 값 | 내용 |
-        | --- | --- |
-        | 00 | 패킷이 ECN 기능을 사용하지 않음 |
-        | 01 또는 10 | 발신 측 종단점이 ECN 기능을 수용함 |
-        | 11 | 라우터가 혼잡이 발생했음을 알리는 표식 |
+    | 전송매체 | MTU(bytes) |
+    | --- | --- |
+    | Internet IPv4 Path MTU | 최소 68 |
+    | Internet IPv6 Path MTU | 최소 1280 |
+    | Ethernet v2 | 1500 |
+    | Ethernet LLC, SNAP, PPPoE | 1492 |
+    | Ethernet Jumbo Frames | 1501~9216 |
+    | WLAN(802.11) | 7981 |
+    | Token Ring(802.5; 4Mbps) | 4464 |
+    | Token Ring(16Mbps) | 17,914 |
+    | FDDI | 4352 |
+    | X.25 | 576 |
+    | PPP | 296 |
 
-#### ❸ MTU와 단편화(Fragmentation)
+![1797050978188](image/network_security/1797050978188.png)
 
-- **MTU(Maximum Transfer Unit)**: 최대 전송 단위(↔ mTU: 최소 전송 단위)
-    - 네트워크 기기가 전송할 수 있는 최대 전송 단위이다.
-    - 네트워크 환경에 따라 각각의 크기는 다르다.
-    - 현재 대부분 Ethernet 환경이므로 MTU는 1500바이트로 통용된다.
+#### 단편화(Fragmentation)
 
-        | 전송매체 | MTU(bytes) |
-        | --- | --- |
-        | Internet IPv4 Path MTU | 최소 68 |
-        | Internet IPv6 Path MTU | 최소 1280 |
-        | Ethernet v2 | 1500 |
-        | Ethernet LLC, SNAP, PPPoE | 1492 |
-        | Ethernet Jumbo Frames | 1501~9216 |
-        | WLAN(802.11) | 7981 |
-        | Token Ring(802.5) | 4464 |
-        | FDDI | 4352 |
+- 상위 계층에서 내려온 데이터가 2계층 전송 매체가 한 번에 보낼 수 있는 최대 크기인 MTU보다 크면, 3계층(IP)에서 매체 MTU에 맞춰 여러 조각으로 나누어 전송하는 작업을 IP 단편화(Fragmentation)라고 한다.
+- MTU가 큰 네트워크에서 MTU가 작은 네트워크로 데이터그램이 전송될 경우 데이터그램을 나누어 보내야 한다.
+- 주요 전송 매체별 MTU 크기:
+    - Ethernet v2: `1500B` (LLC·SNAP·PPPoE `1492B`, Jumbo Frame `1501~9216B`)
+    - WLAN (802.11): `7981B` / Token Ring: `4464B` / FDDI: `4352B`
+    - IPv4 Path MTU 최소값: `68B` / IPv6 최소 MTU: `1280B`
+- 분할 및 재조립 원칙: 단편화는 송신지(4계층 아니면 3계층: OS)에서 수행하며, 조각들은 네트워크 경로에 따라 순서가 뒤바뀌어 도착할 수 있으므로 중간 라우터가 아닌 최종 수신지에서만 원본으로 재조립한다.
+- IP 단편화 3대 필드:
+    - `Identification` (16 bits): 같은 원본 데이터에서 쪼개진 조각임을 표시하는 식별 번호
+    - `Flags` (3 bits): 핵심 비트는 `MF`(More Fragments)이며, 뒤에 이어지는 조각이 더 있으면 `1`, 마지막 조각이면 `0`
+    - `Fragmentation offset` (13 bits): 원본 데이터 내에서 현재 조각이 시작되는 위치(8바이트 단위 값으로 기록)
+- Offset은 8바이트 단위로 기록한다(Offset = 시작 바이트 / 8).
+- 보안 관점: 단편화를 수행하는 쪽보다 조각을 모아 원래대로 복원하는 수신지 재조립 부하가 훨씬 크다. 이를 악용해 조작된 단편화 패킷을 대량 전송하여 수신 서버의 리소스를 고갈시키는 공격이 단편화 DDoS 공격이므로, 실무에서는 가급적 3계층 단편화가 발생하지 않도록 설계한다.
 
-- **단편화(Fragmentation)**
-    - MTU가 큰 네트워크에서 MTU가 작은 네트워크로 데이터그램이 전송될 경우 데이터그램을 나누어 보내야 한다.
-        - 4계층 아니면 3계층(OS)에서 할 수 있다.
-    - 데이터그램의 재조립은 최종 목적지 호스트에 의해서만 수행한다. 
-        - 송신지: 단편화
-        - 수신지: 재조립
-    - 재조립으로 인해 발생하는 비효율 때문에 전송 중에는 재조립하지 않는다.
-    - 단편화 관련 필드: Identification, Flag, Fragmentation offset
-    - Offset은 8바이트 단위로 기록한다(Offset = 시작 바이트 / 8).
-    - 재조립이 더 어렵기 때문에 재조립을 하다가 system down시키는 공격을 할 수 있다.
+##### Fragmentation 예제
 
-- **Fragmentation 예제** 
+![1797050247161](image/network_security/1797050247161.png)
 
-4000byte 데이터그램이 세 개로 단편화 될 경우
+- 4,000B 데이터 단편화 계산 예(`ID = 14,567`, IP 헤더 `20B` 포함 기준):
+    - 조각 1: `Offset = 0`, `MF = 1`, 전체 `1420B` (헤더 `20B` + 데이터 `1400B`)
+        - flag1: 내 뒤에 패킷이 있다.
+    - 조각 2: `Offset = 175` (`1400 ÷ 8`), `MF = 1`, 전체 `1420B` (헤더 `20B` + 데이터 `1400B`)
+        - flag1: 내 뒤에 패킷이 있다.
+    - 조각 3: `Offset = 350` (`2800 ÷ 8`), `MF = 0`, 전체 `1220B` (헤더 `20B` + 데이터 `1200B`)
+        - flag0: 내 뒤에 패킷이 없다.
 
-![1796803449891](image/network_security/1796803449891.png)
-
-![1796803464186](image/network_security/1796803464186.png)
-
-- 14,567: Identification
-- | | | 0 | : Flag
-- 000: offset: 상대적인 위치
-
-- 초록색
-    - flag1: 내 뒤에 패킷이 있다.
-    - flag0: 내 뒤에 패킷이 없다.
-
-- "C:\Users\EZ\Downloads\수업자료\수업자료\추적파일\ip_frag_source.pcapng"
-    - 1~3패킷의 Identification이 동일하다. → 원래 id는 고유해야 한다. 이는 단편화가 되어 있거나 이상하다는 것을 의미한다.
-        - 단편화 확인 방법: offset: 잘려졌을 때 데이터의 상대적 시작위치를 의미한다.
-            - 첫 번째 offset: 0     More Fragments: Set
-            - 두 번째 offset: 1480  More Fragments: Set
-            - 세 번째 offset: 2960  More Fragments: Not set
-            ```
-            7474    7474    7474
-            0       1480    2960
-            1       1       0
-            ```
-    - 4 ~ 6: 3계층에서 단편화 되었다. 
-
-    | 조각 | 데이터 범위 | Total length | MF | Offset |
-    | --- | --- | --- | --- | --- |
-    | Original | 0000~3,999 | 4,020 | 0 | 0 |
-    | Fragment 1 | 0000~1,399 | 1,420 | 1 | 0 |
-    | Fragment 2 | 1,400~2,799 | 1,420 | 1 | 175 |
-    | Fragment 3 | 2,800~3,999 | 1,220 | 0 | 350 |
-    | Fragment 2.1 (2를 다시 단편화) | 1,400~2,199 | 820 | 1 | 175 |
-    | Fragment 2.2 (2를 다시 단편화) | 2,200~2,799 | 620 | 1 | 275 |
-
-    - Fragment 2를 다시 나눠도 마지막 조각이 아니므로 2.2의 MF는 1로 유지된다.
-
-##### MTU(Maximum Transfer Unit)
-
-- Lan 카드가 전송할 수 있는 데이터의 최대 크기
-- 해당 네트워크 프로토콜 마다 하나의 데이터그램을 송신할 때 보낼 수 있는 최대 사이즈
-    - Ethernet - 1500, FDDI - 4352, TokenRing(16Mbps) - 17,914,
-    - TokenRing(4Mbps) - 4464, X.25 - 576, PPP - 296
-
-<table>
-    <tbody>
-        <tr><td></td><td align="center" colspan="3">◀──────────── <b>MTU</b> ────────────▶</td><td></td></tr>
-        <tr><td></td><td></td><td></td><td align="center">◀── <b>MSS</b> ──▶</td><td></td></tr>
-        <tr><td align="center"><b>Ethernet Header</b></td><td align="center"><b>IP Header</b></td><td align="center"><b>TCP Header</b></td><td align="center"><b>Payload</b></td><td align="center"><b>FCS</b></td></tr>
-        <tr><td align="center">14byte</td><td align="center">20byte</td><td align="center">20byte</td><td align="center">1460byte</td><td align="center">4byte</td></tr>
-    </tbody>
-</table>
-
-- MTU(Maximum Transfer Unit)
-    - 2계층 입장에서 payload가 1500을 넘어가면 안 된다는 것을 의미한다.
-    - → packet의 크기가 1500을 넘어가면 안 된다.
-    - → 실제 lan 카드는 ethernet header와 trailer(fcs; crc)를 합하면 1518이다.
-    - wireshark는 fcs(trailer)를 표시하지 않고 있기 때문에 오류 검출을 제외하고 1514byte가 된다.
-- MSS(Maximum Segmentation Size)
+![1797050276606](image/network_security/1797050276606.png)
+- Fragment 2를 다시 나눠도 마지막 조각이 아니므로 2.2의 MF는 1로 유지된다.
 
 
-##### MSS(Maximum Segment Size)
+##### `ip_frag_source.pcapng` 단편화 패킷 분석
 
-<table>
-    <tbody>
-        <tr><td align="center"><b>Kind: 2</b><br>00000010</td><td align="center"><b>Length: 4</b><br>00000100</td><td align="center" width="300"><b>Maximum segment size</b></td></tr>
-        <tr><td align="center">1 byte</td><td align="center">1 byte</td><td align="center">2 bytes</td></tr>
-    </tbody>
-</table>
+`ip_frag_source.pcapng`(총 6개 패킷, `10.10.0.3` ↔ `192.168.0.128`)는 원본 3,508B 크기의 ICMP Echo Request/Reply가 각각 3개 조각으로 단편화된 실측 사례이다.
+
+| 패킷 번호 | 방향 및 역할 | IP ID | Frame Length | IP Total Length | IP Data | Fragment Offset | MF | 비고 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `#1` | `10.10.0.3 → 192.168.0.128` (Request 1/3) | `0x7474` (`29812`) | `1514B` | `1500B` | `1480B` | `0` | `1` | 첫 조각 |
+| `#2` | `10.10.0.3 → 192.168.0.128` (Request 2/3) | `0x7474` (`29812`) | `1514B` | `1500B` | `1480B` | `1480` | `1` | 중간 조각 |
+| `#3` | `10.10.0.3 → 192.168.0.128` (Request 3/3) | `0x7474` (`29812`) | `582B` | `568B` | `548B` | `2960` | `0` | `[Reassembled in #3]` (`1480+1480+548=3508B`) |
+| `#4`~`#6` | `192.168.0.128 → 10.10.0.3` (Reply 1~3/3) | `0x07f8` (`2040`) | `1514` / `1514` / `582B` | `1500B` / `1500B` / `568B` | `1480B` / `1480B` / `548B` | `0` / `1480` / `2960` | `1` / `1` / `0` | `[Reassembled in #6]` |
+
+- Wireshark 단편화 판별 요령<br>
+    1. 동일한 Identification 값 확인
+        - 1~3패킷의 Identification이 동일하다. → 원래 id는 고유해야 한다. 이는 단편화가 되어 있거나 이상하다는 것을 의미한다.
+    2. Fragment Offset이 일정 배수로 증가하는지(잘려졌을 때 데이터의 상대적 시작위치) 확인한다.<br>
+        - 첫 번째 offset: 0     More Fragments: Set
+        - 두 번째 offset: 1480  More Fragments: Set
+        - 세 번째 offset: 2960  More Fragments: Not set
+    3. MF 비트가 1 → 1 → 0으로 마무리되는지 확인.
+- 4 ~ 6: 3계층에서 단편화 되었다. 
+
+##### 핵심 4대 크기 비교(`1460`·`1500`·`1514`·`1518`)
+
+Ethernet v2 환경에서 TCP 세그먼트가 캡슐화될 때 계층별로 형성되는 4가지 대표 크기는 반드시 구분해 두어야 한다.
+
+| 크기 | 명칭 | 구성 내역 |
+| --- | --- | --- |
+| `1460B` | `MSS` (Maximum Segment Size) | TCP 헤더(`20B`)를 제외한 순수 4계층 페이로드(Stream) 최대 크기 (OS가 동적으로 결정) |
+| `1500B` | `MTU` (Maximum Transfer Unit) | IP 헤더(`20B`) + TCP 헤더(`20B`) + Payload(`1460B`) |
+| `1514B` | Wireshark Frame `Length` | Ethernet 헤더(`14B`) + MTU(`1500B`) (`FCS`(trailer) `4B` 미표시) |
+| `1518B` | 실제 전송 Ethernet 프레임 크기 | Ethernet 헤더(`14B`) + MTU(`1500B`) + `FCS`(`4B`) |
+
+#### MSS(Maximum Segment Size)
+
+![1797052252319](image/network_security/1797052252319.png)
 
 - 목적지에서 수신할 수 있는 세그먼트 데이터 부분의 최대 크기
 - 16비트이므로 최대 65535바이트의 값을 가질 수 있음
-- 수신 호스트에 의해 결정되며 하위 계층의 MTU값에 의해 결정
 - TCP의 연결 성립과정, SYN Flag와 함께 사용해 상대 시스템의 MSS를 파악된 이 후의 세그먼트에서는 사용 안 됨
-
-TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
-
 - MSS = MTU − IP Header(최소 20 Byte) − TCP Header(최소 20 Byte)
 - Ethernet: Ethernet Header(14) + [IP Header(20) + TCP Header(20) + Payload(1460)] + FCS(4) → MTU 1500, MSS 1460
-- 운영체제가 MSS를 확정한다.
+- 수신 호스트에 의해 결정되며 하위 계층의 MTU값에 의해 결정
+- MTU는 정해져 있지만, MSS 사이즈는 고정되어 있지 않다. 3, 4계층에 따라 달라지며, 운영체제가 MSS를 확정한다.
+- MSS는 4계층, MTU는 3계층
 
-- TCP header: 40byte, IP header: 20byte일 때 최적의 MSS는?<br>
-    1500 - (40 + 20) = 1440
-- MTU는 정해져 있지만, MSS 사이즈는 고정되어 있지 않다. 3, 4계층에 따라 달라진다.
+##### L3 vs L4 재조립 효율 비교와 최적 `MSS` 계산
+
+- 4계층 단편화를 유도하는 이유: 단편화보다 목적지에서의 재조립(Reassembly)에 훨씬 많은 시간이 소요된다. 3계층(IP) 재조립은 `ID`·`Flags`·`Fragmentation Offset` 3가지를 모두 대조해야 하지만, 4계층(TCP) 재조립은 `Sequence Number(SN)` 하나만 연속적으로 묶으면 되므로 훨씬 빠르고 효율적이다.
+- 최적 `MSS` 계산 공식: `MTU`는 이더넷 기준 `1,500B`로 고정되어 있으나 `MSS`는 IP·TCP 헤더 크기에 따라 달라지는 가변값이다.
+    - `최적 MSS = MTU - IP 헤더 크기(20~60B) - TCP 헤더 크기(20~60B)`
+        - 최적의 MSS는 3계층에서 단편화를 하지 않게 하기 위한 세그먼트의 크기이다.
+    - 계산 예 1: `IP 헤더 20B`, `TCP 헤더 40B` → `1500 - (20 + 40) = 1,440B`
+    - 계산 예 2: `IP 헤더 40B`, `TCP 헤더 40B` → `1500 - (40 + 40) = 1,420B`
+- TCP header가 25바이트, IP header가 25바이트라면 최적의 MSS는 얼마인가?
+    - MTU는 1500, IP는 25, TCP는 25 → 1500 − 25 − 25 = 1450
+    - 최적의 MSS 사이즈는 1450이다.
+    - 이렇게 되면 3계층에서 단편화를 하지 않아도 된다.
 
 ##### [참고] netsh 명령어
 
-로컬 또는 원격 구성의 네트워크 설정을 변경하는 마이크로소프트 유틸리티이다(관리자 권한으로 실행).
+netsh 명령어는 로컬 또는 원격 구성의 네트워크 설정을 변경하는 마이크로소프트 유틸리티이다(관리자 권한으로 실행). 고속 랜카드·광케이블 환경에서는 기본 이더넷 `MTU(1,500B)`보다 큰 점보 프레임(Jumbo Frame)으로 MTU를 증량할 수 있으며, MTU가 커지면 MSS도 함께 커진다. 점보 프레임은 최대 약 9000바이트의 데이터를 전송할 수 있는 이더넷 프레임이다.
 
+**변경 수단**
+1. `netsh` 명령어    
     ```
     C:\>netsh interface show interface
     C:\>netsh interface ipv4 show global
@@ -1850,31 +1857,29 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     * MTU 설정 변경 ("6"은 show interfaces의 색인 번호)
     C:\>netsh interface ipv4 set subinterface "6" mtu=9000 store=persistent
     ```
-
+    ![1796867576761](image/network_security/1796867576761.png)
+    - 조회: `netsh interface ipv4 show interfaces` (`interfaces` 끝에 `s` 필수; 출력 컬럼: `색인`, `메트릭`, `MTU`, `상태`, `이름`. 물리/가상 NIC는 `1500`, `Loopback Pseudo-Interface 1`은 논리적 인터페이스라 `4294967295`로 표시되므로 고려 불필요)
+    - 변경 예시(실습 미적용): `netsh interface ipv4 set subinterface "6" mtu=9000 store=persistent` (`"6"`은 대상 NIC 색인 번호, `store=persistent`는 영구 저장)
+2. 레지스트리 편집기
+3. NIC 고급 속성(`점보 프레임`)
+    - NIC 속성 확인: `ncpa.cpl` → `이더넷` 우클릭 → `속성` → `구성` → `고급` 탭 → `점보 프레임` (기본값 `사용 안 함`, 선택지 `4088 Bytes` · `9014 Bytes`). 
+        - MTU 사이즈를 직렬화할 수 있다. 
     - 어댑터 속성 → 고급 → 점보 패킷(4088/9014바이트)에서도 설정할 수 있다.
 
-![1796867576761](image/network_security/1796867576761.png)
+**실무 핵심 주의사항**
 
-- MSS는 사이즈를 조절할 수 없지만, MTU 사이즈를 조절할 수 있다.
-    - 늘리는 방법: netsh, 안 되면 레지스트리 편집기. 이를 통해 LAN 카드가 한 번에 내보내는 데이터양을 늘릴 수 있다.
-- 점보 프레임: MTU 사이즈를 변경, 증량시킨 프레임을 의미한다.
-    - 표준 이더넷 프레임은 최대 약 1500바이트의 데이터를 전송할 수 있으며 점보 프레임은 최대 약 9000바이트의 데이터를 전송할 수 있는 이더넷 프레임이다. 
-    - 표준 이더넷의 최대 전송 단위(MTU)인 1,500바이트보다 큰 데이터 프레임을 한 번에 전송해 네트워크 효율과 속도를 높이는 기술이다.
-    - 실행 > ncpa.cpl > 이더넷 > 고급 > 점보 프레임: MTU 사이즈를 직렬화할 수 있다. 
-    - 내 컴퓨터에서 증량해도 중간에 있는 장비들의 MTU 사이즈가 작으면 다시 단편화 해서 보내라고 메시지를 보낸다. 오히려 MTU사이즈를 늘리려다 더 느려질 수 있다. 그래서 Gateway의 MTU사이즈를 우선 늘린 뒤, PC의 MTU 사이즈를 늘리거나 모든 장비의 크기를 동일하게 늘려야 한다.
+내 PC의 MTU만 9,000B로 늘려도 경로상의 모든 중계 장비(스위치·라우터) MTU가 동일하게 9,000B 이상이 아니면 효과가 없다. L2 스위치는 단편화를 못 하며, MTU가 작은 라우터를 만나면 송신자에게 재단편화를 요청하는 메시지가 돌아와 오히려 통신 속도가 더 느려진다. 따라서 사내망 전체 장비의 MTU를 먼저 통일한 뒤 PC에 적용해야 한다.
 
-#### ❹ TTL(Time To Live)
+#### TTL(Time To Live)
 
-- 패킷 수명을 제한하기 위해 데이터그램이 통과하는 최대 홉(hop) 수를 지정한다.
-    - 게이트웨이(라우터)와 게이트웨이(라우터)의 사이를 **홉(hop)**이라고 한다.
-        - TTL=3인 경우, 로컬 게이트웨이까지는 TTL이 바뀌지 않는다. 그 이후 라우터와 같은 전송 장비를 통과할 때마다 TTL 값이 1씩 감소한다.
-        - TTL=3인 경우 홉을 3번 갔는데도 목적지를 못 가면 0이 되는 순간 그냥 버려진다. 즉, **TTL은 목적지까지 가기 위한 최대 홉수를 의미**한다.
-    - ttl은 목적지까지 가는 데 거쳐 가는 최대 홉 수를 의미한다. → 하나의 홉을 지날 때마다 TTL값이 하나씩 줄어든다.
-    - TTL이 너무 작으면 목적지에 가기 전에 중간에 패킷이 아사할(버려질) 수 있고, 너무 크면 목적지를 찾아서 헤매는 루핑현상이 나타날 수 있다.
-- TTL이 0이 되면 라우터에서 폐기해, 불필요한 패킷이 네트워크에 방치되는 것을 방지한다.
-    - 예) TTL=3으로 출발 → 3 → 2 → 1 → 0이 되는 라우터에서 폐기
+`TTL` (Time To Live, 8 bits): 패킷의 수명을 제한하기 위해 데이터그램이 통과할 수 있는 최대 **홉(Hop: 라우터와 라우터 사이의 구간)** 수를 지정한다.
+
+- 동작 원리: 송신 OS가 IP 헤더에 초기 TTL(예: `3`)을 담아 보내면 로컬 게이트웨이까지는 TTL이 바뀌지 않는다. 그 이후 라우터를 하나 통과할 때마다 TTL 값이 1씩 감소(`3 → 2 → 1 → 0`)한다. `TTL = 0`이 되면 해당 라우터에서 즉시 폐기한다. 즉, **TTL은 목적지까지 가기 위한 최대 홉수를 의미**한다.
+- 필요성: TTL이 없거나 지나치게 크면(예: `1000`) 목적지 장애 시 패킷이 망 내부를 무한히 떠도는 루핑(Looping) 현상이 발생하고, 반대로 너무 작으면 목적지에 도달하기 전 중간에서 폐기된다.
+
+![1797058849361](image/network_security/1797058849361.png)
+
 - OS 종류와 버전에 따라 기본 TTL 값이 다르다.
-
     | OS/Version | TCP TTL | UDP TTL |
     | --- | --- | --- |
     | Linux | 64 | 64 |
@@ -1883,15 +1888,16 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     | Windows Server 2008 | 128 | 128 |
     | Windows 10 | 64 | 64 |
 
-- **TTL 값 변경**
-    - 레지스트리: `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`
-        - Name: `DefaultTTL` / Type: `REG_DWORD` / Valid Range: 1-255
-    - netsh: `netsh interface ipv4 set global defaultcurhoplimit=64`
+##### TTL 변경 방법
 
-#### ❺ Header checksum
+- 레지스트리 편집기: `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters`
+        - Name: `DefaultTTL` / Type: `REG_DWORD` / Valid Range: `1-255`
+- `netsh` 명령어: `netsh interface ipv4 set global defaultcurhoplimit=64` (확인: `netsh interface ipv4 show global`)
+        
+#### Header checksum
 
 - 헤더의 오류를 검증하기 위해 사용한다.
-- Version 필드부터 목적지 IP 필드까지(Checksum 필드 제외) 16비트씩 모두 더한다.
+- 계산 방식은 Version 필드부터 목적지 IP 필드까지(Checksum 필드 제외) 16비트씩 모두 더한다.
 - 예) Src `10.40.219.42` → Dst `10.40.201.225`
 
     ```
@@ -1909,7 +1915,9 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
     1의 보수      : 1011 0011 0001 1001 = B319  ← Header Checksum 0xb319
     ```
 
-### 6) ICMP(Internet Control Message Protocol)
+### 6. ICMP(Internet Control Message Protocol)
+
+#### ICMP 등장 배경
 
 - IP Protocol은 송신 시스템과 수신 시스템 사이에서 패킷을 최적의 경로로 전달하는 것이 주된 목적이다.
 - IP Protocol은 신뢰성이 없는 비연결형 프로토콜이다.
@@ -1917,31 +1925,36 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 &nbsp;&nbsp;&nbsp;&nbsp; → ICMP가 IP의 단점을 보완한다.
 
-- ICMP는 IP를 도와주기 위해 사용한다. ICMP는 IP의 헤더를 조작하며 사용할 수 있다. 
+- 인프라 담당자가 상위 애플리케이션 없이 사내망만 먼저 구축한 상태에서도 3계층 단에서 통신 가능 여부와 장애 원인을 진단할 수 있도록 IP를 보완(Support)하는 프로토콜이 `ICMP`(Internet Control Message Protocol)이다.
 
-![1796869581649](image/network_security/1796869581649.png)
+![1797060254613](image/network_security/1797060254613.png)
+
+#### IP 기생(캡슐화) 구조
 
 - ICMP는 IP 몸에 기생한다.
-    - 데이터 부분에 ICMP를 데려간다.
-    - `ping 192.168.200.254`
-        - 192.168.200.254: 기본 게이트 웨이 주소<br>
-    ![1796870236692](image/network_security/1796870236692.png)
+    - ICMP는 독립 전송되지 않고 항상 IP 헤더의 데이터 영역(`Frame Header | IP Header | ICMP Message | Trailer`)에 들어가 IP 몸에 기생한다.
 
-- `ping -l 100 192.168.200.254`
-    - 데이터 사이즈를 조절하며 테스트할 수 있다.<br>
+##### Wireshark 실시간 캡처 기반 `ping`·단편화(`-l`, `-f`)·`tracert`·TTL(`-i`) 분석
+
+Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터 `icmp` 또는 `ip.addr==192.168.200.254`)와 Windows CMD(`ipconfig`로 확인한 PC `192.168.200.131`, 게이트웨이 `192.168.200.254`)를 병행하여 IP 헤더 조작과 응답을 검증했다.
+
+1. 기본 `ping 192.168.200.254`: 32B 데이터 4회 왕복(`Echo Request` 4개 + `Echo Reply` 4개 = 8패킷, `Type 8/0` ↔ `Type 0/0`, `Data 32 bytes`, 응답 `TTL=64`).
+    - 실제로 Wireshark에서 `ping` 패킷을 열면 3계층 프로토콜임에도 `Ethernet II → IPv4 → ICMP` 3단으로 표시된다.<br>
+    ![1796870236692](image/network_security/1796870236692.png)
+2. 데이터 크기 지정 `ping -l 100 192.168.200.254` 및 `ping -l 4000 192.168.200.254`:<br>
     ![1796870413197](image/network_security/1796870413197.png)
-- `ping -f 192.168.200.254`
-    -  패킷에 조각화 안 함 플래그를 설정(IPv4에만 해당)한다.
-- `ping -?`
-    - 도움말
-- `tracert`
-    - `ping`의 확장이다.
-    - <br>![1796871346485](image/network_security/1796871346485.png)
-        - echo request/reply에 대한 rtt이다.
-        - 구글의 dns까지 가기 위해 15hop을 거친다.
-- `ping -i 7 100.81.1.1`
-    - TTL 값을 7로 변경한다.
-    - <br>![1796871649292](image/network_security/1796871649292.png)
+    - `-l 100`: `Data (100 bytes)`, 전체 패킷 길이 `142B`. 실제 앱 없이 원하는 용량의 전송 가능 여부를 가짜 데이터로 테스트할 때 사용.
+    - `-l 4000` (MTU 1,500B 초과): 필터를 `ip.addr==192.168.200.254`로 넓혀 보면 요청·응답 각각 3조각(`IPv4 1514B` + `IPv4 1514B` + `ICMP 1082B`)으로 분할·재조립됨을 확인. 단편화는 ICMP가 아니라 3계층 IP가 수행한다.
+3. 단편화 금지 `ping -f 192.168.200.254` 및 `ping -l 4000 -f 192.168.200.254`:
+    - IPv4 `Flags (3 bits)` 구성: 1번째 비트 `Reserved bit(0)`, 2번째 비트 `Don't fragment(DF)`(`-f` 옵션 시 `1` 마킹, `0x02`), 3번째 비트 `More fragments(MF)`.
+    - `-l 4000 -f` 실행 시 `패킷 조각화가 필요하지만 DF가 설정되어 있습니다.` 메시지와 함께 100% 손실 발생. 점보 프레임 환경 구축 후 단편화 없이 큰 프레임이 통과하는지 검증하는 용도로 활용한다.
+    - IPv4에만 해당
+4. 경로 추적 `tracert 8.8.8.8`과 TTL 조작 `ping -i 7 8.8.8.8`:<br>
+    ![1796871346485](image/network_security/1796871346485.png)
+    - `tracert`는 `ping`의 확장 명령으로 목적지까지 거치는 모든 게이트웨이(라우터) IP, 홉 수(내 PC → `8.8.8.8` 총 15홉, 7번째 홉 `100.81.1.1`), 각 구간별 3회 왕복 응답 시간(RTT)을 확인해 지연 구간을 찾는 데 사용한다.
+    - `ping -i 7 8.8.8.8`: IP 헤더의 `Time to Live`를 강제로 `7`로 지정해 전송하면 7번째 게이트웨이(`100.81.1.1`)에서 TTL이 `0`이 되어 폐기되고, 목적지(`8.8.8.8`)가 아닌 7번째 게이트웨이가 `Type 11, Code 0 (Time-to-live exceeded in transit)` 오류 메시지를 회신한다(CMD: `100.81.1.1의 응답: 전송하는 동안 TTL이 만료되었습니다.`).
+5. 도움말: `ping -?`
+- 핵심 결론: `ICMP`는 IP 헤더 필드(데이터 크기, `DF` 플래그, `TTL` 등)를 직접 수정·조작해가며 목적지 도달 여부와 장애 구간을 진단하는 프로토콜이다.
 
 #### ❶ ICMP 메시지 종류
 
@@ -1953,50 +1966,43 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 
 #### ❷ ICMP Header
 
-![1796877347373](image/network_security/1796877347373.png)
-- 총 8Byte로 구성된다: Type(8) / Code(8) / Checksum(16) / Rest of the header(32) + Data section
+![1797060150608](image/network_security/1797060150608.png)
+
+- 총 8Byte로 구성된다.
 - Type: ICMP의 업무, 즉 어떤 용도로 사용되는 ICMP인지 나타낸다.
 - Code: ICMP Type의 세부 내용을 나타내며, Type과 조합해 ICMP 메시지의 목적과 용도를 나타낸다.
 - Checksum: ICMP 메시지의 이상 유무를 판단한다.
-- window는 32bit 사이즈로 쓰레기 값을 보내서 테스트한다.
+- 테스트용 더미(가짜) 데이터 기본 크기: Windows `32B`, Linux `64B`
 
 #### ❸ ICMP Code
 
 <table>
     <thead>
-        <tr><th>Type</th><th>Code</th><th>Description</th><th>Query</th><th>Error</th></tr>
+        <tr><th>Type</th><th>Code</th><th>Description</th><th>의미 및 발생 주체</th><th>Query</th><th>Error</th></tr>
     </thead>
     <tbody>
-        <tr><td align="center">0</td><td align="center">0</td><td>Echo Reply (ping reply)</td><td align="center">*</td><td></td></tr>
-        <tr><td align="center" rowspan="7">3</td><td></td><td>Destination unreachable</td><td></td><td></td></tr>
-        <tr><td align="center">0</td><td>Network unreachable<br>– 지정된 Network이 없을 경우 라우터가 생성</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">1</td><td>Host unreachable<br>– 마지막 라우터가 호스트와 통신 불가</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">2</td><td>Protocol unreachable<br>– 목적지 호스트가 생성하며 IP 헤더의 프로토콜 필드로 식별된 상위 프로토콜을 사용할 수 없을 경우</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">3</td><td>Port unreachable<br>– 목적지 호스트가 생성</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">4</td><td>Fragmentation needed for DF = 1<br>– MTU크기보다 데이터그램이 커서 전달할 수 없을 경우 라우터에서 생성</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">5</td><td>Source Route Failed</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">4</td><td align="center">0</td><td>Source quench</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center" rowspan="5">5</td><td></td><td>Redirect</td><td></td><td></td></tr>
-        <tr><td align="center">0</td><td>Redirect for network</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">1</td><td>Redirect for host</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">2</td><td>Redirect for type of service and network</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">3</td><td>Redirect for type of service and host</td><td></td><td align="center">*</td></tr>
-        <tr><td align="center">8</td><td align="center">0</td><td>Echo request (ping 요청)</td><td align="center">*</td><td></td></tr>
-        <tr><td align="center">9</td><td align="center">0</td><td>Router advertisement</td><td align="center">*</td><td></td></tr>
-        <tr><td align="center">10</td><td align="center">0</td><td>Router solicitation</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">0</td><td align="center">0</td><td>Echo Reply (ping reply)</td><td>ping 응답</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center" rowspan="7">3</td><td></td><td>Destination unreachable</td><td>목적지 도착 불가 (대분류). 라우터가 패킷을 라우팅할 수 없거나 호스트가 전달할 수 없을 때, 이를 판단한 라우터·호스트가 패킷을 폐기하고 출발지 호스트에 알린다.</td><td></td><td></td></tr>
+        <tr><td align="center">0</td><td>Network unreachable</td><td>라우팅 테이블에 목적지 네트워크 없음 (라우터 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">1</td><td>Host unreachable</td><td>마지막 라우터가 목적지 호스트와 통신 불가</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">2</td><td>Protocol unreachable</td><td>IP 헤더 Protocol 필드의 상위 프로토콜 사용 불가 (목적지 호스트 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">3</td><td>Port unreachable</td><td>목적지 포트 닫힘 (목적지 호스트 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">4</td><td>Fragmentation needed for DF = 1</td><td>MTU보다 큰데 DF=1이라 단편화 불가 (라우터 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">5</td><td>Source Route Failed</td><td>소스 라우팅(경로 직접 지정) 실패</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">4</td><td align="center">0</td><td>Source quench</td><td>발신지 억제. 링크 혼잡으로 패킷이 폐기됐음을 송신자에게 알린다. 혼잡 상황만 알릴 뿐 원인은 주지 않으며, 수신 시스템 자체가 혼잡을 유발했다고 단정할 수는 없다. (현재는 폐기됨)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center" rowspan="5">5</td><td></td><td>Redirect</td><td>재지정 (대분류). 특정 목적지에 대해 더 나은 경로를 가진 다른 라우터가 있음을 알린다.</td><td></td><td></td></tr>
+        <tr><td align="center">0</td><td>Redirect for network</td><td>해당 네트워크에 대한 더 나은 경로 안내 (라우터 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">1</td><td>Redirect for host</td><td>해당 호스트에 대한 더 나은 경로 안내 (라우터 생성)</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">2</td><td>Redirect for type of service and network</td><td>ToS 기준 네트워크 경로 재지정</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">3</td><td>Redirect for type of service and host</td><td>ToS 기준 호스트 경로 재지정</td><td></td><td align="center">*</td></tr>
+        <tr><td align="center">8</td><td align="center">0</td><td>Echo request</td><td>ping 요청</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">9</td><td align="center">0</td><td>Router advertisement</td><td>라우터가 자신의 존재를 호스트에게 광고</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">10</td><td align="center">0</td><td>Router solicitation</td><td>호스트가 라우터를 탐색·요청</td><td align="center">*</td><td></td></tr>
+        <tr><td align="center">11</td><td align="center">0</td><td>Time exceeded</td><td>전송 도중 TTL 만료로 패킷이 폐기되었음을 알린다.</td><td></td><td align="center">*</td></tr>
     </tbody>
 </table>
 
-##### 에러 보고 메시지
-
-| Type | 메시지 | 설명 |
-| --- | --- | --- |
-| 3 | Destination Unreachable (목적지 도착 불가) | 라우터가 패킷을 라우팅할 수 없거나 호스트가 패킷을 전달할 수 없을 때, 이를 판단한 라우터나 호스트가 패킷을 폐기하고 출발지 호스트에 '목적지 도착 불가' 메시지를 전달한다. |
-| 4 | Source Quench (발신지 억제) | 송신자에게 링크 혼잡으로 패킷이 폐기되었음을 알린다. 혼잡 상황만 알려줄 뿐 원인은 제공하지 않는다. 발신지 억제 메시지를 수신한 시스템 자체에 혼잡을 유발했다고 단정할 수는 없다. |
-| 5 | Redirection (재지정) | 특정 목적지에 대해 더 나은 경로를 가진 다른 라우터가 있음을 알린다. |
-| 11 | Time exceeded (시간 초과) | TTL 만료로 패킷이 폐기되었음을 알린다. |
-
-### 7) LAN과 Ethernet Frame
+### 7. LAN
 
 #### LAN 분류
 
@@ -2024,44 +2030,50 @@ TCP상에서 전송할 수 있는 사용자 데이터의 최대 크기이다.
 4. CRC 값에 이상이 없으면 상위 계층으로 데이터를 보내고, 이상이 있으면 폐기한다.
 5. 콜리전으로 전송하지 못한 경우 Back-off 알고리즘에 따라 랜덤한 시간이 지난 후 다시 전송을 시도한다.
 
-- 흐름: 송신 요구 → 회선 체크(채널 사용 중이면 대기) → 송신 개시 → 충돌 발생 시 전 노드에 충돌 발생 전달 → 대기 → 회선 체크로 복귀 / 충돌이 없으면 송신 종료
+![1797063194466](image/network_security/1797063194466.png)
 
-#### Ethernet Frame
+![1797063317121](image/network_security/1797063317121.png)
+
+### 8. Ethernet Frame
+
+2계층 데이터 단위인 프레임은 LAN 규격과 랜카드에 따라 형식이 달라지며, 이더넷 망에서는 두 가지 유형이 함께 나타난다.
 
 ##### Ethernet Frame(DIX 2.0)
 
-![1796877877313](image/network_security/1796877877313.png)
-- 최소 프레임 64바이트, 최대 프레임 1518바이트이다(Preamble 제외).
+![1797062329045](image/network_security/1797062329045.png)
 
 ![1796878114034](image/network_security/1796878114034.png)
 
 ##### IEEE 802.3 & IEEE 802.2
 
-![1796877960120](image/network_security/1796877960120.png)
+![1797062390948](image/network_security/1797062390948.png)
+
 ![1796878042995](image/network_security/1796878042995.png)
 
-##### Ethernet Frame(DIX 2.0)과 IEEE 802.3의 차이점
+##### Ethernet Frame(DIX 2.0)과 IEEE 802.3 비교
 
-(LAN 구간에서) frame생성할 수 있는 자: PC, 스위치가 만들 수 있다. PC(서버나 클라이언트)에서 frame을 생성할 때 Ethernet 2를 쓰고, 스위치같은 장비가 frame을 만들 때 IEEE 802.3을 이용한다. Ethernet 2는 host가 생성하고, IEEE 802.3은 스위치 같은 2계층 장비가 생성한다.
+| 구분 | `Ethernet II` (DIX 2.0) | `IEEE 802.3 & IEEE 802.2` |
+| --- | --- | --- |
+| 필드 구조 | `Preamble(8) \| Dst MAC(6) \| Src MAC(6) \| Type(2) \| DATA(46~1500) \| FCS(4)` | `Preamble(7) \| SFD(1) \| Dst MAC(6) \| Src MAC(6) \| Length(2) \| 802.2 LLC(4) \| DATA(42~1497) \| FCS(4)` |
+| 핵심 차이 | 3계층 프로토콜을 지정하는 `Type`(SAP) 사용 | `Type` 대신 `Length` + `802.2 Header(LLC)` 사용 (IEEE는 L2를 `LLC 802.2`와 `MAC 802.3`으로 분리) |
+| Wireshark 실물 (`ethernetframe.pcapng`) | `#1 VRRP` (`224.0.0.18` 멀티캐스트): `Ethernet II`, `Type: IPv4 (0x0800)` | `#2 STP`: `IEEE 802.3 Ethernet`, `Length: 39` → `Logical-Link Control` → `Spanning Tree Protocol` |
+| 생성 주체 구분 (관제 관점) | 호스트(PC·클라이언트·서버 등 7계층 단말)가 생성 | 스위치 등 2계층 네트워크 장비가 생성 |
 
 LAN구간에는 스위치나 허브가 올 수 있다.
 
-### 8) ARP(Address Resolution Protocol) Header
+### 9. ARP(Address Resolution Protocol) Header
 
-![1796878610180](image/network_security/1796878610180.png)
+![1797063941338](image/network_security/1797063941338.png)
 
-- Ethernet Frame의 Type 값이 `0x0806`이면 ARP 패킷이다. ARP 데이터는 28 bytes이다.
-
-| 필드 | 설명 |
-| --- | --- |
-| Hardware Type | Ethernet = `0x0001` |
-| Protocol Type | IPv4 = `0x0800` |
-| Hardware length / Protocol length | `0x06` / `0x04` |
-| Operation | Request = 1, Reply = 2 |
-| Sender hardware address | 송신지 MAC (Ethernet 6 bytes) |
-| Sender protocol address | 송신지 IP (4 bytes) |
-| Target hardware address | 수신지 MAC (Request에서는 채우지 않음 → `0x000000000000`) |
-| Target protocol address | 수신지 IP (4 bytes) |
+- ARP(Address Resolution Protocol)는 IP 주소를 기반으로 상대방의 MAC 주소를 찾는 프로토콜(3계층 프로토콜로서 2계층 헤더와 함께 캡슐화됨)이다.
+- Ethernet II의 SAP = `Type` 필드: 2계층 `Type` 필드에는 오직 3계층 프로토콜만 들어가며(TCP·UDP 같은 4계층은 표기 불가), `Type = 0x0806`이 ARP를 의미한다. ARP 데이터는 28 bytes이다.
+- `arp_resolution.pcapng` 실물 대조:
+    - `#1 ARP Request`: L2 Dst MAC = `ff:ff:ff:ff:ff:ff`(Broadcast), `Type: ARP (0x0806)`, `Opcode: request (1)`(`0x0001`), Sender `192.168.0.114` (`00:16:ce:6e:8b:24`), Target IP `192.168.0.1`, Target MAC `00:00:00:00:00:00`(모르므로 00으로 비워 요청), `Length: 42`.<br>
+    ![1796879092894](image/network_security/1796879092894.png)
+    - `#2 ARP Reply`: L2 Dst MAC = `00:16:ce:6e:8b:24`(Unicast), `Type: ARP (0x0806)`, `Opcode: reply (2)`(`0x0002`), 송수신자 반전(Sender `192.168.0.1` / `00:13:46:0b:22:ba` → Target `192.168.0.114`), `Length: 46`.<br>
+    ![1796879113310](image/network_security/1796879113310.png)
+        - 1번이 114번에게 unicast 방식으로 reply
+    - 판별 요령: 패킷 내부를 열기 전에도 L2 목적지가 `ff:ff:ff:ff:ff:ff`(Broadcast)면 Request, 특정 MAC(Unicast)이면 Reply일 가능성이 높다.
 
 #### ARP Request / Reply 동작
 
@@ -2083,11 +2095,6 @@ LAN구간에는 스위치나 허브가 올 수 있다.
     | ❷ ARP Reply | Server가 수MAC `1111.1111.1111`, 송MAC `2222.2222.2222`, ARP Header 송신지 `2222.2222.2222/192.168.1.20`, 수신지 `1111.1111.1111/192.168.1.10`으로 유니캐스트 응답한다. |
     | ❸ | Client의 ARP Cache Table에 `192.168.1.20 2222.2222.2222`가 등록되고, 비어 있던 수MAC을 채워 데이터를 전송한다. |
 
-![1796879092894](image/network_security/1796879092894.png)
-114번이 1번에게 request
-
-![1796879113310](image/network_security/1796879113310.png)
-1번이 114번에게 unicast 방식으로 reply
 
 ![1796879177489](image/network_security/1796879177489.png)
 - 1.10이 1.20
