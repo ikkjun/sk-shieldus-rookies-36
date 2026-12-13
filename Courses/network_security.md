@@ -2177,7 +2177,7 @@ Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222
 
 ### Wireshark
 
-Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공격 관점에서는 스니퍼(Sniffer)입니다. 패킷 수집을 위해서는 먼저 랜카드(NIC)를 일반 모드(내 주소가 아니면 폐기)에서 무차별 모드(Promiscuous Mode: 모든 도달 패킷을 CPU로 전달)로 전환해야 한다(Unix/Linux: ifconfig eth0 promisc, Windows: npcap 설치).
+Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공격 관점에서는 스니퍼(Sniffer)다. 패킷 수집을 위해서는 먼저 랜카드(NIC)를 일반 모드(내 주소가 아니면 폐기)에서 무차별 모드(Promiscuous Mode: 모든 도달 패킷을 CPU로 전달)로 전환해야 한다(Unix/Linux: ifconfig eth0 promisc, Windows: npcap 설치).
 
 #### Wireshark `http_google` 실습
 
@@ -2245,13 +2245,13 @@ Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공�
 - 다른 PC의 트래픽을 보려면 별도의 구성이 필요하다.
 - 관제범위를 합법적으로 넓히기 위한 세 가지 방법: 포트 미러링, 허빙 아웃, 탭 사용
 
-##### 포트 미러링(`Port Mirroring` / `SPAN`)
+##### 포트 미러링(`Port Mirroring` / `SPAN`)
 
 ![1797081396313](image/network_security/1797081396313.png)
 
 - 동작 원리 및 구성 예시: 관제 대상(Target) 포트의 송·수신(`In/Out`) 패킷을 스위치에서 복사해 관제사 포트로 전달.
     - 스위치의 SPAN/RSPAN으로 복사된 트래픽을 수집한다.
-Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1 destination interface Fa0/8` / 확인 `SW1#show monitor`
+Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1 destination interface Fa0/8` / 확인 `SW1#show monitor`
 - 실무·보안관제 특징: 실무에서 매우 자주 쓰는 용어이나, 관제사가 직접 설정할 수 없고 스위치 담당자에게 요청·협의해야 한다.
 
 - **SPAN(Switched Port Analyzer)**: 한 스위치 안에서 Source 포트의 트래픽을 Destination 포트로 복사한다.<br>
@@ -2280,12 +2280,12 @@ Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1
     - 감시 대상 PC와 스위치 사이에 허브를 끼워 넣고, 그 허브에 분석 PC를 연결한다.
 - 실무·보안관제 특징: 편법적 방식이라 실무 거의 미사용. 보안이 철저한 기업은 임의 허브 연결 탐지 시 해당 포트를 강제 폐쇄한다.
 
-##### 탭 사용(`Tapping` / `TAP`)
+##### 탭 사용(`Tapping` / `TAP`)
 
 ![1797081562077](image/network_security/1797081562077.png)
 
 - 동작 원리 및 구성 예시: `TAP`(Test Access Ports): 통신 중단·영향 없이 양방향 패킷을 복사하는 전용 H/W 장비.
-휴대용(3포트 `Aggregated Tap`: A↔B TX/RX를 모니터 포트 1개로 통합) / 고정형(12·24포트 `Aggregation TAP`: 스위치–라우터 길목 상시 설치)
+휴대용(3포트 `Aggregated Tap`: A↔B TX/RX를 모니터 포트 1개로 통합) / 고정형(12·24포트 `Aggregation TAP`: 스위치–라우터 길목 상시 설치)
     - 회선에 설치한 TAP 장비로 복사된 트래픽을 수집한다.
 - 실무·보안관제 특징: 실무 보안관제 주력 방식. 스위치 담당자 협조 불필요. 장비 장애 시에도 원본 통신이 끊기지 않도록 내부 이중 회로 설계(고가 장비)
 
@@ -2307,27 +2307,27 @@ Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1
 
 #### 캡처 필터(Capture Filter) 실습 (Wireshark v5.0.0)
 
-- 시작 화면의 스파크라인(Sparkline)으로 활성 랜카드(`이더넷`, `Wi-Fi`)를 식별한다.
-- `캡처 → 캡처 필터`에서 `+`로 북마크(예: 이름 `Gildong`, 표현식 `tcp`)를 등록할 수 있으나, 5.0.0 환경에서 북마크 선택만으로 필터가 미적용되는 경우가 있어 인터페이스(`이더넷`) 선택 후 `...using this filter:` 입력창에 직접 `tcp`를 입력하고 `Enter`로 수집을 시작한다.
+- 시작 화면의 스파크라인(Sparkline)으로 활성 랜카드(`이더넷`, `Wi-Fi`)를 식별한다.
+- `캡처 → 캡처 필터`에서 `+`로 북마크(예: 이름 `Gildong`, 표현식 `tcp`)를 등록할 수 있으나, 5.0.0 환경에서 북마크 선택만으로 필터가 미적용되는 경우가 있어 인터페이스(`이더넷`) 선택 후 `...using this filter:` 입력창에 직접 `tcp`를 입력하고 `Enter`로 수집을 시작한다.
     - 패킷이 캡처(수집)될 때 지정한다.
     - 지정된 표현식에 포함되거나 제외된 패킷만 캡처한다.
-- 실무 팁: 캡처 필터를 `tcp port 443`처럼 처음부터 좁게 잡으면 중요 패킷을 놓칠 수 있으므로, 캡처 필터는 넓게(`tcp` 등) 잡아 수집한 뒤 디스플레이 필터로 정밀 분석하는 것이 좋습니다.
-- 수집 후 `파일 → 지정한 패킷 내보내기...`로 별도 저장(예: `20261210_PM15.pcapng`).
+- 실무 팁: 캡처 필터를 `tcp port 443`처럼 처음부터 좁게 잡으면 중요 패킷을 놓칠 수 있으므로, 캡처 필터는 넓게(`tcp` 등) 잡아 수집한 뒤 디스플레이 필터로 정밀 분석하는 것이 좋다.
+- 수집 후 `파일 → 지정한 패킷 내보내기...`로 별도 저장(예: `20261210_PM15.pcapng`).
 
 ##### 가상 인터페이스 정체 확인
 
-`캡처 → 옵션(Ctrl+K)` → `입력` 탭 우하단 `인터페이스 관리...` → `인터페이스 설명`에서 `WAN Miniport`, `Hyper-V Virtual Ethernet Adapter`, `VMware Virtual Ethernet Adapter(VMnet1/8)`, `VirtualBox Host-Only`, 물리 `Realtek PCIe GbE Family Controller` 등을 구분한다.
+`캡처 → 옵션(Ctrl+K)` → `입력` 탭 우하단 `인터페이스 관리...` → `인터페이스 설명`에서 `WAN Miniport`, `Hyper-V Virtual Ethernet Adapter`, `VMware Virtual Ethernet Adapter(VMnet1/8)`, `VirtualBox Host-Only`, 물리 `Realtek PCIe GbE Family Controller` 등을 구분한다.
 
 
 ##### 캡처 자동 저장·분할 및 자동 중지 설정 (`캡처 → 캡처 옵션(Ctrl+K)`)
 
-1. 사전 준비: 바탕화면에 `20261210` 폴더 생성 후 빈 텍스트 파일의 확장자를 `.pcapng`로 변경해 `20261210.pcapng` 생성.
-2. `출력` 탭: `영구 파일로 캡처`에 `20261210.pcapng` 지정, 형식 `pcapng`(구버전 연동 시 `pcap`), 압축 `없음`. `자동으로 새 파일 생성하기` 체크 후 조건 설정(`100`개 패킷 / `10`킬로바이트 / `30`초). 조건은 모두 `OR` 조건(하나라도 만족하면 즉시 `YYYYMMDDHHMMSS_NNNNN` 형태로 새 파일 분할). 장시간 수집 시 용량 고갈 방지를 위해 오래된 파일부터 덮어쓰는 `링 버퍼 파일 개수` 옵션 제공.
+1. 사전 준비: 바탕화면에 `20261210` 폴더 생성 후 빈 텍스트 파일의 확장자를 `.pcapng`로 변경해 `20261210.pcapng` 생성.
+2. `출력` 탭: `영구 파일로 캡처`에 `20261210.pcapng` 지정, 형식 `pcapng`(구버전 연동 시 `pcap`), 압축 `없음`. `자동으로 새 파일 생성하기` 체크 후 조건 설정(`100`개 패킷 / `10`킬로바이트 / `30`초). 조건은 모두 `OR` 조건(하나라도 만족하면 즉시 `YYYYMMDDHHMMSS_NNNNN` 형태로 새 파일 분할). 장시간 수집 시 용량 고갈 방지를 위해 오래된 파일부터 덮어쓰는 `링 버퍼 파일 개수` 옵션 제공.
     - 링 버퍼 파일 개수: 최대 생성되는 파일의 개수를 제한할 수 있다.
         - 2로 설정해놓으면 2개가 넘었을 때 계속 덮어쓴다.
         - 체크하지 않으면 파일이 무한대로 생성된다.
-3. `옵션` 탭: `다음 이후 자동으로 캡처 중지` 역시 `OR` 조건(`3`개 파일 체크 시 파일 3개 생성 후 자동 중지 확인).
-4. `입력` 탭: 대상 인터페이스(`이더넷`) 및 캡처 필터(`tcp`) 재확인 후 시작(인터페이스 재선택 시 출력·옵션이 초기화될 수 있으므로 주의).
+3. `옵션` 탭: `다음 이후 자동으로 캡처 중지` 역시 `OR` 조건(`3`개 파일 체크 시 파일 3개 생성 후 자동 중지 확인).
+4. `입력` 탭: 대상 인터페이스(`이더넷`) 및 캡처 필터(`tcp`) 재확인 후 시작(인터페이스 재선택 시 출력·옵션이 초기화될 수 있으므로 주의).
 
 #### 디스필레이 필터(Display Filter)
 
@@ -2336,20 +2336,49 @@ Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1
 
 ##### `http_espn.pcapng`(총 956개 패킷) 디스플레이 필터 작성법 실습
 
-- 문법 검사 색상: 오류 시 주황색(예: `htt`), 정상 시 녹색(예: `http` → 503개 표시).
-- 필드명 조회 요령: 패킷 상세 창에서 항목을 클릭하면 하단 상태 표시줄에 정확한 `프로토콜명.필드명`이 표시된다.
-    - L2: `eth.dst`, `eth.src`, `eth.type` / L3: `ip.version`, `ip.hdr_len`, `ip.src`, `ip.dst`, `ip.addr`(송·수신지 무관) / L4: `tcp.srcport`, `tcp.dstport`, `tcp.seq`, `tcp.flags.fin`, `tcp.flags.syn`, `tcp.flags.ack`
+- 문법 검사 색상: 오류 시 주황색(예: `htt`), 정상 시 녹색(예: `http` → 503개 표시).
+- 필드명 조회 요령: 패킷 상세 창에서 항목을 클릭하면 하단 상태 표시줄에 정확한 `프로토콜명.필드명`이 표시된다.
+    - L2: `eth.dst`, `eth.src`, `eth.type` / L3: `ip.version`, `ip.hdr_len`, `ip.src`, `ip.dst`, `ip.addr`(송·수신지 무관) / L4: `tcp.srcport`, `tcp.dstport`, `tcp.seq`, `tcp.flags.fin`, `tcp.flags.syn`, `tcp.flags.ack`
 - 우클릭 필터 조작:
     - `필터로 적용 → 선택됨`: 입력과 동시에 즉시 실행
     - `필터로 준비 → 선택됨`: 필터 바에 식만 올려두고 실행하지 않아 IP·값을 직접 수정할 때 유용
-    - 복합 조건 추가 시 `선택됨`을 누르면 앞 조건이 덮어쓰이므로 `...그리고 선택됨` (`&&`)을 사용
+    - 복합 조건 추가 시 `선택됨`을 누르면 앞 조건이 덮어쓰이므로 `...그리고 선택됨` (`&&`)을 사용
 - 실습 필터 예시:
-    - 송·수신지 복합 조건: `ip.src == 199.181.132.250 && ip.dst == 172.16.0.122` → 2개(`#4 [SYN, ACK]`, `#7 HTTP 301`)
-    - 3-Way Handshake 1단계(`[SYN]` 단독) 추출: `tcp.flags.syn == 1`만 쓰면 2단계(`[SYN, ACK]`)까지 50개가 잡히므로, `(tcp.flags.syn == 1) && (tcp.flags.ack == 0)`으로 작성해 1단계 패킷 25개만 정확히 추출한다.
+    - 송·수신지 복합 조건: `ip.src == 199.181.132.250 && ip.dst == 172.16.0.122` → 2개(`#4 [SYN, ACK]`, `#7 HTTP 301`)
+    - 3-Way Handshake 1단계(`[SYN]` 단독) 추출: `tcp.flags.syn == 1`만 쓰면 2단계(`[SYN, ACK]`)까지 50개가 잡히므로, `(tcp.flags.syn == 1) && (tcp.flags.ack == 0)`으로 작성해 1단계 패킷 25개만 정확히 추출한다.
 
 ### 네트워크 보안 실습 환경 구성
 
+VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념으로 동작하여 한 호스트의 패킷이 다른 호스트로 플러딩(Flooding)되므로, 패킷 스니핑과 보안관제 실습에 유리한 환경이다.
+
+- 공격자가 스위치를 허브화 시키는 이유: 스위치 환경에서는 다른 호스트 간의 통신이 공격자에게 오지 않으므로, 허브처럼 플러딩하게 만들어 도청할 수 있는 환경을 만들기 위해서이다.
+    - 예시: A가 B에게 데이터를 보내고, 공격자 C가 같은 스위치에 연결되어 있는 경우
+
+        | 구분 | 정상 스위치 | 허브화된 스위치 |
+        | --- | --- | --- |
+        | MAC Address Table | B의 포트 번호가 등록되어 있다. | 가짜 MAC으로 가득 차서 B를 등록하지 못한다. |
+        | 전달 방식 | **Forwarding**: B의 포트로만 전달한다. | **Flooding**: 송신 포트를 제외한 모든 포트로 전달한다. |
+        | 공격자 C | A → B 패킷을 받지 못한다. | A → B 패킷을 같이 받는다. |
+
+    - 스위치는 목적지 MAC이 테이블에 없으면 Flooding하며, 공격자는 이 정상 동작을 악용한다.
+    - 들어온 패킷을 보려면 공격자 PC에서 Promiscuous Mode(무차별 모드)를 켜야 한다.
+    - 암호화되지 않은 통신(HTTP, FTP, Telnet 등)은 아이디와 비밀번호가 그대로 노출된다.
+    - 대표적인 공격: [스위치 재밍(Switch Jamming)](#스위치-재밍-switch-jamming)
+
 ![1797083499886](image/network_security/1797083499886.png)
+
+| 장비명 | OS / 역할 | IP 주소 | 계정 및 비고 |
+| --- | --- | --- | --- |
+| Gateway / DNS | 가상 게이트웨이·DNS 겸용 | 192.168.10.2/24 | 기본 게이트웨이 및 DNS 동일 |
+| Kali | 공격자·관제 툴 탑재 | 192.168.10.10/24 | kali / kali (eth0, MAC 00:0c:29:19:99:b1) |
+| Metasploitable2 | 모의 취약 리눅스 서버 | 192.168.10.20/24 | msfadmin / msfadmin (MAC 00:0c:29:a3:2e:5c) |
+| Client (Windows) | 일반 클라이언트 | 192.168.10.30/24 | 방화벽 비활성화 필요 (MAC 00:0c:29:f7:10:b3) |
+| NIDS | Ubuntu 중앙 관제 서버 | 192.168.10.100/24 | 다음 주 화요일 본격 구축 실습 예정 |
+
+- NIDS(Ubuntu) 고정 IP 및 화면 잠금 해제: Settings → Network → Wired 톱니바퀴 → IPv4 → Manual에서 Address 192.168.10.100, Netmask 255.255.255.0, Gateway·DNS 192.168.10.2 입력 후 Apply. 작업 중 잠금 방지를 위해 Settings → Power → Screen Blank를 Never로, Privacy & Security → Screen Lock 항목을 모두 Off로 변경한다. 기본 Ubuntu에는 net-tools가 없어 `ifconfig` 대신 `ip addr` 명령어로 인터페이스 IP를 확인한다.
+- 통신 점검 및 Windows 방화벽 트러블슈팅: Windows Client에서 타 호스트로의 `ping`은 모두 정상 응답(TTL=64)하지만, Kali에서 Client로 `ping 192.168.10.30` 실행 시 응답이 차단된다. 원인은 망 불량이 아니라 Windows 방화벽의 ICMP Echo Reply 차단 정책이므로, 제어판 → 시스템 및 보안 → Windows Defender 방화벽 → Windows Defender 방화벽 설정 또는 해제에서 개인·공용 네트워크를 모두 사용 안 함으로 변경하면 즉시 정상 응답(ttl=128)을 수신한다.
+
+#### VMware 가상 실습망(192.168.10.0/24) 점검
 
 1. VMware 설치
     - 네트워크 환경 구성
@@ -2437,88 +2466,101 @@ Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1
 
 ### 정보보안의 기본 3대 요소
 
-- **기밀성(Confidentiality)**
-    - 인가된 사용자만 정보에 접근할 수 있도록 보장하는 원칙
-- **무결성(Integrity)**
-    - 인가된 사용자가 정당한 방법으로만 정보를 변경할 수 있도록 하여 데이터의 정확성과 일관성을 유지하는 원칙
-- **가용성(Availability)**
-    - 인가된 사용자가 필요한 시점에 언제든지 정보와 시스템에 정상적으로 접근해 사용 할 수 있도록 보장하는 원칙
+- **기밀성(Confidentiality)**: 인가된 사용자만 정보에 접근(read)할 수 있도록 보장하는 원칙이다.
+- **무결성(Integrity)**: 인가된 사용자가 정당한 방법으로만 정보를 변경할 수 있도록 데이터의 정확성과 일관성을 유지하는 원칙이다. 비인가자가 수정하면 데이터가 오염되었다(무결성이 깨졌다)고 표현한다.
+- **가용성(Availability)**: 인가된 사용자가 필요한 시점에 언제든지 정보와 시스템에 정상 접근해 사용할 수 있도록 보장하는 원칙(접근성)이다.
 
 ### CIA를 기반한 공격 유형 분류
 
 | 구분 | 내용 | 공격 유형 |
 | --- | --- | --- |
-| 기밀성 침해 | 정보 수집 및 도청 | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Middle) |
+| 기밀성 침해 | 정보 수집 및 도청 (제3자가 데이터를 열람·엿듣기) | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Middle) |
 | 무결성 및 인증 침해 | 위장 및 변조 | 스푸핑(Spoofing)<br>세션 하이재킹(Session Hijacking)<br>이블 트윈(Evil Twin) |
-| 가용성 침해 | 서비스 거부 공격 | DoS / DDoS |
+| 가용성 침해 | 서비스 거부 공격 (정상 사용자 접근 방해) | DoS / DDoS |
 
-위조 vs 변조
-- 위조: 원래 없는 것을 만드는 것
-- 변조: 원래 있던 내용을 수정하는 것
+- 위장 vs 위조 vs 변조 구분(모두 무결성 침해 범주):
+    - 위장: 아닌데 맞는 것처럼 속이는 행위(예: 타인인 척 사칭).
+    - 위조: 원래 없던 상태에서 가짜를 새롭게 생성·창출하는 행위(예: 새로 인쇄한 위조지폐).
+    - 변조: 원래 있던 내용을 수정하는 행위(예: 성적표 B를 A로 수정하거나 수표 금액에 0을 추가).
 
 ### Scanning
 
-공격 전 대상 네트워크와 시스템의 취약점을 파악하기 위해 다양한 패킷을 보내고 그 응답을 분석하는 사전 정보 수집 단계의 공격 기법이다.
+Scanning은 공격 전 대상 네트워크와 시스템의 취약점을 파악하기 위해 다양한 패킷을 보내고 그 응답을 분석하는 사전 정보 수집 단계의 공격 기법이다.
 
 **모의해킹 순서**
 1. 공격 전 공격 대상(target) 선정 → Scanning
-2. 공격 대상의 정보 수집
+2. 공격 대상의 정보 수집(Scanning)
 3. 공격 대상의 취약점 검색
 4. 취약점을 이용한 공격을 통한 정보 수집
 5. 목적 달성 했으면 백도어 설치
 6. 로그 삭제
 
-- KALI<br>
-    - Scanning을 하기 위한 1번에 있는 내용이 공격용 툴들이다.
-        ![1796950679763](image/network_security/1796950679763.png)
-    - 실탄 → 공격자들이 공격에 실제로 사용한다. → metaspolitable에서 테스트 해봐야 한다.
-    - wireshark 열기
+#### Scanning하는 방법
+
+##### IP Scanning(Ping Sweep, 활성 호스트 확인)
+
+- 특정 IP 대역에 ICMP Echo request 등을 보내 어떤 호스트가 활성화 되어 있는지를 확인한다.
+    
+##### Port Scanning
+
+- 활성화된 호스트의 **개방된 포트를 확인**한다.
+- 방화벽으로 잠겨져 있지 않은 포트를 확인하는 것이다.
+- 열려있는지만 확인하는 작업인데 공격이라고 본다. 공격이라고 간주하므로 실제 서버한테 하면 안 된다. 공격 전 사전준비라고 생각해서 경찰청에서 연락올 수도 있다!
+- Port Scanning을 할 수 있는 툴: `nmap`
+
+##### 취약점 스캐닝(Vulnerability Scanning)
+
+- 활성화된 호스트의 OS 종류, 소프트웨어 버전, 개방된 포트를 파악 후 보안 취약점을 자동으로 검색한다.
+
+#### KALI Linux 도구 구조
+
+- 좌상단 Applications 메뉴의 01 - Reconnaissance(Information Gathering)에는 nmap, zenmap, burpsuite, dirb, gobuster 등의 공격용 툴들이, 16 - Forensics에는 침해대응·관제 도구가 수록되어 있다.<br>
+    ![1796950679763](image/network_security/1796950679763.png)
+- Kali 도구는 모의탄이 아닌 실제 공격 도구(실탄)이므로 실제 운영 서버를 대상으로 절대 스캔·공격해서는 안 되며, 반드시 metaspolitable와 같은 격리된 가상 모의해킹 망에서만 실습해야 한다.
+- wireshark 열기<br>
     ![1796951546207](image/network_security/1796951546207.png)
     ![1796951713149](image/network_security/1796951713149.png)
         - ethernet 0 선택
-    
 
-**Scanning하는 방법**
-1. **IP Scanning(Ping Sweep)**
-    - 특정 IP 대역에 ICMP Echo request 등을 보내 어떤 호스트가 활성화 되어 있는지를 확인한다.
-        - 전원이 켜져 있는 컴퓨터 찾기: `fping -g 192.168.10.0/24`
-            - g: group
-            - 실행결과
-                ```
-                192.168.10.2 is alive
-                192.168.10.10 is alive
-                192.168.10.20 is alive
-                192.168.10.100 is alive
-                ```
-                ping을 254까지 보낸 것이다.
-                - ping이면 echo request, echo reply가 와야 할 것 같지만, wireshark에서는 arp가 많이 잡힌다.
-                    - 이유: ICMP를 보내기 전에 상대 MAC을 알아야 해서 254개 IP마다 ARP Request를 브로드캐스트한다. 켜져 있는 호스트만 ARP Reply를 하고 그 뒤에 Echo Request/Reply가 오간다. 없는 IP는 MAC을 모르니 ICMP는 보내지도 못하고 ARP만 반복된다.
-                    - ping하는 순간 일어나는 일
-                        1. ARP Cache Table 조회 -> 목적지 mac 주소 조회
-                        2. ARP Request
-                        3. ARP Reply(Reply가 오지 않으면 그 이후의 과정은 없다.)
-                        4. ARP Cache Table 목적지 mac 주소 등록
-                        5. ICMP echo request
-                        6. ICMP echo reply
-                    - ping 관련 패킷 보고 싶다면 디스플레이 필터에다가 icmp를 치면 된다. ping 관련 프로토콜은 ICMP이다.
-                    - arp request만 화면에 표시해주세요.
-                        - Opcode 1: request / Opcode 2: reply
-                        - Opcode 1: request 우클릭 > Prepare as Filter > arp.opcode == 1 엔터
-                    - echo-request만 화면에 표시해주세요.
-                        - icmp <br>type: 8 code: 0
-                        - `(icmp.type==8) && (icmp.code==0)`
-                    - echo-reply만 화면에 표시해주세요.
-                        - `(icmp.type==0) && (icmp.code==0)`
-                    - 갑자기 다수의 패킷을 보내면 이상하다고 감지해야 한다.
-                        - 패킷을 본다는 것은 wireshark를 보고 판단하는 것이다. 공격자가 terminal 화면을 본다. 
-2. **Port Scanning**
-    - 활성화된 호스트의 개방된 포트를 확인한다.
-    - 방화벽으로 잠겨져 있지 않은 포트를 확인하는 것이다.
-    - 열려있는지만 확인하는 작업인데 공격이라고 본다. 공격이라고 간주하므로 실제 서버한테 하면 안 된다. 공격 전 사전준비라고 생각해서 경찰청에서 연락올 수도 있다!
-    - Port Scanning을 할 수 있는 툴
-        - nmap
-3. **취약점 스캐닝(Vulnerability Scanning)**
-    - 활성화된 호스트의 OS 종류, 소프트웨어 버전, 개방된 포트를 파악 후 보안 취약점을 자동으로 검색한다.
+##### IP Scanning(Ping Sweep) 실행
+
+- 전원이 켜져 있는 컴퓨터 찾기
+- 명령어: `fping -g 192.168.10.0/24` (-g는 대역 지정 옵션으로 192.168.10.1~254까지 순차 탐색)
+- 실행결과
+    ```
+    192.168.10.2 is alive
+    192.168.10.10 is alive
+    192.168.10.20 is alive
+    192.168.10.30 is alive
+    192.168.10.100 is alive
+    ```
+    - ping을 254까지 보낸 것이다.
+    - 192.168.10.1, 10.2(게이트웨이), 10.10(Kali), 10.20(Metasploitable2), 10.30(Client), 10.100(NIDS)의 생존을 확인했다.
+- 일반 ping은 기본 4회 전송하지만, fping -g는 호스트당 Echo Request를 1회만 전송해 신속히 생존 여부(is alive)를 확인한다.
+
+##### ICMP보다 ARP가 압도적으로 많은 이유와 디스플레이 필터 검증
+
+대역 전체에 Ping Sweep을 수행했는데도 Wireshark 캡처(총 772개 패킷)에서는 ICMP가 10개에 불과하고 ARP가 762개로 압도적이다. 목적지 MAC 주소를 모르면 ICMP 패킷 자체를 보낼 수 없기 때문이다.
+
+- Q. ping이면 Echo Request, Echo Reply가 와야 할 것 같지만, wireshark에서는 ARP가 많이 잡힌다. 그 이유는 무엇일까?<br>
+    A. ICMP를 보내기 전에 상대 MAC을 알아야 해서 254개 IP마다 ARP Request를 브로드캐스트한다. 켜져 있는 호스트만 ARP Reply를 하고 그 뒤에 Echo Request/Reply가 오간다. ARP Request에 대해 ARP Reply가 돌아오지 않는 미활성 호스트는 4~6단계가 진행되지 않으므로 ICMP 패킷도 전송되지 않는다. 따라서 보안관제 관점에서 단시간 내 특정 호스트가 대량의 ARP Request(Broadcast)를 송출하는 현상은 비정상 IP 스캔 시그니처로 탐지해야 한다.
+    - 패킷을 본다는 것은 wireshark를 보고 판단하는 것이다. 공격자가 terminal 화면을 본다.
+- ping 실행할 때 내부 동작
+    ① ARP 캐시 테이블에서 목적지 MAC 조회<br>
+    ② 없으면 ARP Request 전송(Broadcast)<br>
+    ③ ARP Reply 수신(Reply가 오지 않으면 그 이후의 과정은 없다.)<br>
+    ④ ARP 캐시 테이블에 목적지 MAC 주소 등록<br>
+    ⑤ ICMP Echo Request 전송
+    ⑥ ICMP Echo Reply 수신
+- Wireshark 디스플레이 필터 검증(패킷 상세 우클릭 → Prepare as Filter → Selected / ...and Selected 활용)
+    - ping 관련 패킷 보고 싶다면 디스플레이 필터에다가 icmp를 치면 된다. ping 관련 프로토콜은 ICMP이다.
+
+    | 분석 목적 | Wireshark 디스플레이 필터 | 확인 결과 |
+    | --- | --- | --- |
+    | ARP Request만 추출 | `arp.opcode == 1` | 753개 (미활성 호스트 포함 대량 질의) |
+    | ARP Reply만 추출 | `arp.opcode == 2` | 9개 (살아있는 호스트만 응답) |
+    | ICMP Echo Request만 추출 | `icmp.type == 8 && icmp.code == 0` | 5개 |
+    | ICMP Echo Reply만 추출 | `icmp.type == 0 && icmp.code == 0` | 5개 |
 
 #### nmap(network mapper)
 
@@ -2535,190 +2577,133 @@ Cisco 예시: `monitor session 1 source interface Fa0/7` / `monitor session 1
 | `-sU` | UDP 포트 스캔 |
 | `-sA` | Ack 패킷에 대한 TTL 값의 분석 |
 
-```mermaid
-flowchart TD
-    PS["Port Scan"] --> OS["Open Scan"]
-    PS --> SS["Stealth Scan"]
-    OS --> TCP["TCP Scan"]
-    OS --> UDP["UDP Scan"]
-    SS --> FIN["FIN Scan"]
-    SS --> XMAS["XMAS Scan"]
-    SS --> NULL["NULL Scan"]
-    classDef navy fill:#13294b,color:#fff,stroke:#13294b
-    class PS,OS,SS,TCP,UDP,FIN,XMAS,NULL navy
-```
+![1797127233099](image/network_security/1797127233099.png)
 
-#### TCP Full Open Scan
-
-- 3-way handshake를 이용한 scan
-    - syn = 1 패킷이 많이 보일 것이다.
-    - ACK/SYN: 열어놨어? ACK / 받을 준비는 됐어? SYN
-        - 포트가 열려 있지 않을 때는 ACK/RST가 올 것이다.
-Port No: 0 ~ 65535
-Port scan
-- TCP port scan
-- UDP port scan
+##### TCP Full Open Scan
 
 ```
 $ nmap -sT [대상IP]
 ```
 
-실행 결과
-```
-┌──(root㉿kali)-[~]
-└─# nmap -sT 192.168.10.20
-Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-10 20:54 -0500
-mass_dns: warning: Unable to open /etc/resolv.conf. Try using --system-dns or specify valid servers with --dns-servers: No such file or directory (2)
-mass_dns: warning: Unable to determine any DNS servers. Reverse DNS is disabled. Try using --system-dns or specify valid servers with --dns-servers
-Nmap scan report for 192.168.10.20
-Host is up (0.00090s latency).
-Not shown: 977 closed tcp ports (conn-refused)
-PORT     STATE SERVICE
-21/tcp   open  ftp
-22/tcp   open  ssh
-23/tcp   open  telnet
-25/tcp   open  smtp
-53/tcp   open  domain
-80/tcp   open  http
-111/tcp  open  rpcbind
-139/tcp  open  netbios-ssn
-445/tcp  open  microsoft-ds
-512/tcp  open  exec
-513/tcp  open  login
-514/tcp  open  shell
-1099/tcp open  rmiregistry
-1524/tcp open  ingreslock
-2049/tcp open  nfs
-2121/tcp open  ccproxy-ftp
-3306/tcp open  mysql
-5432/tcp open  postgresql
-5900/tcp open  vnc
-6000/tcp open  X11
-6667/tcp open  irc
-8009/tcp open  ajp13
-8180/tcp open  unknown
-MAC Address: 00:0C:29:EA:39:09 (VMware)
+- connect() 함수로 완전한 3-Way Handshake(SYN → SYN/ACK → ACK)를 맺어 개방 포트를 확인한다.
+    - 열린 포트는 타겟이 ACK+SYN으로 응답(ACK만으로는 부족하며 상대 송신 준비를 알리는 SYN이 함께 와야 열림)한다. 
+    - 닫힌 포트는 RST+ACK(빨간색 패킷, 송·수신 포트 반전)로 응답한다.
+    - 방화벽 차단 시에는 Ping으로 호스트 생존이 확인되었음에도 SYN에 무응답이다.
+- SYN/ACK에 ACK 패킷을 전송함으로써 연결을 완료한다.
+- 스캔하고자 하는 포트에 접속을 시도해 완전한 TCP 연결을 맺어 신뢰성 있는 결과를 얻는다.
+- 단점(공격자 관점): 완전한 세션을 수립해 속도가 느리고 타겟 로그와 `netstat`에 공격자 IP가 그대로 남는다.
+- 실행 결과
+    ```
+    ┌──(root㉿kali)-[~]
+    └─# nmap -sT 192.168.10.20
+    Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-10 20:54 -0500
+    mass_dns: warning: Unable to open /etc/resolv.conf. Try using --system-dns or specify valid servers with --dns-servers: No such file or directory (2)
+    mass_dns: warning: Unable to determine any DNS servers. Reverse DNS is disabled. Try using --system-dns or specify valid servers with --dns-servers
+    Nmap scan report for 192.168.10.20
+    Host is up (0.00090s latency).
+    Not shown: 977 closed tcp ports (conn-refused)
+    PORT     STATE SERVICE
+    21/tcp   open  ftp
+    22/tcp   open  ssh
+    23/tcp   open  telnet
+    25/tcp   open  smtp
+    53/tcp   open  domain
+    80/tcp   open  http
+    111/tcp  open  rpcbind
+    139/tcp  open  netbios-ssn
+    445/tcp  open  microsoft-ds
+    512/tcp  open  exec
+    513/tcp  open  login
+    514/tcp  open  shell
+    1099/tcp open  rmiregistry
+    1524/tcp open  ingreslock
+    2049/tcp open  nfs
+    2121/tcp open  ccproxy-ftp
+    3306/tcp open  mysql
+    5432/tcp open  postgresql
+    5900/tcp open  vnc
+    6000/tcp open  X11
+    6667/tcp open  irc
+    8009/tcp open  ajp13
+    8180/tcp open  unknown
+    MAC Address: 00:0C:29:EA:39:09 (VMware)
 
-Nmap done: 1 IP address (1 host up) scanned in 0.19 seconds
-```
-열려 있는 포트를 확인할 수 있다.
+    Nmap done: 1 IP address (1 host up) scanned in 0.19 seconds
+    ```
+    - 실습망 대상별 스캔 결과: Metasploitable2(10.20)는 21·22·23·25·53·80·139·445·3306 등 23개 open, Windows Client(10.30)는 135·139·445·5357 4개 open, NIDS(10.100)는 0개 open.
+
+###### TCP Full Open Scan 패킷 분석
 
 공격에 대한 패턴을 찾는 것을 시그니처라고 한다.
 ![1796954170540](image/network_security/1796954170540.png)
-- 이 화면을 보고 공격에 대한 시그니처를 찾아야 한다.
-    1. 송신지 ip, 수신지 ip를 살펴본다. <br>
-        ![1796954415137](image/network_security/1796954415137.png)
-        - 송신지 ip는 주로 192.168.10.10이다. 수신지 ip는 주로 192.168.10.20이다.
-    2. 송신지 Port, 수신지 Port도 봐야 한다.
-    3. 시그니처
-        - 10 → 20: SYN을 보낸다.
-        - 20 → 10: RST, ACK가 많이 왔다.
-        - port scan은 4계층 공격이므로 tcp flow만 보면 된다.<br>
-        ![1796955863843](image/network_security/1796955863843.png)
+1. 송신지 IP / 수신지 IP 확인<br>
+    ![1796954415137](image/network_security/1796954415137.png)
+    - 송신지 ip는 주로 192.168.10.10이다. 수신지 ip는 주로 192.168.10.20이다.
+2. 송신지 Port / 수신지 Port 확인<br>
+3. 공격 시그니처 확인. 패킷이 많을 때는 Statistics → Conversations(IPv4·TCP 탭)와 Statistics → Flow Graph(Flow type을 TCP Flows로 전환)를 먼저 확인한다.
+    - 10 → 20: SYN을 보낸다.
+    - 20 → 10: RST, ACK가 많이 왔다.
+    - port scan은 4계층 공격이므로 tcp flow만 보면 된다.<br>
+    ![1796955863843](image/network_security/1796955863843.png)
+- 3WHS 2단계(열린 포트 응답) 추출 필터: `tcp.flags.ack == 1 && tcp.flags.syn == 1`<br>
+    ![1796956416710](image/network_security/1796956416710.png)
 
-client의 3whs 2단계의 패킷만 화면에 표시해달라.
-- (tcp.flags.syn == True) && (tcp.flags.ack == True)<br>
-![1796956416710](image/network_security/1796956416710.png)
+![1797128263277](image/network_security/1797128263277.png)
 
-- 포트가 열려 있는 경우 SYN/ACK 패킷 수신
-- SYN/ACK에 ACK 패킷을 전송함으로써 연결을 완료
-- 스캔하고자 하는 포트에 접속을 시도해 완전한 TCP 연결을 맺어 신뢰성 있는 결과 얻음
-- 속도가 느리고 로그를 남기므로 탐지가 가능하다는 단점을 가짐
+###### OS 탐지 옵션(대문자 -O)
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트인 경우
-        A->>T: SYN
-        T->>A: ACK/SYN
-        A->>T: ACK
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트인 경우
-        A->>T: SYN
-        T->>A: RST/ACK
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: SYN
-        Note right of T: 응답 없음
-    end
-```
+- `nmap -sT -O 192.168.10.20` → Linux 2.6.9 - 2.6.33 확인
+- `nmap -sT -O 192.168.10.30` → Microsoft Windows 10 1709 - 22H2 확인
+- 타겟 선정 시에는 단순히 열린 포트가 많은 대상이 아니라, 공격자가 보유한 공격 도구와 일치하는 서비스 포트가 열린 대상을 선정한다.
 
-#### TCP Half Open Scan
+##### Stealth Scan (스텔스 스캔)
+
+- **TCP 헤더를 조작**하여 특수한 패킷을 만들어 스캔 대상의 시스템에 보내어 그 응답으로 포트 활성화 여부를 알아내는 기법이다.
+- TCP의 약점
+    - 이상하게 헤더를 설정해서 보내면 열린 포트에 대해서 TCP는 답을 하지 않는다.
+    - 닫힌 포트에 대해서는 이상한 헤더가 들어와도 대답을 친절하게 해준다.
+- 3Way Handshaking 연결 기법을 이용한 것이 아니다.
+- 세션을 성립하지 않고 공격 대상 시스템 포트 활성화 여부를 알아내기 때문에 공격 대상 시스템에 로그를 남기지 않는다.
+    - 시스템 관리자는 어떤 IP를 가진 공격자가 시스템을 스캔했는지 확인할 수 없다.
+- Stealth Scan 공통 원리(TCP의 약점 악용):
+    - 3-Way Handshake 없이 비정상적인 TCP 플래그 패킷을 전송한다.
+    - TCP는 열린 포트의 경우 세션 없는 비정상 패킷을 무시(무응답)하는 반면, 닫힌 포트는 비정상 패킷에도 친절하게 RST+ACK로 응답한다.
+    - 따라서 RST+ACK가 오면 닫힘(Closed), 응답이 없으면 열림 또는 방화벽 차단으로 판단해 nmap 결과에 open|filtered(|는 OR 의미)로 표시된다.
+
+###### TCP Half Open Scan
 
 ```
 $ nmap -sS [대상IP]
 ```
 
-- 세션에 대한 로그가 남는 TCP Full Open scan을 보완하기 위한 기법
-- 공격대상으로부터 SYN/ACK 패킷을 받으면 공격자는 RST 패킷을 보내 연결을 끊음
-    - TCP Half Open Scan에서는 RST를 많이 볼 수 있다.
-- 세션을 완전히 연결하지 않음
-- 로그를 남기지 않아 추적이 불가능하도록 하는 기법
+- 열린 포트로부터 SYN+ACK를 받으면 마지막 ACK 대신 즉시 단독 RST를 보내 세션을 강제 종료(한쪽만 맺고 끊음)하여 타겟 로그를 남기지 않는다.
+    - 세션에 대한 로그가 남는 TCP Full Open scan을 보완하기 위한 기법
+    - 세션을 완전히 연결하지 않음
+    - 로그를 남기지 않아 추적이 불가능하도록 하는 기법
+- 닫힌 포트의 RST+ACK는 Full Open과 동일하므로, 공격자 → **서버 방향의 단독 RST 패킷**(`tcp.flags.reset==1 && tcp.flags.ack==0`, 23개 포착)이 Half Open Scan의 핵심 시그니처이다.
+    - 공격대상으로부터 SYN/ACK 패킷을 받으면 공격자는 RST 패킷을 보내 연결을 끊음
+        - TCP Half Open Scan에서는 RST를 많이 볼 수 있다.
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트인 경우
-        A->>T: SYN
-        T->>A: ACK/SYN
-        A->>T: RST
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트인 경우
-        A->>T: SYN
-        T->>A: RST/ACK
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: SYN
-        Note right of T: 응답 없음
-    end
-```
+![1797129572737](image/network_security/1797129572737.png)
 
-#### Stealth Scan (스텔스 스캔)
+**네트워크 Scanning 실습**
 
-- **TCP 헤더를 조작**하여 특수한 패킷을 만들어 스캔 대상의 시스템에 보내어 그 응답으로 포트 활성화 여부를 알아내는 기법
-- 3Way Handshaking 연결 기법을 이용한 것이 아님
-- 세션을 성립하지 않고 공격 대상 시스템 포트 활성화 여부를 알아내기 때문에 공격 대상 시스템에 로그를 남기지 않음
-- 시스템 관리자는 어떤 IP를 가진 공격자가 시스템을 스캔 했는지 확인 할 수 없음
+- TCP Half Open Scan 시그니처 찾기: 3WHS 이용한 Scan
+    - 명령어: `nmap -sS 192.168.10.20`
+    - RST 패킷이 많이 나오면 TCP Half Open Scan인지 의심해야 한다. RST/ACK가 나오면 TCP Full Open Scan 일수도 있다. 하나의 Source에서 다양한 포트로 rst를 보낸 것이 TCP Half Open Scan의 시그니처이다.
+    - 디스플레이 필터: `tcp.flags.reset==1 && tcp.flags.ack==0`
 
-#### FIN scan
+###### FIN scan
 
 ```
 $ nmap -sF [대상IP]
 ```
 
-- 대표적인 stealth scan이다.
 - TCP 헤더 내에서 FIN 플래그를 설정하여 공격 대상으로 메시지를 전송
 - 포트가 열려 있는 경우 응답이 없음
+- 세션 없이 종료 요청(FIN 단독) 전송. 필터: `tcp.flags.fin==1`
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트의 경우
-        A->>T: FIN
-        Note right of T: target이 80번 포트에서 서비스를 제공하고 있지만,<br>attacker와 session을 연결한 적이 없다. 그래서 응답이 없다.
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트의 경우
-        A->>T: FIN
-        T->>A: RST/ACK
-        Note right of T: 닫힌 포트는 친절하게 답한다.
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: FIN
-        Note right of T: 응답 없음
-    end
-```
+![1797129743197](image/network_security/1797129743197.png)
 
 - **Target은 해당 포트가 Open 상태이면 Packet 무시**
 - **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
@@ -2729,98 +2714,55 @@ sequenceDiagram
 | Closed | RST 패킷 수신 | 포트가 확실히 닫혀 있음 |
 | Filtered | ICMP 에러 수신 또는 응답 없음 | 방화벽(ACL 등)에 의해 통신이 차단됨 |
 
-#### Xmas scan
+**네트워크 Scanning 실습**
+
+- 명령어: `nmap -sF 192.168.10.20`
+- 열린 포트이거나 차단정책(방화벽)으로 차단되어 있는 경우 응답을 받지 못할 수 있다.
+```
+PORT     STATE         SERVICE
+21/tcp   open|filtered ftp
+22/tcp   open|filtered ssh
+```
+- 하나의 Source에서 하나의 Destination에 여러 포트 번호를 바꿔가면서 보낼 때 FIN을 보냈다면 FIN port scan이다. SYN을 보냈다면 Full 또는 Half open scan이다.
+
+###### Xmas scan
 
 ```
 $ nmap -sX [대상IP]
 ```
 
-- TCP 헤더 내에서 URG, PSH, FIN을 동시에 설정해서 전송
-- 포트가 열려 있는 경우 응답이 없음
-- TCP의 약점
-    - 이상하게 헤더를 설정해서 보내면 열린 포트에 대해서 TCP는 답을 하지 않는다.
-    - 닫힌 포트에 대해서는 이상한 헤더가 들어와도 대답을 친절하게 해준다.
+- 데이터 전송 플래그(PSH·URG)와 세션 종료 플래그(FIN)를 동시에 1로 설정한 모순 패킷([FIN, PSH, URG])을 전송한다.
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트의 경우
-        A->>T: Xmas(PSH,URG,FIN)
-        Note right of T: 응답 없음
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트의 경우
-        A->>T: Xmas(PSH,URG,FIN)
-        T->>A: RST/ACK
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: Xmas(PSH,URG,FIN)
-        Note right of T: 응답 없음
-    end
-```
+![1797129903257](image/network_security/1797129903257.png)
 
 - **Target은 해당 포트가 Open 상태이면 Packet 무시**
+    - 포트가 열려 있는 경우 응답이 없다.
 - **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
 
-#### Null scan
+**네트워크 Scanning 실습**
+
+- 명령어: `nmap -sX 192.168.10.20`
+- Q. 아래의 패킷 캡처 기록은 포트스캔인가, 그 이유?<br>
+    ![1796965001068](image/network_security/1796965001068.png)<br>
+    A. 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 특히 이 공격은 XMas공격이다. 왜냐하면 플래그를 바꿔가며 보내고 있기 때문이다.
+
+###### Null scan
 
 ```
 $ nmap -sN [대상IP]
 ```
 
-- TCP 헤더 내에 플래그 값을 설정하지 않고 패킷을 전송
+- TCP 헤더 내에 플래그 값을 설정하지 않은 패킷([], Flags: 0x000)을 전송한다. 정상 TCP 통신에서는 플래그가 최소 1개 이상 켜지므로 명백한 이상 패킷이다.
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트의 경우
-        A->>T: null
-        Note right of T: 응답 없음
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트의 경우
-        A->>T: Null
-        T->>A: RST/ACK
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: null
-        Note right of T: 응답 없음
-    end
-```
+![1797129940881](image/network_security/1797129940881.png)
 
 - **Target은 해당 포트가 Open 상태이면 Packet 무시**
 - **Target은 닫힌 모든 포트에 대해 RST packet을 보냄**
 
-#### 네트워크 Scanning 실습
+**네트워크 Scanning 실습**
 
-- 3WHS 이용한 Scan
-    - TCP Half Open Scan 시그니처 찾기
-        - 명령어: `nmap -sS 192.168.10.20`
-        - RST 패킷이 많이 나오면 TCP Half Open Scan인지 의심해야 한다. RST/ACK가 나오면 TCP Full Open Scan 일수도 있다. 하나의 Source에서 다양한 포트로 rst를 보낸 것이 TCP Half Open Scan의 시그니처이다.
-        - 디스플레이 필터: `tcp.flags.reset==1 && tcp.flags.ack==0`
-- Stealth Scan
-    - FIN Scan:
-        - 명령어: `nmap -sF 192.168.10.20`
-        - 열린 포트이거나 차단정책(방화벽)으로 차단되어 있는 경우 응답을 받지 못할 수 있다.
-        ```
-        PORT     STATE         SERVICE
-        21/tcp   open|filtered ftp
-        22/tcp   open|filtered ssh
-        ```
-        - 하나의 Source에서 하나의 Destination에 여러 포트 번호를 바꿔가면서 보낼 때 FIN을 보냈다면 FIN port scan이다. SYN을 보냈다면 Full 또는 Half open scan이다.
-    - XMas Scan
-        - 명령어: `nmap -sX 192.168.10.20`
-        - ![1796965001068](image/network_security/1796965001068.png)
-        포트스캔. 그 이유? 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 특히 이 공격은 XMas공격이다. 왜냐하면 플래그를 바꿔가며 보내고 있기 때문이다.
-    - Null Scan
-        - 명령어: `nmap -sN 192.168.10.20`
-        - 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 이 공격은 Null Scan이다. 플래그 부분에 아무것도 표시가 되지 않은 것이다. 그럼에도 불구하고 대답을 해준다는 것은 Null Scan을 의심해야 한다.
+- 명령어: `nmap -sN 192.168.10.20`
+- 단시간에 송신지 하나가 한 서버에게 포트 번호를 바꿔가면서 질의를 던지고 있다. 이 공격은 Null Scan이다. 플래그 부분에 아무것도 표시가 되지 않은 것이다. 그럼에도 불구하고 대답을 해준다는 것은 Null Scan을 의심해야 한다.
 
 #### TCP ACK Scan
 
@@ -2834,16 +2776,7 @@ $ nmap -sA [대상IP]
     - 보안 장비의 필터링 수행 여부 판별하기 위한 목적
 - 방화벽이 상태 보존형(Stateful)인지 아닌지를 판별하기 위해 사용
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 235, 250)
-        Note over A,T: 방화벽 허용 포트 2007
-        A->>T: ACK 2000~2010
-        T->>A: RST 2007
-    end
-```
+![1797131232918](image/network_security/1797131232918.png)
 
 | 응답 결과 | 판단 (Nmap 기준) | 의미 |
 | --- | --- | --- |
@@ -2851,22 +2784,7 @@ sequenceDiagram
 | 응답 없음 (Drop) | Filtered (필터링) | 방화벽이 중간에서 패킷을 차단함. |
 | ICMP 에러 | Filtered (필터링) | 방화벽이 명시적으로 패킷을 거부함 (Type 3, Code 13 등)<br>Type 3 : Destination Unreachable<br>Code 13 : Administratively Prohibited |
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant F as Firewall
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 방화벽에 차단정책(필터링)을 적용하지 않은 경우 : Unfiltered
-        A->>T: ACK, 2000 port
-        T->>A: RST (Reset)
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 방화벽이 차단정책(필터링)을 적용한 경우 : Filtered
-        A-xF: ACK, 2000 port
-        Note right of F: 응답이 없거나 ICMP 메시지 출력
-    end
-```
+![1797131291311](image/network_security/1797131291311.png)
 
 - **ACK 스캔은 포트가 Open인지 Closed인지 구분하지 못함**
 - **둘 다 똑같이 RST를 보내기 때문**
@@ -2879,8 +2797,8 @@ $ nmap -sU [대상서버IP]
 ```
 
 - UDP(User Datagram Protocol)는 단방향 통신이다. 
-- UDP는 3-way handshake 와 같은 절차가 없음
-- UDP 패킷을 전송 시 열려 있는 포트로부터 특정 UDP 응답값으로 수신
+- UDP는 3-way handshake와 같은 절차가 없다.
+- UDP 패킷을 전송 시 열려 있는 포트로부터 특정 UDP 응답값으로 수신한다.
 - UDP는 자기가 문제가 있다는 것을 상대방에게 ICMP를 통해 알려준다.
     - 수신측의 포트가 닫혀 있는 경우 ICMP Port Unreachable 에러 메시지를 통해 포트 활성화 유무 확인
     - Destination unreachable<br>!![1796965507607](image/network_security/1796965507607.png)
@@ -2888,31 +2806,11 @@ $ nmap -sU [대상서버IP]
         - Type: 3 / Code: 3이다.
         - SourcePort는 44422이고, Destination Port는 18081포트이므로, 44422포트가 닫혀 있다고 192.168.10.10에게 알려주는 것이다.
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    rect rgb(220, 245, 220)
-        Note over A,T: 열린 포트인 경우
-        A->>T: UDP
-        T->>A: UDP
-    end
-    rect rgb(252, 228, 228)
-        Note over A,T: 닫힌 포트인 경우
-        A->>T: UDP
-        T->>A: ICMP Unreachable
-    end
-    rect rgb(235, 235, 235)
-        Note over A,T: 차단정책으로 차단되어 있는 경우
-        A->>T: UDP
-        Note right of T: 응답 없음
-    end
-```
+![1797131551372](image/network_security/1797131551372.png)
 
 ### Spoofing
 
-네트워크상에서 공격자가 자신의 신원(IP 주소, MAC 주소, 이메일 발신자 등)을 정상적인 사용자나 신뢰할 수 있는 시스템인 것처럼 **위조(위장)** 하여 속이는 공격
-- 스니핑(Sniffing; 도청 공격)을 하기 위해 이용하는 기술이다.
+Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC 주소, 이메일 발신자 등)을 정상적인 사용자나 신뢰할 수 있는 시스템인 것처럼 **위조(위장)** 하는 무결성·인증 침해 기법이다. 실무에서는 스니핑(Sniffing; 도청 공격)을 하기 위해 이용하는 기술이다.
 
 | 공격 유형 | 타겟 계층 | 식별 정보 | 공격기법 |
 | --- | --- | --- | --- |
@@ -2926,35 +2824,11 @@ sequenceDiagram
 - 공격자가 특정 호스트의 MAC 주소를 자신의 MAC 주소로 위조한 ARP Reply 패킷을 만들어 희생자에게 지속적으로 전송
 - 희생자의 ARP Cache에 특정 호스트의 MAC 정보가 공격자의 MAC 정보로 변경
 - 희생자로부터 특정 호스트로 나가는 패킷을 공격자가 스니핑
-- ARP Redirect로 IP forward 기능을 통해 사용자들이 눈치채지 못하도록
+- ARP Redirect로 IP forward 기능을 통해 사용자들이 눈치채지 못하도록 한다.
 
 #### ARP Spoofing & Redirect
 
-```mermaid
-flowchart TB
-    PCA["PCA<br>IP 10.1.1.2<br>MAC 00:00:10:00:00:20"]
-    PCA_T["ARP&nbsp;Table<br>10.1.1.1&nbsp;has&nbsp;MAC&nbsp;00:00:aa:aa:fa:fa"]
-    SW{{"Switch"}}
-    R1["R1<br>IP 10.1.1.1<br>MAC 00:00:ff:ff:00:00"]
-    R1_T["ARP&nbsp;Table<br>10.1.1.2&nbsp;has&nbsp;MAC&nbsp;00:00:aa:aa:fa:fa"]
-    ATK["Attacker<br>IP 10.1.1.3<br>MAC 00:00:aa:aa:fa:fa"]
-    ATK_T["ARP&nbsp;Table<br>10.1.1.1&nbsp;has&nbsp;MAC&nbsp;00:00:ff:ff:00:00<br>10.1.1.2&nbsp;has&nbsp;MAC&nbsp;00:00:10:00:00:20"]
-    PCA ~~~ PCA_T
-    R1 ~~~ R1_T
-    ATK_T ~~~ FRAME
-    PCA -->|"ARP Request: MAC for 10.1.1.1"| SW
-    SW --- R1
-    FRAME["00:00:10:00:00:20&nbsp;&nbsp;┃&nbsp;&nbsp;00:00:aa:aa:fa:fa&nbsp;&nbsp;┃&nbsp;&nbsp;0x0806&nbsp;&nbsp;┃&nbsp;&nbsp;10.1.1.1&nbsp;00:00:aa:aa:fa:fa(송)&nbsp;&nbsp;┃&nbsp;&nbsp;10.1.1.2&nbsp;00:00:10:00:00:20(수)"]
-    ATK --- FRAME
-    FRAME -->|"ARP Replies"| SW
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style PCA fill:#e3effa,stroke:#2e6da4
-    style R1 fill:#e3effa,stroke:#2e6da4
-    style FRAME fill:#fff8dc,stroke:#b8860b,stroke-dasharray: 4 3
-    style PCA_T fill:#ffffff,stroke:#333333
-    style R1_T fill:#ffffff,stroke:#333333
-    style ATK_T fill:#ffffff,stroke:#333333
-```
+![1797131938855](image/network_security/1797131938855.png)
 
 - attacker의 mac address가 등록됐다.
 - attacker는 arp spoofing이라는 프로그램을 이용해서 arp reply를 보낸 것이다.
@@ -2966,6 +2840,18 @@ flowchart TB
 - arp의 취약점: request를 보낸 적이 없어도 reply가 오면 
 일단 송신지 주소가 cache table에 있는지 확인하고 없으면 신규로 등록한다.
 R1이 등록하기 전에 공격자가 계속 Reply를 보낸다.
+
+- 공격 원리 및 Redirect:
+    - ARP의 취약점(Request를 보낸 적이 없어도 Reply가 오면 수신지 IP 일치 시 송신지 정보를 캐시에 등록·갱신)을 악용한다. ARP Spoofing의 최종 타겟은 피해자의 ARP 캐시 테이블이다.
+    - 공격자(Kali, 192.168.10.10)가 피해자(Client, 192.168.10.30)에게 위조된 ARP Reply(L2 수신지 MAC은 피해자 MAC 유니캐스트, ARP 송신지 IP는 게이트웨이 192.168.10.2 + 송신지 MAC은 공격자 MAC)를 지속적으로 전송한다.
+    - 피해자가 외부망 통신 시 변조된 게이트웨이 MAC을 참조해 패킷을 보내면 스위치가 공격자에게 전달한다. 이때 공격자가 패킷을 차단하면 통신이 끊겨 발각되므로, 도청·변조 후 실제 게이트웨이로 다시 넘겨주는 Redirect 작업까지 함께 수행한다.
+- 실습 절차 및 검증:
+    1. 공격 전 Client에서 `ping 192.168.10.10`, `ping 192.168.10.2` 실행 후 `arp -a` 확인 → 게이트웨이(10.2: 00-50-56-ec-50-69)와 Kali(10.10: 00-0c-29-19-99-b1)의 MAC이 서로 다름을 확인.
+    2. Kali(root 권한)에서 Wireshark(eth0) 캡처 시작 후 공격 실행: `arpspoof -i eth0 -t 192.168.10.30 192.168.10.2` (-i eth0: 내 인터페이스 MAC 전달, -t 192.168.10.30: 타겟 IP, 192.168.10.2: 위장할 대상 IP)
+    3. 공격 후 Client `arp -a` 재확인 → 192.168.10.2와 192.168.10.10이 모두 Kali MAC(00-0c-29-19-99-b1)으로 동일하게 변조됨을 확인.
+- 보안관제·시험 출제 핵심 포인트:
+    - `arp -a`에서 서로 다른 IP(게이트웨이와 공격자)가 동일한 MAC 주소를 가리키면 ARP Spoofing 성공으로 판별한다.
+    - ARP 캐시는 휘발성이므로 Aging Time을 계속 연장해 변조 상태를 유지하기 위해 공격자가 약 2초 간격으로 ARP Reply를 계속 난사한다. Wireshark에서는 Request 없이 ARP Reply가 반복 송출되며 duplicate use of 192.168.10.2 detected 경고가 표시됩니다.
 
 #### IP Spoofing
 
