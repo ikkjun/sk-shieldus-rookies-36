@@ -2830,20 +2830,19 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 ![1797131938855](image/network_security/1797131938855.png)
 
-- 공격 원리 및 Redirect:
-    - ARP의 취약점(Request를 보낸 적이 없어도 Reply가 오면 수신지 IP 일치 시 송신지 정보를 ARP cache table에 등록·갱신)을 악용한다. ARP Spoofing의 최종 타겟은 피해자의 ARP 캐시 테이블이다.
-    - 공격자(Kali, 192.168.10.10)가 피해자(Client, 192.168.10.30)에게 ARP spoofing이라는 프로그램을 이용해서 위조된 ARP Reply(L2 수신지 MAC은 피해자 MAC 유니캐스트, ARP 송신지 IP는 게이트웨이 192.168.10.2 + 송신지 MAC은 공격자 MAC)를 지속적으로 전송한다.
-        - PCA의 MAC address는 R1의 MAC address여야 하는데 공격자의 mac address가 들어갔다.
-    - 피해자가 외부망 통신 시 변조된 게이트웨이 MAC을 참조해 패킷을 보내면 스위치가 공격자에게 전달한다. 이때 공격자가 패킷을 차단하면 통신이 끊겨 발각되므로, 도청·변조 후 실제 게이트웨이로 다시 넘겨주는 Redirect 작업까지 함께 수행한다.
-        - R1이 자신의 MAC 주소를 등록하기 전에 공격자가 계속 Reply를 보낸다.
-    -  공격자가 게이트웨이인 것처럼 위장해서 ARP table에 자신의 주소를 채워 넣는 것을 ARP Spoofing이라고 한다.    
-    - 공격자는 도청을 위해 ARP Spoofing을 사용했다. 이를 위해 ARP cache table에 잘못된 정보를 넣어 둔 것이다.
+- ARP의 취약점(Request를 보낸 적이 없어도 Reply가 오면 수신지 IP 일치 시 송신지 정보를 ARP cache table에 등록·갱신)을 악용한다. ARP Spoofing의 최종 타겟은 피해자의 ARP 캐시 테이블이다.
+- 공격자(Kali, 192.168.10.10)가 피해자(Client, 192.168.10.30)에게 ARP spoofing이라는 프로그램을 이용해서 위조된 ARP Reply(L2 수신지 MAC은 피해자 MAC 유니캐스트, ARP 송신지 IP는 게이트웨이 192.168.10.2 + 송신지 MAC은 공격자 MAC)를 지속적으로 전송한다.
+    - PCA의 MAC address는 R1의 MAC address여야 하는데 공격자의 mac address가 들어갔다.
+- 피해자가 외부망 통신 시 변조된 게이트웨이 MAC을 참조해 패킷을 보내면 스위치가 공격자에게 전달한다. 이때 공격자가 패킷을 차단하면 통신이 끊겨 발각되므로, 도청·변조 후 실제 게이트웨이로 다시 넘겨주는 Redirect 작업까지 함께 수행한다.
+    - R1이 자신의 MAC 주소를 등록하기 전에 공격자가 계속 Reply를 보낸다.
+-  공격자가 게이트웨이인 것처럼 위장해서 ARP table에 자신의 주소를 채워 넣는 것을 ARP Spoofing이라고 한다.    
+- 공격자는 도청을 위해 ARP Spoofing을 사용했다. 이를 위해 ARP cache table에 잘못된 정보를 넣어 둔 것이다.
 
 ##### ARP Spoofing 실습
 
 수신지 MAC address를 속일 때 ARP Spoofing Attack를 사용하고 수신지 ip address를 속일 때 DNS Spoofing을 사용한다. 
 
-0. client에서 kali ip주소, mac address 동일한지 확인
+1. Client에서 kali IP주소, MAC address 확인
     ```
     ┌──(kali㉿kali)-[~]
     └─$ ifconfig
@@ -2853,42 +2852,41 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
     ```
     - ether: ethernet mac address
     - 작업할 때 관리자에서 작업해야 한다.
+2. 공격 전 Client에서 `ping 192.168.10.10`, `ping 192.168.10.2` 실행 후 `arp -a` 확인 → 게이트웨이(10.2: 00-50-56-ec-50-69)와 Kali(10.10: 00-0c-29-19-99-b1)의 MAC이 서로 다름을 확인.
+    - 공격 전 (`192.168.10.30`의 ARP Cache Table)
+        ```
+        C:\Users\Ikjun>arp -a
 
-1. 공격 전 Client에서 `ping 192.168.10.10`, `ping 192.168.10.2` 실행 후 `arp -a` 확인 → 게이트웨이(10.2: 00-50-56-ec-50-69)와 Kali(10.10: 00-0c-29-19-99-b1)의 MAC이 서로 다름을 확인.
-2. Kali(root 권한)에서 Wireshark(eth0) 캡처 시작 후 공격 실행: <br>`arpspoof -i eth0 -t 192.168.10.30 192.168.10.2` <br>(-i eth0: 내 인터페이스 MAC 전달, -t 192.168.10.30: 타겟 IP, 192.168.10.2: 위장할 대상 IP)
+        인터페이스: 192.168.10.30 --- 0x3
+        인터넷 주소           물리적 주소           유형
+        192.168.10.2          00-50-56-f5-fc-71     동적
+        192.168.10.10         00-0c-29-b1-59-69     동적
+        192.168.10.100        00-0c-29-db-b2-f1     동적
+        192.168.10.255        ff-ff-ff-ff-ff-ff     정적
+        224.0.0.22            01-00-5e-00-00-16     정적
+        224.0.0.251           01-00-5e-00-00-fb     정적
+        224.0.0.252           01-00-5e-00-00-fc     정적
+        239.255.255.250       01-00-5e-7f-ff-fa     정적
+        ```
+3. Kali(root 권한)에서 Wireshark(eth0) 캡처 시작 후 공격 실행: <br>`arpspoof -i eth0 -t 192.168.10.30 192.168.10.2` <br>(-i eth0: 내 인터페이스 MAC 전달, -t 192.168.10.30: 타겟 IP, 192.168.10.2: 위장할 대상 IP)
     - 공격자(kali) `ifconfig`: `eth0` inet `192.168.10.10`, ether `00:0c:29:bc:ad:00`
-
-3. 공격 후 Client `arp -a` 재확인 → 192.168.10.2와 192.168.10.10이 모두 Kali MAC(00-0c-29-19-99-b1)으로 동일하게 변조됨을 확인.
-    - 공격 전 (`192.168.10.40`의 ARP Cache)
-
-        ```
-        인터페이스: 192.168.10.40 --- 0xe
-        인터넷 주소           물리적 주소           유형
-        192.168.10.2          00-50-56-e5-76-78     동적
-        192.168.10.10         00-0c-29-bc-ad-00     동적
-        192.168.10.255        ff-ff-ff-ff-ff-ff     정적
-        224.0.0.22            01-00-5e-00-00-16     정적
-        224.0.0.251           01-00-5e-00-00-fb     정적
-        224.0.0.252           01-00-5e-00-00-fc     정적
-        239.255.255.250       01-00-5e-7f-ff-fa     정적
-        ```
-
+4. 공격 후 Client `arp -a` 재확인 → 192.168.10.2와 192.168.10.10이 모두 Kali MAC(00-0c-29-19-99-b1)으로 동일하게 변조됨을 확인.
     - 공격 후 (`192.168.10.2`의 MAC이 공격자 MAC `00-0c-29-bc-ad-00`으로 바뀐다)
-
         ```
-        인터페이스: 192.168.10.40 --- 0xe
+        C:\Users\Ikjun>arp -a
+
+        인터페이스: 192.168.10.30 --- 0x3
         인터넷 주소           물리적 주소           유형
-        192.168.10.2          00-0c-29-bc-ad-00     동적
-        192.168.10.10         00-0c-29-bc-ad-00     동적
+        192.168.10.2          00-0c-29-b1-59-69     동적
+        192.168.10.10         00-0c-29-b1-59-69     동적
+        192.168.10.100        00-0c-29-db-b2-f1     동적
         192.168.10.255        ff-ff-ff-ff-ff-ff     정적
         224.0.0.22            01-00-5e-00-00-16     정적
         224.0.0.251           01-00-5e-00-00-fb     정적
         224.0.0.252           01-00-5e-00-00-fc     정적
         239.255.255.250       01-00-5e-7f-ff-fa     정적
         ```
-
     - `ctrl + z` 눌러서 종료할 수 있다.
-
 
 **보안관제·시험 출제 핵심 포인트**
 - Q. 아래의 공격은 성공했나 안 했나?<br>
@@ -2910,7 +2908,6 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 ![1797137190586](image/network_security/1797137190586.png)
 
-
 #### DNS Spoofing
 
 - DNS Spoofing 원리: 문자 주소(도메인)에 대해 위조된 IP를 응답하는 공격이다. 
@@ -2926,9 +2923,7 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 ##### DNS Spoofing 실습
 
-
 - DNS Table 생성
-
     ```
     # cd /
     # vi dns 또는 nano /dns
@@ -2938,14 +2933,10 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
     ```
     - DNS DB에 저장하는 것과 유사하다.
 - DNS Spoofing 수행
-
     ```
     # dnsspoof -f /dns
     ```
-
     - `/dns`: DNS table 파일이름
-
-
 
 - 실습환경에서 gateway가 DNS서버이다.
 - 동일 LAN에서 클라이언트의 DNS 질의를 Kali로 유도하기 위해 ARP Spoofing 공격을 병행해야 한다.
@@ -2979,265 +2970,143 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 ![1797149549685](image/network_security/1797149549685.png)
 
 - Q. 네트워크 공격을 당하는 이유?<br>
-A. 사람들은 실제 주소만 가지고 일한다. 사람들은 수신지 ip나 수신지 mac address를 모르고, 문자주소만 사용하고 있다. 실제 데이터 전송할 때는 ip나 mac address가 필요하기 때문에 이를 조작하여 공격하는 것이다. 유저들이 알고 있는 주소와 실제 데이터 전송에 필요한 주소가 다르기 때문에 발생한다.
-- 네트워크 공격의 근본 취약점: 사용자는 문자 주소(도메인)만 인지하지만 실제 통신은 IP·MAC 주소로 이루어진다. 이 주소 간 갭(Gap)을 메우는 DNS와 ARP의 취약점을 악용해 주소를 위조하는 것이 네트워크 공격의 핵심이다.
+A. 사용자는 문자 주소(도메인)만 인지하지만 실제 통신은 IP·MAC 주소로 이루어진다. 실제 데이터 전송할 때는 ip나 mac address가 필요하기 때문에 이를 조작하여 공격하는 것이다. 사용자가 알고 있는 주소와 실제 데이터 전송에 필요한 주소 간 갭(Gap)을 메우는 DNS와 ARP의 취약점을 악용해 주소를 위조하는 것이 네트워크 공격의 핵심이다.
 
+##### Social-Engineer Toolkit (SET; 사회공학적 공격 기법) 
 
-##### Social-Engineer Toolkit (SET; 사회공학적 공격 기법)
-
-사이트 위조
-- `setoolkit` > 1 > 2 > 3 > 2
-- Enter the IP address for POST back in Harvester/Tabnabbing: 192.168.10.10        
-[-] SET supports both HTTP and HTTPS
-[-] Example: http://www.thisisafakesite.com
-set:webattack> Enter the url to clone: www.google.com
-
+**사회공학적 사이트 복제 체험**
+- 현재는 HTTPS/SSL 인증서와 브라우저 보안 강화로 단순 파밍에는 한계가 있어 겉화면 복제만 체험한다.
+- Kali(root 권한)에서 `setoolkit` 실행 → 1) Social-Engineering Attacks → 2) Website Attack Vectors → 3) Credential Harvester Attack Method → 2) Site Cloner → POST back IP는 기본값(192.168.10.10) Enter → 복제 URL에 http://www.google.com 입력(포트 80 대기).
+- Windows 브라우저에서 http://192.168.10.10 접속 시 주소창은 Kali IP이지만 Google 메인 화면이 그대로 출력되고 Kali 터미널에 접속 로그가 기록된다.
 
 ### Sniffing
 
-네트워크상에서 오가는 데이터 패킷을 가로채어 그 안의 내용(아이디, 비밀번호, 금융 정보, 기밀 문서 등)을 엿보는 수동적 도청 공격 기법
+Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 안의 내용(ID/PW·금융 정보·기밀 문서 등)을 엿보는 수동적 도청 공격 기법이다.
 
-1. 스위치 재밍 (Switch Jamming)
-2. ARP Spoofing
-3. ICMP Redirect
-4. Port Mirroring 악용
+#### 1. 스위치 재밍 (Switch Jamming)
 
-#### 스위치 재밍 (Switch Jamming)
-
-- 스위치를 허브화 시키는 공격
-    - 스위치의 취약점을 이용한 공격이다.
-- 스위치의 MAC 주소 테이블을 가짜 MAC 주소로 가득 채워(버퍼 오버플로우) 플러딩 방식으로 데이터를 전달 시켜 도청하는 방식
-- mac address가 없는 것처럼 해서 forward 방식으로 전송하지 못하고 데이터를 flooding 방식으로 전달하게 하는 것이다.
-- 대응: 스위치에서 대응해야 한다.
-
-| Port | Mac |
-| --- | --- |
-| 1 | A |
-| 3 | X |
-| 3 | Y |
+- 스위치를 허브화(Hub)시켜 모든 트래픽을 플러딩(Flooding)하는 스위치 장비의 취약점을 이용한 공격이다.
+- 스위치의 MAC 주소 테이블을 가짜 MAC 주소로 가득 채워(버퍼 오버플로우) 플러딩 방식으로 데이터를 전달시켜 도청하는 방식이다.
+    - 스위치의 MAC 주소 테이블(MAT)은 캐시 메모리 특성(휘발성, Aging Time, 용량 한계 초과 시 가장 오래된 항목부터 삭제·덮어쓰기)을 가진다.
+    - 공격자가 MAC 주소 생성기로 가짜 MAC 패킷을 대량 전송해 MAT를 가득 채우면 기존 정상 단말의 매핑 정보가 유실되어, 스위치가 정상 통신 패킷도 모든 포트로 플러딩하게 되며 공격자가 이를 도청한다.
+    - mac address가 없는 것처럼 해서 forward 방식으로 전송하지 못하고 데이터를 flooding 방식으로 전달하게 하는 것이다.
+- 대응 방안: 스위치에서 대응해야 한다.
 
 **① MAC 주소 테이블 채우기 (공격자가 가짜 MAC을 플러딩)**
 
-```mermaid
-flowchart LR
-    A["Mac A"] --- SW{{"Switch"}}
-    SW --- B["Mac B"]
-    C["Mac C<br>Attacker"] ==>|"Port 3: X?, Y? ...<br>가짜 MAC 전송"| SW
-    style C fill:#fde2e2,stroke:#c0392b
-    linkStyle 2 stroke:#c0392b,stroke-width:3px
-```
+![1797163491786](image/network_security/1797163491786.png)
 
 - Attacker(Mac C)가 Port 3으로 가짜 MAC(`X`, `Y`, ...)을 계속 보내 MAC 주소 테이블을 가득 채운다(버퍼 오버플로우).
 
 **② 플러딩으로 도청 (스위치가 허브처럼 동작)**
 
-```mermaid
-flowchart LR
-    A["Mac A"] -->|"A → B"| SW{{"Switch"}}
-    SW -->|"Port 2: A → B"| B["Mac B"]
-    SW ==>|"Port 3: A → B"| C["Mac C<br>Attacker"]
-    style C fill:#fde2e2,stroke:#c0392b
-    linkStyle 2 stroke:#c0392b,stroke-width:3px
-```
+![1797163606377](image/network_security/1797163606377.png)
 
 - 테이블이 가득 차면 스위치는 목적지를 못 찾아, A → B 프레임을 Port 2(Mac B)뿐 아니라 Port 3(Attacker)으로도 플러딩한다. → Attacker가 도청한다.
 
-#### ARP Spoofing(ARP Redirect)
+#### 2. ARP Spoofing(ARP Redirect)
 
 - LAN 상에서 공격자가 자신의 MAC 주소를 다른 정상 기기(게이트웨이 공유기나 피해자 PC)의 MAC 주소인 것처럼 속여, 네트워크 트래픽을 자신에게로 가로채는 공격
+    - MAC 주소 기반이므로 같은 LAN 구간에서만 가능하다.
+- 클라이언트와 서버 양측의 ARP 캐시 테이블을 모두 공격자 MAC으로 변조해 유니캐스트 트래픽을 공격자에게 집중시킨 뒤, 도청 후 정상 목적지로 Redirect한다.
 
-```mermaid
-flowchart TB
-    X["공격자<br>IP 주소 : 10.0.0.4<br>MAC 주소 : CC"]
-    C["클라이언트<br>IP 주소 : 10.0.0.2<br>MAC 주소 : AA"]
-    S["서버<br>IP 주소 : 10.0.0.3<br>MAC 주소 : BB"]
-    C -.-|"공격 전 패킷의 흐름"| S
-    C ===|"공격 후 패킷의 흐름"| X
-    X ===|"공격 후 패킷의 흐름"| S
-    style X fill:#fde2e2,stroke:#c0392b
-    style C fill:#e3effa,stroke:#2e6da4
-    style S fill:#e0f2ee,stroke:#1a7f6e
-    linkStyle 1,2 stroke:#c0392b,stroke-width:3px
-```
+![1797163921860](image/network_security/1797163921860.png)
 
-| 호스트 | ARP Cache Table |
-| --- | --- |
-| 공격자 | `10.0.0.2 AA`<br>`10.0.0.3 BB` |
-| 클라이언트 | `10.0.0.3 CC`<br>`10.0.0.4 CC` |
-| 서버 | `10.0.0.2 CC`<br>`10.0.0.4 CC` |
+![1797163904485](image/network_security/1797163904485.png)
 
-```mermaid
-flowchart LR
-    U1["사용자 1<br>GW MAC: XX"] -->|"변조된 패킷<br>(Dst MAC: XX)"| ATK["공격자<br>MAC: XX"]
-    U2["사용자 2<br>GW MAC: XX"] --> ATK
-    U3["사용자 3<br>GW MAC: XX"] --> ATK
-    ATK -->|"라우터로 중계<br>(Dst MAC: RR)"| R["라우터 (Gateway)<br>MAC: RR"]
-    R --- NET(("인터넷"))
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style NET fill:#d6eefb,stroke:#2e86c1
-```
+#### 3. ICMP Redirect(ICMP Type 5, Code 0~3)
 
-#### ICMP Redirect
+- ICMP Type 5: 라우터가 호스트에게 더 효율적인 최적의 경로를 알려주기 위해 보내는 제어 메시지
+- 공격자가 ICMP Redirect 메시지를 위조해 피해자의 공격대상 라우팅 테이블을 변조하고 트래픽을 가로채는 기법이다.
 
-- 라우터가 호스트에게 더 효율적인 최적의 경로를 알려주기 위해 보내는 제어 메시지 (ICMP Type 5)
-- 일반적인 회사는 고장을 대비해 사내망에 게이트웨이를 2대 이상 구비해놓고 있다. 
+![1797164058144](image/network_security/1797164058144.png)
 
-```mermaid
-flowchart LR
-    HA["호스트 A"] -->|"❶"| RA(("라우터 A"))
-    RA -->|"❷"| RB(("라우터 B"))
-    RA -->|"❸"| HA
-    HA -->|"❹"| RB
-    RB --- HB["호스트 B"]
-```
-- ❸에 ICMP redirect message를 호스트A에게 보낸다. 이는 운영을 최적화하기 위한 용도이다.
+- 정상 동작: 사내망에 게이트웨이 라우터가 2대 이상(라우터 A·B) 있을 때 호스트가 비효율적인 라우터 A로 패킷을 보내면, 라우터 A가 패킷을 라우터 B로 전달해 주면서 동시에 호스트에게 ICMP Type 5(Redirect) 메시지를 보내 다음부터는 최적 경로인 라우터 B를 경유하도록 안내한다.
 
-- 공격자가 ICMP Redirect 메시지를 위조해 피해자의 공격대상의 라우팅 테이블을 변조하고 트래픽을 가로채는 기법
-- 공격자가 gw인 것처럼 위장해서 잘못된 메시지(icmp redirect 5)를 보낸다. 이로 인해 공격 대상은 공격자를 GW로 잘못알고 항상 외부망을 접근할 때 공격자를 통해서 접근한다.
-- PC에서 Redirect를 비활성화하는 기능을 켜놓으면 대비할 수 있다.
+![1797164437296](image/network_security/1797164437296.png)
 
-```mermaid
-flowchart LR
-    ATK["공격자"] -->|"ICMP Redirect 패킷 송신"| TG["공격 대상"]
-    TG ==>|"공격자를 라우터로 인지하고 데이터 송신"| ATK
-    ATK -->|"라우터로 향하는 패킷을 공격자가 Relay"| R(("라우터"))
-    R --- NET(("인터넷"))
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style NET fill:#d6eefb,stroke:#2e86c1
-    linkStyle 0 stroke:#27ae60,stroke-width:3px
-    linkStyle 1 stroke:#c0392b,stroke-width:3px
-```
+- 공격 악용: 공격자가 게이트웨이로 위장해 피해자에게 가짜 ICMP Type 5 패킷을 전송한다. 이로 인해 피해자가 공격자를 라우터로 인식해 외부망 트래픽을 모두 공격자에게 보내고 공격자가 실제 라우터로 Relay하며 도청한다.
+- 대응 방안: 라우터뿐 아니라 PC 자체에서도 ICMP Redirect 메시지를 수신하지 않도록 비활성화 설정하여 방어해야 한다.
+
+#### 4. Port Mirroring 악용
+
+**스위치 환경 스니핑 시험 핵심 포인트**
+
+스위치 환경에서 관제 범위(Visibility Window)를 넓히는 3가지 방법(포트 미러링, 허빙 아웃, 탭 사용) 중 포트 미러링(Cisco SPAN: `monitor session 1 source interface Fa0/7` → `monitor session 1 destination interface Fa0/8`, 확인 `show monitor session 1`)을 공격자가 스위치에 악용 설정하면 타겟 포트의 모든 송·수신 패킷을 자신에게 복제해 도청할 수 있하다. (단, 스위치 담당자가 사전 보안 설정을 해두면 스위치 대상 공격은 방어 가능하다.)
 
 ### Session Hijacking
 
-- 5계층에서 Session Hijacking은 인증값(ID, PW와 같은 Session ID)을 가로채는 공격이다.
-- 4계층에서는 SN(Sequence Number)를 가로채는 공격이다.
-    - 여기는 네트워크이므로 4계층에서 공격(TCP Session Hijacking)을 할 것이다.
-- 사용자와 서버 간에 이미 인증이 완료되어 활성화된 '세션(연결 상태)'을 공격자가 가로채, 아이디나 비밀번호 없이 정상 사용자인 것처럼 행세하며 권한을 탈취하는 공격
+- 사용자와 서버 간에 이미 인증이 완료되어 활성화된 '세션(연결 상태)'을 공격자가 가로채, 아이디나 비밀번호 없이 정상 사용자인 것처럼 행세하며 권한을 탈취하는 공격이다. 계층에 따라 가로채는 대상이 다르다.
+
+- 5계층(세션 계층) 세션 하이재킹: ID/PW 인증 후 발급된 인증값(쿠키 ID, Session ID — 최근에는 주로 Session ID)을 가로채는 공격이다.
+- 4계층(전송 계층) TCP Session Hijacking: 3-Way Handshake로 수립된 연결에서 최초 생성·추적되는 시퀀스 번호(SN, Sequence Number)를 가로채는 공격이다.
+    - 이 수업은 네트워크 보안 과목이므로 4계층에서 공격(TCP Session Hijacking)을 할 것이다.
 - 주요 피해 사례
-    1. 무단 계정 접근 : 공격자가 비밀번호를 모르더라도 피해자의 로그인된 세션을 그대로 이용해 개인정보를 열람하거나 계정을 탈취
-    2. 금전적 피해 : 인터넷 뱅킹 세션이 탈취될 경우 무단 송금이나 결제가 발생
-    3. 시스템 장악 : 관리자(Admin)의 원격 접속(Telnet 등)이나 관리자 페이지 세션이 하이재킹 되면 서버 전체의 제어권을 빼앗김
+    1. 무단 계정 접근: 공격자가 비밀번호를 모르더라도 피해자의 로그인된 세션을 그대로 이용해 개인정보를 열람하거나 계정을 탈취한다.
+    2. 금전적 피해: 인터넷 뱅킹 세션이 탈취될 경우 무단 송금이나 결제가 발생한다.
+    3. 시스템 장악: 관리자(Admin)의 원격 접속(Telnet 등)이나 관리자 페이지 세션이 하이재킹 되면 서버 전체의 제어권을 빼앗긴다.
 
 #### TCP Session Hijacking
 
-```mermaid
-sequenceDiagram
-    participant C as 클라이언트
-    participant X as 공격자
-    participant S as 서버
-    rect rgb(235, 242, 250)
-        Note over C,S: 1
-        Note over C: Established<br>(Synchronized)
-        Note over X: Closed
-        Note over S: Established<br>(Synchronized)
-    end
-    rect rgb(252, 228, 228)
-        Note over C,S: 2
-        X->>S: RST
-        Note over S: Closed
-    end
-    rect rgb(255, 243, 220)
-        Note over C,S: 3
-        Note over X: SYN_Sent
-        X->>S: SYN(A_Client_My_Seq)
-    end
-    rect rgb(255, 243, 220)
-        Note over C,S: 4
-        S->>X: SYN/ACK(Server_My_Seq)
-        Note over S: SYN_Received
-    end
-    rect rgb(220, 245, 220)
-        Note over C,S: 5
-        X->>S: ACK(A_Client_My_Seq)
-        Note over X,S: Established
-    end
-    rect rgb(240, 230, 245)
-        Note over C,S: 6
-        C->>X: Packet
-        X->>S: Packet
-        S->>X: ACK
-        X->>C: ACK
-    end
-```
+![1797165579806](image/network_security/1797165579806.png)
 
-```mermaid
-sequenceDiagram
-    participant C as 클라이언트 (Client)<br>정상 사용자
-    participant X as 공격자 (Attacker)<br>공격자 (중간자)
-    participant S as 서버 (Server)<br>서버 (대상)
-    rect rgb(235, 242, 250)
-        Note over C,S: 1 정상 연결 (Established)
-        C->>S: 정상 통신 중 (Established)
-        Note over X: 대기/감청<br>패킷 감청 (Sniffing)
-    end
-    rect rgb(252, 228, 228)
-        Note over C,S: 2 서버 연결 끊기 (RST)
-        X->>S: RST 패킷 전송 (클라이언트로 위장)
-        Note right of S: 연결 강제 종료 (Closed)
-        Note left of C: 연결 유지 (Established)<br>- 서버 단절 모름
-    end
-    rect rgb(255, 243, 220)
-        Note over C,S: 3 공격자-서버 새 세션 연결 (3-Way Handshake)
-        X->>S: ① SYN (새 연결 요청)
-        S->>X: ② SYN/ACK
-        X->>S: ③ ACK (새로운 세션 수립)
-        Note over C: 이전 연결 유지 중<br>(단절 인지 못함)
-        Note over X,S: Established
-    end
-    rect rgb(240, 230, 245)
-        Note over C,S: 4 중간자 가로채기 (패킷 중계 및 변조)
-        C->>X: 데이터 패킷 (Packet)
-        Note over C,X: 클라이언트는 서버와 통신 중이라고 착각,<br>공격자가 대화 장악
-        X->>S: 변조/위조된 패킷 (Forged Packet)
-        S->>X: ACK 응답
-        X->>C: ACK 중계
-    end
-```
+**TCP Session Hijacking 4단계 메커니즘**
 
-- **스니핑(도청/감청) 정보** (1 정상 연결 단계에서 대기/감청으로 얻는 정보)
-    1. 클라이언트 IP 주소와 서버 IP 주소
-        - 클라이언트 IP 위조
-    2. 클라이언트 포트번호와 서버 포트번호
-        - 서버의 어떤 세션(프로세스)을 끊을 것인지 지정하기 위해 필요
-    3. 현재 시퀀스 번호 (Sequence Number)
-        - 서버가 다음에 받을 것으로 기대하는 정확한 순서 번호가 일치해야만 서버가 해당 RST 패킷을 신뢰하고 연결을 종료
-- IP와 포트 번호만 맞춰서 RST 패킷을 보내더라도, 시퀀스 번호가 현재 진행 중인 대화의 순서와 다르면 서버는 이를 이전의 잘못된 패킷이나 공격으로 간주하고 무시(폐기)함
+1. 정상 연결(Established): 클라이언트와 서버 간 TCP 세션을 수립한다.
+2. 스니핑(감청): 공격자가 중간에서 클라이언트·서버 IP, 송·수신 포트 번호, 현재 시퀀스 번호(SN)를 확보한다.
+    - 서버의 어떤 세션(프로세스)을 끊을 것인지 지정하기 위해 필요
+3. 서버 연결 끊기(RST): 공격자가 IP 스푸핑으로 클라이언트 IP를 위장하고, 가로챈 정확한 SN을 담아 서버에 RST 패킷을 보내 기존 세션을 끊는다.
+    - 서버가 다음에 받을 것으로 기대하는 정확한 순서 번호가 일치해야만 서버가 해당 RST 패킷을 신뢰하고 연결을 종료한다.
+    - IP와 포트 번호만 맞춰서 RST 패킷을 보내더라도, 시퀀스 번호가 현재 진행 중인 대화의 순서와 다르면 서버는 이를 이전의 잘못된 패킷이나 공격으로 간주하고 무시(폐기)하므로 정확한 SN이 필수다.
+4. 새 세션 연결 및 명령 주입: 클라이언트 IP로 위장한 공격자가 서버와 세션을 이어받아 ID/PW 재인증 없이 임의 명령을 수행한다.
 
-##### 실습
+![1797166984637](image/network_security/1797166984637.png)
 
-1. metasploitable로 가서 관리자 계정으로 로그인
-    - `sudo su - root`
-2. kali > wireshart만 켜놓기(패킷 수집x)
-3. client > xshell > 개인 및 교육 용도로 무료 사용 > xshell 설치 또는 putty
-4. 
-![1796986965293](image/network_security/1796986965293.png)
-![1796986987651](image/network_security/1796986987651.png)
-- client에서 metasploitable를 접속한 것이다.
-![1796987227594](image/network_security/1796987227594.png)
-- 20과 30사이의 통신을 보는 것이다.
-![1796987308070](image/network_security/1796987308070.png)
-- meta가 client에게 접속할 때 보여주는 화면
-- metasploitable login이라는 표시가 있다.
-![1796987372461](image/network_security/1796987372461.png)
-![1796987387298](image/network_security/1796987387298.png)
-- id와 pw가 그대로 노출된다. TELNET은 평문으로 전송하기 때문에 보안이 안 좋다. 그래서 TELNET을 사용하면 안 된다. 
-- client와 meta사이에 session을 맺어서 작업하는 것을 kali가 session을 끊고, kali가 10.10인 것처럼 meta와 작업하려고 한다. 
+##### Telnet 평문 스니핑 확인 실습
+
+- 허브 망 환경에서 Kali Wireshark(eth0, 디스플레이 필터 `telnet`) 캡처를 켠 뒤, Windows Client의 Xshell(또는 PuTTY)로 Metasploitable2(192.168.10.20, 프로토콜 TELNET, 포트 23)에 접속해 msfadmin / msfadmin 로그인 및 `sudo su - root`를 수행한다.
+    - client와 meta사이에 session을 맺어서 작업하는 것을 kali가 session을 끊고, kali가 10.10인 것처럼 meta와 작업하려고 한다. 
+    1. metasploitable로 가서 관리자 계정으로 로그인
+        - `sudo su - root`
+    2. kali > wireshart만 켜놓기(패킷 수집x)
+    3. client > xshell > 개인 및 교육 용도로 무료 사용 > xshell 설치 또는 putty
+    4. 새로운 세션 등록<br>
+        ![1796986965293](image/network_security/1796986965293.png)<br>
+        ![1796986987651](image/network_security/1796986987651.png)
+    - client에서 metasploitable를 접속한 것이다.
+    ![1796987227594](image/network_security/1796987227594.png)
+    - 20과 30사이의 통신을 보는 것이다.
+    ![1796987308070](image/network_security/1796987308070.png)
+    - meta가 client에게 접속할 때 보여주는 화면
+    - metasploitable login이라는 표시가 있다.
+    ![1796987372461](image/network_security/1796987372461.png)
+    ![1796987387298](image/network_security/1796987387298.png)
+- Kali Wireshark에 로그인 배너, 입력한 ID(1바이트씩 전송), 평문 비밀번호(msfadmin)가 그대로 노출되므로 실무에서 Telnet은 절대 사용하면 안 된다.
 
 ##### session hijacking 공격 실습
 
-- kali에서 github.com/soraddang > shijack<br>
+**shijack 도구 실행 절차**
+
+1. 강사님 GitHub에서 `shijack.tar` 다운로드 및 압축 해제 → root 권한으로 압축 해제 폴더 이동(`cd /home/kali/Downloads/shijack`).<br>
     ![1796977254833](image/network_security/1796977254833.png)
-    - 알고 있어야 하는 것<br>
-        ![1796987713036](image/network_security/1796987713036.png)
-        - Client IP: 192.168.10.30 / Port: 53688
-        - Server IP: 192.168.10.20 / Port: 23
+2. Wireshark에서 Client(192.168.10.30) → Server(192.168.10.20) Telnet 패킷의 Source Port를 확인한다. Telnet 재접속 때마다 클라이언트 송신지 포트가 바뀌므로 반드시 다시 확인해야 한다.<br>
+    ![1796987713036](image/network_security/1796987713036.png)
+    - Client IP: 192.168.10.30 / Port: 53688
+    - Server IP: 192.168.10.20 / Port: 23
+3. 실행 문법 및 시연 명령어: `./shijack-lnx eth0 192.168.10.30 57897 192.168.10.20 23`
     - ./shijack-lnx 인터페이스명 송신지IP 송신지Port 수신지IP 수신지 Port
     - ./shijack-lnx eth0 송신지IP 송신지Port 수신지IP 수신지 Port<br>
     ![1796987853385](image/network_security/1796987853385.png)
     - 원래는 SEQ 받고 mkdir을 해야 한다.
-- kali가 명령어를 보냈는지 client가 명령어를 보냈는지는 송신지 mac address를 확인해야 한다. ip는 위장을 했어도 mac address는 위장하지 못한다.
-- 작업할 때 알았던 session ID를 통해 client와 meta가 하던 작업을 이어서 할 수 있다.
+4. 시퀀스 번호 탈취 성공 시 터미널에 Got packet! SEQ = 0x... ACK = 0x... 및 Starting hijack session 문구가 출력되며, 이후 입력하는 명령(`mkdir /openeasy`, `mkdir /SKS` 등)이 ID/PW 없이 Metasploitable2로 주입된다. 동시에 피해자 Xshell은 SOCKET ERROR 10053으로 세션이 강제 종료된다(종료는 Ctrl+C).
+    - 작업할 때 알았던 Session ID를 통해 client와 meta가 하던 작업을 이어서 할 수 있다.
+
+##### 보안관제 핵심 탐지 포인트(L2 송신지 MAC 대조)
+
+세션 하이재킹이 성공하면 피해자 Xshell 연결은 끊겨 있는데도 Wireshark에는 192.168.10.30 → 192.168.10.20 Telnet 패킷이 계속 증가한다. 공격자가 IP 스푸핑으로 Source IP를 정상 클라이언트(192.168.10.30)로 위장했기 때문이다.
+
+- 실제 공격자 식별 방법: kali가 명령어를 보냈는지 client가 명령어를 보냈는지 IP로 진위를 가릴 수 없을 때는 반드시 2계층 Ethernet II 헤더의 송신지 MAC 주소(Source MAC)를 확인해야 한다. IP는 위장을 했어도 MAC address는 위장하지 못한다.
+- 패킷 대조 검증: IPv4 Source Address는 위장된 클라이언트 IP(192.168.10.30)로 표시되지만, 공격자가 MAC 주소까지 위장하지는 못했으므로 Ethernet II Source MAC에는 정상 클라이언트 MAC(00:0c:29:f7:10:b3)이 아닌 Kali의 실제 MAC 주소(00:0c:29:19:99:b1)가 그대로 기록된다.
 
 ### 5) MITM(Man-In-The Middle)
 
