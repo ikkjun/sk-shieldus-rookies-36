@@ -2830,180 +2830,102 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 ![1797131938855](image/network_security/1797131938855.png)
 
-- attacker의 mac address가 등록됐다.
-- attacker는 arp spoofing이라는 프로그램을 이용해서 arp reply를 보낸 것이다.
-- pca의 mac address는 r1의 mac address여야 하는데 attacker의 mac address가 들어간 것이다.
-- 그 이후에 pca가 보낸 패킷을 attacker가  받아서 r1으로 전송해주는 것을 redirect라고 한다.
-- attacker가 gw인 것처럼 위장해서 arp table에 자신의 주소를 채워 넣는 것을 arp spoofing이라고 한다.
-- attack의 목적지는 target의 arp cache table이다.
-- attacker는 도청을 위해 arp spoofing을 사용한 것이다. 이를 위해 arp cache table에 잘못된 정보를 넣어 둔 것이다.
-- arp의 취약점: request를 보낸 적이 없어도 reply가 오면 
-일단 송신지 주소가 cache table에 있는지 확인하고 없으면 신규로 등록한다.
-R1이 등록하기 전에 공격자가 계속 Reply를 보낸다.
-
 - 공격 원리 및 Redirect:
-    - ARP의 취약점(Request를 보낸 적이 없어도 Reply가 오면 수신지 IP 일치 시 송신지 정보를 캐시에 등록·갱신)을 악용한다. ARP Spoofing의 최종 타겟은 피해자의 ARP 캐시 테이블이다.
-    - 공격자(Kali, 192.168.10.10)가 피해자(Client, 192.168.10.30)에게 위조된 ARP Reply(L2 수신지 MAC은 피해자 MAC 유니캐스트, ARP 송신지 IP는 게이트웨이 192.168.10.2 + 송신지 MAC은 공격자 MAC)를 지속적으로 전송한다.
+    - ARP의 취약점(Request를 보낸 적이 없어도 Reply가 오면 수신지 IP 일치 시 송신지 정보를 ARP cache table에 등록·갱신)을 악용한다. ARP Spoofing의 최종 타겟은 피해자의 ARP 캐시 테이블이다.
+    - 공격자(Kali, 192.168.10.10)가 피해자(Client, 192.168.10.30)에게 ARP spoofing이라는 프로그램을 이용해서 위조된 ARP Reply(L2 수신지 MAC은 피해자 MAC 유니캐스트, ARP 송신지 IP는 게이트웨이 192.168.10.2 + 송신지 MAC은 공격자 MAC)를 지속적으로 전송한다.
+        - PCA의 MAC address는 R1의 MAC address여야 하는데 공격자의 mac address가 들어갔다.
     - 피해자가 외부망 통신 시 변조된 게이트웨이 MAC을 참조해 패킷을 보내면 스위치가 공격자에게 전달한다. 이때 공격자가 패킷을 차단하면 통신이 끊겨 발각되므로, 도청·변조 후 실제 게이트웨이로 다시 넘겨주는 Redirect 작업까지 함께 수행한다.
-- 실습 절차 및 검증:
-    1. 공격 전 Client에서 `ping 192.168.10.10`, `ping 192.168.10.2` 실행 후 `arp -a` 확인 → 게이트웨이(10.2: 00-50-56-ec-50-69)와 Kali(10.10: 00-0c-29-19-99-b1)의 MAC이 서로 다름을 확인.
-    2. Kali(root 권한)에서 Wireshark(eth0) 캡처 시작 후 공격 실행: `arpspoof -i eth0 -t 192.168.10.30 192.168.10.2` (-i eth0: 내 인터페이스 MAC 전달, -t 192.168.10.30: 타겟 IP, 192.168.10.2: 위장할 대상 IP)
-    3. 공격 후 Client `arp -a` 재확인 → 192.168.10.2와 192.168.10.10이 모두 Kali MAC(00-0c-29-19-99-b1)으로 동일하게 변조됨을 확인.
-- 보안관제·시험 출제 핵심 포인트:
-    - `arp -a`에서 서로 다른 IP(게이트웨이와 공격자)가 동일한 MAC 주소를 가리키면 ARP Spoofing 성공으로 판별한다.
-    - ARP 캐시는 휘발성이므로 Aging Time을 계속 연장해 변조 상태를 유지하기 위해 공격자가 약 2초 간격으로 ARP Reply를 계속 난사한다. Wireshark에서는 Request 없이 ARP Reply가 반복 송출되며 duplicate use of 192.168.10.2 detected 경고가 표시됩니다.
+        - R1이 자신의 MAC 주소를 등록하기 전에 공격자가 계속 Reply를 보낸다.
+    -  공격자가 게이트웨이인 것처럼 위장해서 ARP table에 자신의 주소를 채워 넣는 것을 ARP Spoofing이라고 한다.    
+    - 공격자는 도청을 위해 ARP Spoofing을 사용했다. 이를 위해 ARP cache table에 잘못된 정보를 넣어 둔 것이다.
 
-#### IP Spoofing
-
-- 공격자가 패킷의 송신지 IP 주소를 신뢰할 수 있는 정상 호스트(또는 타인)의 IP 주소로 위조하여, 시스템의 접근 통제를 우회하거나 공격자의 신원을 숨기는 공격
-
-```mermaid
-flowchart LR
-    SV["서버<br>192.168.1.10"]
-    TG["공격 대상<br>192.168.1.20"]
-    ATK["공격자<br>192.168.3.10"]
-    SV <-->|"❶ 공격 전 연결"| TG
-    ATK ==>|"❷ DoS 공격"| TG
-    ATK <-->|"❸ 공격자 IP 재설정 후<br>트러스트 관계를 이용해 서버에 접속"| SV
-    style ATK fill:#fde2e2,stroke:#c0392b
-    linkStyle 1 stroke:#c0392b,stroke-width:3px
-```
-
-- 트러스트 관계: 같은 대역대(회사망)는 별도로 id, pw를 물어보지 않고 작업을 하는 관계를 맺는다.
-    - 이때 ip를 통해 관계를 맺는다.
-    - 대응 정책: ip로 관계를 맺는 일을 하지 마라
-- 공격자의 ip가 192.168.3.10이면 1.20인 것처럼 ip를 위장해서 접속하는 것을 ip spoofing이라고 한다. 보통 송신지 ip주소를 속인다.
-
-#### DNS Spoofing
-
-- DNS 질의와 응답 과정에 공격자가 개입하여, 위조된 IP 주소를 전달함으로써 실제 목적지가 아닌 다른 곳으로 패킷을 전달 시키는 공격
-    - 문자주소에 대해 잘못된 ip를 알려주는 공격을 DNS Spoofing이라고 한다.
-        - DNS Spoofing 공격을 하기 위해 DNS 캐시, `host.txt` 파일, DNS 서버를 공격할 수 있다.
-- DNS 서버의 캐시 정보를 조작하여 사용자를 가짜 사이트로 유도하는 공격
-- 공격 방법
-    - LAN 구간에서 위조된 IP 주소를 DNS reply를 전달
-    - DNS 서버의 캐시 정보를 오염시켜 잘못된 DNS reply를 전달
-- 실제 DNS 서버보다 빠르게 위조된 DNS response 패킷을 보내 공격 대상이 잘못된 IP 주소로 웹 접속을 하도록 만드는 공격 방법
-- 클라이언트는 이미 DNS response를 받았으므로 정상 DNS response는 drop
-
-```mermaid
-flowchart LR
-    DNS["DNS 서버"] -->|"DNS 서버의 DNS Response 패킷"| R(("라우터"))
-    R --> CL["클라이언트"]
-    ATK["공격자"] ==>|"공격자의 DNS Response 패킷"| CL
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style CL fill:#e3effa,stroke:#2e6da4
-    linkStyle 2 stroke:#c0392b,stroke-width:3px
-```
-
-- client가 www.test.com ip주소가 뭐냐고 query를 DNS 서버로 날렸을 때 공격자도 알게 된다. DNS 서버와 공격자 둘 다 응답을 해주려고 한다. 클라이언트는 먼저 대답하는 사람의 말을 들으려고 한다. 그래서 공격자가 먼저 알려주는 공격을 할 수 있다. 
-
-##### Web Spoofing
-
-- DNS Spoofing 성공 시 위조된 사이트로의 이동을 유도
-- 정상적인 웹 서비스 접근 차단
-
-```mermaid
-flowchart LR
-    DNS["DNS 서버"] --- R(("라우터"))
-    CL["클라이언트"] ==>|"위조된 웹 서버로 접속"| FAKE["위조된 웹 서버"]
-    ATK["공격자"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style FAKE fill:#fde2e2,stroke:#c0392b
-    style CL fill:#e3effa,stroke:#2e6da4
-    linkStyle 1 stroke:#c0392b,stroke-width:3px
-```
-
-#### Pharming Attack
-
-- 피싱(Phishing)+ 조작(Farming)의 합성어
-- 정상 사이트에 접속하더라도 가짜 사이트로 접속을 유도하여 금융거래정보를 빼낸 후 금전적인 피해를 입히는 사기 수법
-
-```mermaid
-flowchart LR
-    H["해커"]
-    V["피해자<br>(악성코드 설치)"]
-    OK["정상 사이트<br>(은행)"]
-    FAKE["가짜 사이트<br>(보안카드 번호를<br>입력해주세요.)"]
-    H -->|"① 악성코드 유포"| V
-    V -.->|"② 접속시도"| OK
-    OK -.->|"③ 가짜사이트로 이동"| FAKE
-    FAKE -->|"④ 금융정보 입력 유도"| V
-    V -->|"⑤ 개인·금융 정보 입력"| FAKE
-    FAKE -->|"⑥ 금융정보 탈취"| H
-    H -->|"⑦ 수집한 금융정보 이용하여 예금인출"| OK
-    style H fill:#fde2e2,stroke:#c0392b
-    style FAKE fill:#fde2e2,stroke:#c0392b
-    style V fill:#e3effa,stroke:#2e6da4
-    linkStyle 1,2 stroke:#c0392b
-```
-
-- Q. 네트워크 공격을 당하는 이유?<br>
-A. 사람들은 실제 주소만 가지고 일한다. 사람들은 수신지 ip나 수신지 mac address를 모르고, 문자주소만 사용하고 있다. 실제 데이터 전송할 때는 ip나 mac address가 필요하기 때문에 이를 조작하여 공격하는 것이다. 유저들이 알고 있는 주소와 실제 데이터 전송에 필요한 주소가 다르기 때문에 발생한다.
-
-##### ARP Spoofing Attack
+##### ARP Spoofing 실습
 
 수신지 MAC address를 속일 때 ARP Spoofing Attack를 사용하고 수신지 ip address를 속일 때 DNS Spoofing을 사용한다. 
 
-```
-┌──(kali㉿kali)-[~]
-└─$ ifconfig
-eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
-        inet 192.168.10.10  netmask 255.255.255.0  broadcast 192.168.10.255
-        ether 00:0c:29:b1:59:69  txqueuelen 1000  (Ethernet)
-```
-ether: ethernet mac address
-- client에서 kali ip주소, mac address 동일한지 확인
-- 작업할 때 관리자에서 작업해야 한다.
-
-```
-# arpspoof -i eth0 -t 192.168.10.30 192.168.10.2
-```
-
-![1796969927590](image/network_security/1796969927590.png)
-- Q. 공격 성공했나 안 했나? <br>
-A. 공격 성공했다.
-
-- Q. 왜 공격자(kali)가 계속 arp reply를 보내는 것인가?<br>![1796971226065](image/network_security/1796971226065.png)
-A. arp cache는 휘발성과 aging time이 있으므로, 일정 시간이 지나면 만료되어 사라진다. 또 진짜 게이트웨이도 주기적으로 자기 실제 MAC을 알리는 arp를 보낸다. 그래서 arp reply를 한 번만 보내면, cache가 만료되거나 정상 arp로 덮어써지면서 피해자의 cache가 원래 MAC으로 되돌아가 공격이 풀린다. 위조 상태를 유지하려면 cache가 되돌아가기 전에 공격자가 계속 위조 arp reply를 보내 덮어써야 한다. 그래서 arpspoof 명령이 끝나지 않고 계속 실행되는 것이다.
-
-
-- 공격자(kali) `ifconfig`: `eth0` inet `192.168.10.10`, ether `00:0c:29:bc:ad:00`
-
-- 공격 전 (`192.168.10.40`의 ARP Cache)
-
+0. client에서 kali ip주소, mac address 동일한지 확인
     ```
-    인터페이스: 192.168.10.40 --- 0xe
-      인터넷 주소           물리적 주소           유형
-      192.168.10.2          00-50-56-e5-76-78     동적
-      192.168.10.10         00-0c-29-bc-ad-00     동적
-      192.168.10.255        ff-ff-ff-ff-ff-ff     정적
-      224.0.0.22            01-00-5e-00-00-16     정적
-      224.0.0.251           01-00-5e-00-00-fb     정적
-      224.0.0.252           01-00-5e-00-00-fc     정적
-      239.255.255.250       01-00-5e-7f-ff-fa     정적
+    ┌──(kali㉿kali)-[~]
+    └─$ ifconfig
+    eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+            inet 192.168.10.10  netmask 255.255.255.0  broadcast 192.168.10.255
+            ether 00:0c:29:b1:59:69  txqueuelen 1000  (Ethernet)
     ```
+    - ether: ethernet mac address
+    - 작업할 때 관리자에서 작업해야 한다.
 
-- 공격 후 (`192.168.10.2`의 MAC이 공격자 MAC `00-0c-29-bc-ad-00`으로 바뀐다)
+1. 공격 전 Client에서 `ping 192.168.10.10`, `ping 192.168.10.2` 실행 후 `arp -a` 확인 → 게이트웨이(10.2: 00-50-56-ec-50-69)와 Kali(10.10: 00-0c-29-19-99-b1)의 MAC이 서로 다름을 확인.
+2. Kali(root 권한)에서 Wireshark(eth0) 캡처 시작 후 공격 실행: <br>`arpspoof -i eth0 -t 192.168.10.30 192.168.10.2` <br>(-i eth0: 내 인터페이스 MAC 전달, -t 192.168.10.30: 타겟 IP, 192.168.10.2: 위장할 대상 IP)
+    - 공격자(kali) `ifconfig`: `eth0` inet `192.168.10.10`, ether `00:0c:29:bc:ad:00`
 
-    ```
-    인터페이스: 192.168.10.40 --- 0xe
-      인터넷 주소           물리적 주소           유형
-      192.168.10.2          00-0c-29-bc-ad-00     동적
-      192.168.10.10         00-0c-29-bc-ad-00     동적
-      192.168.10.255        ff-ff-ff-ff-ff-ff     정적
-      224.0.0.22            01-00-5e-00-00-16     정적
-      224.0.0.251           01-00-5e-00-00-fb     정적
-      224.0.0.252           01-00-5e-00-00-fc     정적
-      239.255.255.250       01-00-5e-7f-ff-fa     정적
-    ```
+3. 공격 후 Client `arp -a` 재확인 → 192.168.10.2와 192.168.10.10이 모두 Kali MAC(00-0c-29-19-99-b1)으로 동일하게 변조됨을 확인.
+    - 공격 전 (`192.168.10.40`의 ARP Cache)
 
-- `ctrl + z` 눌러서 종료할 수 있다.
+        ```
+        인터페이스: 192.168.10.40 --- 0xe
+        인터넷 주소           물리적 주소           유형
+        192.168.10.2          00-50-56-e5-76-78     동적
+        192.168.10.10         00-0c-29-bc-ad-00     동적
+        192.168.10.255        ff-ff-ff-ff-ff-ff     정적
+        224.0.0.22            01-00-5e-00-00-16     정적
+        224.0.0.251           01-00-5e-00-00-fb     정적
+        224.0.0.252           01-00-5e-00-00-fc     정적
+        239.255.255.250       01-00-5e-7f-ff-fa     정적
+        ```
 
-##### DNS Spoofing
+    - 공격 후 (`192.168.10.2`의 MAC이 공격자 MAC `00-0c-29-bc-ad-00`으로 바뀐다)
 
-- 실습환경에서 gateway가 DNS서버이다.
-- arp spoofing 공격을 실행하는 도중에 해야 한다.
+        ```
+        인터페이스: 192.168.10.40 --- 0xe
+        인터넷 주소           물리적 주소           유형
+        192.168.10.2          00-0c-29-bc-ad-00     동적
+        192.168.10.10         00-0c-29-bc-ad-00     동적
+        192.168.10.255        ff-ff-ff-ff-ff-ff     정적
+        224.0.0.22            01-00-5e-00-00-16     정적
+        224.0.0.251           01-00-5e-00-00-fb     정적
+        224.0.0.252           01-00-5e-00-00-fc     정적
+        239.255.255.250       01-00-5e-7f-ff-fa     정적
+        ```
+
+    - `ctrl + z` 눌러서 종료할 수 있다.
+
+
+**보안관제·시험 출제 핵심 포인트**
+- Q. 아래의 공격은 성공했나 안 했나?<br>
+    ![1796969927590](image/network_security/1796969927590.png)<br>
+    A. 공격 성공했다. `arp -a`에서 서로 다른 IP(게이트웨이와 공격자)가 동일한 MAC 주소를 가리키면 ARP Spoofing 성공으로 판별한다.
+
+- Q. 왜 공격자(kali)가 계속 ARP Reply를 보내는 것인가?<br>
+    ![1796971226065](image/network_security/1796971226065.png)
+    A. ARP cache는 휘발성이므로 일정 시간이 지나면 만료되어 사라진다. 또 진짜 게이트웨이도 주기적으로 자기 실제 MAC 주소를 알리는 ARP Reply를 보낸다. 그래서 ARP Reply를 한 번만 보내면, cache가 만료되거나 정상 ARP Reply로 덮어지면서 피해자의 cache가 원래 MAC 주소로 되돌아가 공격이 풀린다. 위조 상태를 유지하려면 cache가 되돌아가기 전에  Aging Time을 계속 연장해 변조 상태를 유지하기 위해 공격자가 약 2초 간격으로 ARP Reply를 계속 난사한다. 그래서 arpspoof 명령이 끝나지 않고 계속 실행되는 것이다. Wireshark에서는 Request 없이 ARP Reply가 반복 송출되며 duplicate use of 192.168.10.2 detected 경고가 표시된다.
+
+#### IP Spoofing
+
+- IP Spoofing(3계층)은 공격자가 패킷의 송신지 IP 주소를 신뢰할 수 있는 정상 호스트(또는 타인)의 IP 주소로 위조해 시스템의 접근 통제를 우회하거나 공격자의 신원을 숨기는 공격이다. -  Trust 관계
+    - 예컨대 사내망 동일 대역 PC와 서버 간 IP 기반 신뢰관계(Trust)가 설정된 경우, 정상 PC를 다운시킨 뒤 공격자가 그 IP로 위조해 무단 접속할 수 있다. 
+        - Trust 관계: 같은 대역대(회사망)는 별도로 id, pw를 물어보지 않고 작업을 하는 관계를 맺는다.
+    - 대응책은 IP 기반 인증(Trust 관계)을 사용하지 않는 것이다.
+- 이메일 Spoofing(응용 계층): 발신자 진위를 검증하지 않는 취약점을 악용해 공공기관(국세청 등)으로 발신자 헤더를 사칭·변조해 발송하는 공격이다.
+- 공격자의 ip가 192.168.3.10이면 1.20인 것처럼 ip를 위장해서 접속하는 것을 ip spoofing이라고 한다. 보통 송신지 ip주소를 속인다.
+
+![1797137190586](image/network_security/1797137190586.png)
+
+
+#### DNS Spoofing
+
+- DNS Spoofing 원리: 문자 주소(도메인)에 대해 위조된 IP를 응답하는 공격이다. 
+    -DNS 질의와 응답 과정에 공격자가 개입하여, 위조된 IP 주소를 전달함으로써 실제 목적지가 아닌 다른 곳으로 패킷을 전달 시키는 공격
+- DNS Spoofing 공격 지점: DNS 캐시, `C:\Windows\System32\drivers\etc\hosts.txt` 파일, DNS 서버
+- DNS Spoofing 공격 방법
+    - LAN 구간에서 위조된 IP 주소를 DNS reply를 전달
+    - DNS 서버의 캐시 정보를 오염시켜 잘못된 DNS reply를 전달
+        - LAN 구간에서는 실제 DNS 서버보다 동일 LAN의 공격자가 더 빠르게 위조 DNS Response 패킷을 보내면 클라이언트가 먼저 도착한 DNS Response을 채택하고 뒤늦은 정상 DNS Response은 폐기(Drop)한다(시간차 공격).
+        - client가 www.test.com의 ip주소가 뭐냐고 query를 DNS 서버로 날렸을 때 공격자도 알게 된다. DNS 서버와 공격자 둘 다 응답을 해주려고 한다. 클라이언트는 먼저 대답하는 사람의 말을 들으려고 한다. 그래서 공격자가 먼저 알려주는 공격을 할 수 있다. 
+
+![1797137514481](image/network_security/1797137514481.png)
+
+##### DNS Spoofing 실습
+
 
 - DNS Table 생성
 
@@ -3023,11 +2945,43 @@ A. arp cache는 휘발성과 aging time이 있으므로, 일정 시간이 지나
 
     - `/dns`: DNS table 파일이름
 
-![1796972695153](image/network_security/1796972695153.png)
-![1796972725886](image/network_security/1796972725886.png)
-![1796972773519](image/network_security/1796972773519.png)
-- 문자주소에 대해 잘못된 데이터를 준다. 이런 것을 DNS Spoofing이라고 한다.
-- `ctrl + z` 눌러서 종료할 수 있다.
+
+
+- 실습환경에서 gateway가 DNS서버이다.
+- 동일 LAN에서 클라이언트의 DNS 질의를 Kali로 유도하기 위해 ARP Spoofing 공격을 병행해야 한다.
+1. 공격 전 Client에서 `nslookup www.naver.com`으로 정상 네이버 IP 응답 확인.<br>
+    ![1796972695153](image/network_security/1796972695153.png)<br>
+    ![1796972725886](image/network_security/1796972725886.png)<br>
+    ![1796972773519](image/network_security/1796972773519.png)
+2. Kali 터미널 1에서 ARP Spoofing 유지(여기서는 192.168.10.2가 DNS 서버 역할): `arpspoof -i eth0 -t 192.168.10.30 192.168.10.2`
+3. Kali 터미널 2(root 권한)에서 최상위 경로에 위조 DNS 테이블 파일 `/dns` 생성: `nano /dns` 실행 후 `192.168.10.10 www.naver.com` 입력(Ctrl+O 저장, Ctrl+X 종료, `cat /dns`로 확인).
+4. DNS Spoofing 실행: `dnsspoof -f /dns` (udp dst port 53 대기 상태로 전환)
+5. Client 검증: `ping www.naver.com` → 192.168.10.10 응답(TTL=64), `ipconfig /displaydns` 및 `nslookup www.naver.com`에서 www.naver.com이 192.168.10.10으로 반환되는 것을 확인한다.
+    - 문자주소에 대해 잘못된 데이터를 준다. 이런 것을 DNS Spoofing이라고 한다.
+    - `ctrl + z` 눌러서 종료할 수 있다.
+
+##### Web Spoofing
+
+- DNS Spoofing 성공 시 위조된 사이트로의 이동을 유도한다.
+- 정상적인 웹 서비스에 접근하는 것을 차단한다.
+- DNS 서버의 캐시 정보를 조작하여 사용자를 가짜 사이트로 유도하는 공격이다.
+
+![1797149268357](image/network_security/1797149268357.png)
+
+#### Pharming Attack
+
+- 피싱(Phishing)+ 조작(Farming)의 합성어
+- 정상 사이트에 접속하더라도 가짜 사이트로 접속을 유도하여 금융거래정보를 빼낸 후 금전적인 피해를 입히는 사기 수법
+- 피싱(Phishing) vs 파밍(Pharming):
+    - 피싱: 낚시(Fish)처럼 유사 철자 링크(예: naver 대신 never) 클릭을 유도해 사용자 부주의를 노리는 공격(문자 기반은 스미싱)이다. 사용자가 주의하면 예방 가능하다.
+    - 파밍: 사용자가 브라우저에 정상 URL을 정확히 입력했음에도 DNS·ARP 스푸핑 등으로 위조 사이트로 이동시켜 정보를 탈취하는 공격이다.
+
+![1797149549685](image/network_security/1797149549685.png)
+
+- Q. 네트워크 공격을 당하는 이유?<br>
+A. 사람들은 실제 주소만 가지고 일한다. 사람들은 수신지 ip나 수신지 mac address를 모르고, 문자주소만 사용하고 있다. 실제 데이터 전송할 때는 ip나 mac address가 필요하기 때문에 이를 조작하여 공격하는 것이다. 유저들이 알고 있는 주소와 실제 데이터 전송에 필요한 주소가 다르기 때문에 발생한다.
+- 네트워크 공격의 근본 취약점: 사용자는 문자 주소(도메인)만 인지하지만 실제 통신은 IP·MAC 주소로 이루어진다. 이 주소 간 갭(Gap)을 메우는 DNS와 ARP의 취약점을 악용해 주소를 위조하는 것이 네트워크 공격의 핵심이다.
+
 
 ##### Social-Engineer Toolkit (SET; 사회공학적 공격 기법)
 
