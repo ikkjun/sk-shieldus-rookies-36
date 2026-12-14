@@ -3060,6 +3060,11 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 ![1797211041550](image/network_security/1797211041550.png)
 
+- 암호화 키를 가로채는 공격
+    - 키는 기밀성 검증에만 초점을 맞췄다.
+    - 키 기반은 보안에 취약하다.
+    - Telnet에는 SSH를 같이 쓴다.
+
 ### SSL Sniffing(SSL MITM)
 
 ![1797211066308](image/network_security/1797211066308.png)
@@ -3071,6 +3076,8 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 ![1797211086183](image/network_security/1797211086183.png)
 
 - 공격자는 클라이언트와 서버 간의 모든 암호화된 HTTPS 데이터를 HTTP로 변조하여 클라이언트에게 전달
+- 인증서를 가로채는 공격
+    - 인증서에는 공개키와 해시함수가 들어있어서 기밀성, 무결성, 신뢰성을 검증할 수 있다. 
 
 ## 6) Evil Twin(이블트윈)
 
@@ -3269,12 +3276,246 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
 
 ![1797220320458](image/network_security/1797220320458.png)
 
+![1797225676145](image/network_security/1797225676145.png)
+
 #### 실습
 
+```bash
+sudo su - root
+mkdir /TEST
+cd TEST
+┌──(root㉿kali)-[~]
+└─# echo 'This is the plain text' > p1.txt 
+
+┌──(root㉿kali)-[~]
+└─# cat p1.txt
+This is the plain text
+
+┌──(root㉿kali)-[~]
+└─# openssl enc -e -des3 -salt -in p1.txt -out p2.bin
+enter DES-EDE3-CBC encryption password:
+Verifying - enter DES-EDE3-CBC encryption password:
+# p1 입력 p2 암호문 만들 때 des3 알고리즘을 사용한다.
+# 지금 입력하는 게 키이다.
+
+┌──(root㉿kali)-[~]
+└─# ls -l 
+total 8
+-rw-r--r-- 1 root root 23 Dec 13 23:36 p1.txt
+-rw-r--r-- 1 root root 40 Dec 13 23:40 p2.bin
+
+┌──(root㉿kali)-[~]
+└─# cat p2.bin
+Salted__}l���T��T�f'�����1�3�Jr'�+>H�   
+
+┌──(root㉿kali)-[~]
+└─# openssl enc -e -d -des3 -in p2.bin -out p3.txt
+enter DES-EDE3-CBC decryption password:
+*** WARNING : deprecated key derivation used.
+Using -iter or -pbkdf2 would be better.
+# 암호화할 때 사용했던 알고리즘 그대로 이용
+
+┌──(root㉿kali)-[~]
+└─# ls    
+p1.txt  p2.bin  p3.txt
+                                                                                                               
+┌──(root㉿kali)-[~]
+└─# cat p3.txt
+This is the plain text
+```
+
+### Public Key(비대칭키 암호화 방식)
+
+- Encryption Key ≠ Decryption Key
+    - 비대칭키, 공용키, 페어(Pair)키에 해당함
+- Public Key와 Private Key로 구성
+    - Public Key(공용키; 대칭키) = 공개가 되는 키
+    - Private Key(개인키) = 오직 발행주체만이 가지는 비밀키
+- RSA 프로토콜
+
+#### ① Public Key 암호화(Confidentiality 제공)
+
+![1797225584181](image/network_security/1797225584181.png)
+
+![1797225557726](image/network_security/1797225557726.png)
+
+1. 개인키 생성
+    - Bob이 한다.
+2. 공개키 생성
+3. 공개키로 암호화
+4. 개인키로 복호화
+
+##### 실습
+
+```bash
+──(root㉿kali)-[~]
+└─# openssl genrsa -out private.pem 2048          
+                                                                                                               
+┌──(root㉿kali)-[~]
+└─# ls
+p1.txt  p2.bin  p3.txt  private.pem
+
+┌──(root㉿kali)-[~]
+└─# cat private.pem 
+-----BEGIN PRIVATE KEY-----
+MII...
+...
+...g==
+-----END PRIVATE KEY-----
+
+                 ┌──(root㉿kali)-[~]
+└─# openssl rsa -in private.pem -out public.pem -outform PEM -pubout    
+writing RSA key
+                                                                                                               
+┌──(root㉿kali)-[~]
+└─# ls
+p1.txt  p2.bin  p3.txt  private.pem  public.pem
+# 개인키에 대한 공개키를 만든 것이다. 이를 페어라고 한다.
+
+┌──(root㉿kali)-[~]
+└─# cat public.pem 
+-----BEGIN PUBLIC KEY-----
+MII...
+...
+...QAB
+-----END PUBLIC KEY-----
+# 이 키를 Alice에게 넘겨줘야 한다.
+
+┌──(root㉿kali)-[~]
+└─# openssl pkeyutl -encrypt -inkey public.pem -pubin -in p3.txt -out cip.ssl
+                                                                                                               
+┌──(root㉿kali)-[~]
+└─# ls
+cip.ssl  p1.txt  p2.bin  p3.txt  private.pem  public.pem
+                                                                                                               
+┌──(root㉿kali)-[~]
+└─# cat cip.ssl   
+A�4�...
+
+┌──(root㉿kali)-[~]
+└─# openssl pkeyutl -decrypt -inkey private.pem -in cip.ssl -out p4.txt
+
+┌──(root㉿kali)-[~]
+└─# cat p4.txt
+This is the plain text
+```
+
+#### ② Private Key 암호화(Authenticity 제공)
+
+![1797225467821](image/network_security/1797225467821.png)
+
+private key는 alice만 가지고 있는 키이다.
+- Alice는 public key로도 암호화할 수 있고, private key로도 암호화할 수 있다.
+    - **기밀성을 보장**하기 위해서는 공개키(public key)를 이용해서 암호화해야 한다. 수신자는(받는 쪽에서는) 개인키(private)를 이용해서 복호화 하는 것이다. 
+    - **인증(신뢰성)을 보장**하기 위해서 개인키를 이용해서 암호화해야 한다. 수신자는 공개키를 이용해서 복호화 한다. 상대방에게 자신을 인증하는 용도이므로 기밀성은 깨질 수 있다.
+- Alice가 Private Key로 암호화하는 것을 전자서명했다고 할 수 있다.
+
+#### ③ Hash Function & Digest(Integrity 제공)
+
+- 암호화 알고리즘과 해시 알고리즘의 차이점
+    - 암호화 알고리즘: 양방향성
+    - 해시 알고리즘: 단방향성
+        - 해시 값은 일정한 길이의 문자열(2048byte, 1024byte)이다.
+
+![1797225453715](image/network_security/1797225453715.png)
+
+- 개인키로 암호화한 것을 전자 서명이라고 한다.
+    - 1Gb를 암호화한 Hash(1024byte)가 있다.
+- Bob의 해시값이 동일하면 전송하는 도중에 오염되지 않았고, 두 개의 파일에 대한 해시값이 다르면 오염된 것이다.
+    - Bob은 원본 데이터가 아니라 **해시값을 비교**해서 무결성을 점검한다.
+
+**실습**
+1. md5.ext 실행<br>
+    ![1797226744785](image/network_security/1797226744785.png)
+2. 취소 클릭<br>
+    ![1797226759460](image/network_security/1797226759460.png)
+3. TST.TXT 파일의 내용을 기반으로 한 해시값이다.<br>
+    ![1797226774296](image/network_security/1797226774296.png)
+4. TST.TXT 파일과 TST1.TXT의 내용이 다르다. <br>
+    ![1797226872514](image/network_security/1797226872514.png)
+    - 원본 파일을 보면 algorithm의 스펠링이 다르다.<br>
+        ![1797226953380](image/network_security/1797226953380.png)
+5. TST1.TXT과 TST2.TXT 파일의 내용이 다른 것으로 나온다.<br>
+    ![1797227060845](image/network_security/1797227060845.png)
+    - 눈으로 보긴엔 똑같지만, TST2.TXT 마지막에 공백이 들어갔다.<br>
+        ![1797227158378](image/network_security/1797227158378.png)
+6. TST2.TXT과 TST3.TXT 파일의 내용이 같은  것으로 나온다.<br>
+    ![1797227192169](image/network_security/1797227192169.png)
+
+### Hash Algorithm
+
+- 해시 : 하나의 문자열을, 이를 상징하는 더 짧은 길이의 값이나 키로 변환하는 것
+- MD 알고리즘
+    - MD2, MD4, MD5 이렇게 세 가지가 있음.
+    - MD5 알고리즘은 MD4의 확장판으로, MD4보다 속도가 빠르지는 않지만 데이터 보안성에 있어
+    더 많은 확신을 제공
+- SHA 알고리즘
+    - 160비트의 값을 생성하는 해시 함수로, MD4가 발전한 형태
+    - MD5보다 조금 느리지만 좀더 안전한 것으로 알려져 있음
+
+| 알고리즘 | 블록 크기 | 해시 결과값 길이 | 해시 강도 |
+| :---: | :---: | :---: | :---: |
+| SHA-1 | 512비트 | 160비트 | 0.625 |
+| SHA-256 | 512비트 | 256비트 | 1 |
+| SHA-384 | 1024비트 | 384비트 | 1.5 |
+| SHA-512 | 1024비트 | 512비트 | 2 |
+
+## 2) SSL/TLS
+
+- 응용계층을 보호하는 프로토콜
+- 웹 브라우저에 기본적으로 탑재되어 있음
+- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 함
+- TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성
+- SSL/TLS 프로토콜이라는 용어 사용
+
+| SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
+| :---: | :---: |
+| 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화 HTTP 패킷 보호가 주용도 |
+
+### SSL/TLS Protocol Stack
+
+![1797230242879](image/network_security/1797230242879.png)
+
+#### HTTP와 HTTPS
+
+#### SSL/TLS Processing
+
+1.
+![1797230396320](image/network_security/1797230396320.png)
+
+2.
+![1797230460927](image/network_security/1797230460927.png)
+
+3.
+![1797230510572](image/network_security/1797230510572.png)
+
+## 3) 공개 키 기반 구조(Public Key Infrastructure, PKI)
+- 메시지의 암호화 및 전자서명을 제공하는 복합적인 보안 시스템환경
+- 공개 키를 효과적으로 운용하기 위해 정해진 많은 규격이나 선택사양
+    - 디지털 인증서 생성, 관리, 저장, 배분, 취소 (폐지)에 필요한 하드웨어, 소프트웨어, 사람,
+정책 및 절차라고 정의
+- 공인인증서가 신분증과 같은 효력을 발휘하려면 검증 기관 필요.
+- 공개 키 기반 구조는 ‘인터넷에서 신분증을 검증해주는 관청’ 역할.
+- 인증 기관(Certification Authority, CA)에서 공인인증서를 이용하여 증명 가능
+
+### ① X.509 인증서
+
+### ② 인증서 발급절차
 
 # 6. 사내망과 보안망 구성
 
 ## 1) 네트워크 서비스
+- DNS
+- ARP
+- DHCP
+- NAT
+
+### 공유기 기능
+
+![1797229935199](image/network_security/1797229935199.png)
+
+- 공유기는 3계층 장비이다.
+- 공유기는 GW(Routing Table), DHCP, NAT(NAT table) 기능을 모두 가지고 있다.
 
 ### DHCP(Dynamic Host Configuration Protocol)
 
@@ -3287,44 +3528,79 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
 
 #### 고정(Static)/유동(Dynamic) IP address
 
-- 제어판 > 네트워크 및 인터넷 > 네트워크 및 공유센타
+- 제어판 > 네트워크 및 인터넷 > 네트워크 및 공유센터
     - ❶ 고정 IP address 환경
+        - 사용자나 관리자가 설정한다.
     - ❷ 유동 IP address 환경
+        - 자동으로 설정해주는 게 DHCP이다.
+- `ipconfig /all` 입력
+    ```
+    무선 LAN 어댑터 Wi-Fi:
+
+    연결별 DNS 접미사. . . . :
+    설명. . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz
+    물리적 주소 . . . . . . . . : 04-EC-D8-A3-4D-DC
+    DHCP 사용 . . . . . . . . . : 예
+    ```
+    - DHCP를 사용하고 있다.
 
 #### DHCP 환경 구성
 
-- DHCP 서버(IP대여점 역할)
-- DHCP 클라이언트(유동 IP 사용)
-- Non-DHCP 클라이언트(고정 IP Address 사용)
+![1797233070587](image/network_security/1797233070587.png)
 
 #### DHCP 처리 과정
 
-| 순서 | 메시지 | 방향 |
-| --- | --- | --- |
-| 1 | Discover | DHCP 클라이언트 → DHCP 서버 |
-| 2 | Offer | DHCP 서버 → DHCP 클라이언트 |
-| 3 | Request | DHCP 클라이언트 → DHCP 서버 |
-| 4 | Ack | DHCP 서버 → DHCP 클라이언트 |
+![1797233098808](image/network_security/1797233098808.png)
 
 - DHCP Process는 4개의 Broadcast 통신으로 이루어진다.
+1. Discover 패킷이 Broadcast 방식으로 전달된다.
+    - DHCP 클라이언트는 DHCP 서버를 초반에 모르기 때문에 그 때 DHCP 서버를 공격자들은 공격한다.
+
+#### DHCP 실습
+
+- 파일 위치: `LabFile\Router\ACL.pkt`
+- 고정 IP: 서버
+- 유동 IP: 클라이언트
+
+- IP address: 192.168.30.11
+- Subnet mask: 255.255.255.0
+- Gateway: 192.168.30.1
+- DNS Server: 192.168.10.20
+- 제외주소: 192.168.30.1 ~ 192.168.30.10
+
+1. DHCP 더블클릭 > Config > DHCP
+    - Default Gateway <br>
+    ![1797231341508](image/network_security/1797231341508.png)
+2. DHCP Client > Desktop > IP Configuration
+3. Client 추가
+    - Q. 새로 추가된 Client는 DHCP 서버를 알까?<br>
+    A. 모른다. DHCP의 취약점
 
 ### NAT(Network Address Translation)
 
-- 네트워크 주소 변환
+- 네트워크 주소를 변환시켜주는 서비스(A → B로 바꾼다.)
 - 송신지 또는 수신지 IP address를 다른 주소로 변환
-- Source NAT(SNAT)와 Destination NAT(DNAT)
+- Source NAT(SNAT)와 Destination NAT(DNAT)로 구분된다.
 
-| 구분 | 변환 전 (송신지 IP / 수신지 IP) | 변환 후 (송신지 IP / 수신지 IP) |
-| --- | --- | --- |
-| ❶ SNAT | **192.168.1.10** / 200.10.10.10 | **172.16.1.10** / 200.10.10.10 |
-| ❷ DNAT | 192.168.1.10 / **200.10.10.10** | 192.168.1.10 / **10.10.10.10** |
+![1797233039573](image/network_security/1797233039573.png)
+
+- 송신지 IP주소가 바뀐 것을 Source NAT이라고 한다.
+- 수신지 IP 주소가 바뀐 것을 DNAT이라고 한다.
+
 
 #### 사설 IP와 공인 IP 주소
 
-- Private IP Address 영역(IETF RFC 1918)
+- Private IP Address 영역(IETF RFC 1918)★(필수 암기)
     - A Class: 10.0.0.0 ~ 10.255.255.255
+        - 10으로 시작하면 사설 IP Address이다.
     - B Class: 172.16.0.0 ~ 172.31.0.0
     - C Class: 192.168.0.0 ~ 192.168.255.255
+- Private IP Address 제외하면 공인 IP이다.
+
+![1797233133403](image/network_security/1797233133403.png)
+
+- Q. NAT 테이블을 사용하는 이유는 무엇인가?<br>
+  A. 내부망이 히든 처리가 되기 때문에 보안이 강화되고 경비를 절감할 수 있다.
 
 #### 사설 IP 주소를 공인 IP 주소로 변환
 
@@ -3335,7 +3611,7 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
     | 192.168.1.10 | 30.1.120.8 |
     | 192.168.1.20 | 30.1.120.8 |
     | 192.168.1.30 | 30.1.120.8 |
-
+    - 공인 IP이다.
 - 192.168.1.30 → www.test.com(200.10.10.10) 접속 시
 
     | 구분 | 송신지 IP | 수신지 IP |
@@ -3343,24 +3619,28 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
     | 사설망(A) | 192.168.1.30 | 200.10.10.10 |
     | 인터넷(B) | 30.1.120.8 | 200.10.10.10 |
 
+- Q. 인터넷이 왜 public 망인가?<br>
+  A. kt망 라우팅 테이블, LG 라우팅테이블, SKB 라우팅 테이블은 공인 IP 대역대로만 구성되어 있다.
+사설IP로는 갈 수는 있으나, 돌아올 수 없다. 왜냐하면 사설 IP에 대한 라우팅 테이블이 없기 때문이다. 그래서 사설 IP는 내부망에서만 사용해야 한다. 
+- Q. 사설망 구축하는 이유는 무엇인가?
+  A. 같은 망에 있는 장치끼리 내부 업무를 봐야 하기 때문이다. 하지만 인터넷 망에 접근할 수 없다. 내부망을 사용하면서 외부망을 사용하려면 NAT기능을 사용할 수밖에 없다.
+- 인터넷 비용: 15,000 ~ 30,000
+    - 장비 임대료: 공유기, 모뎀
+    - 회선 임대료: 500MB, 1GB
+    - 공인 IP 임대료
+
 #### Source NAT
 
-- NAT Table: 192.168.1.10 → 11.11.11.11
-
-| 구분 | 수Port | 송Port | 수IP | 송IP |
-| --- | --- | --- | --- | --- |
-| 변환 전 (192.168.1.10/24) | 80 | 50030 | 22.22.22.22 | 192.168.1.10 |
-| 변환 후 | 80 | 50030 | 22.22.22.22 | **11.11.11.11** |
+![1797233338330](image/network_security/1797233338330.png)
+![1797233343170](image/network_security/1797233343170.png)
+![1797233382145](image/network_security/1797233382145.png)
 
 #### Destination NAT
 
-- 송신지 측 NAT Table: 192.168.1.10 → 11.11.11.11
-- 수신지 측 NAT Table: 22.22.22.22 → 192.168.2.20
-
-| 구분 | 수Port | 송Port | 수IP | 송IP |
-| --- | --- | --- | --- | --- |
-| 변환 전 | 80 | 50030 | **22.22.22.22** | 11.11.11.11 |
-| 변환 후 (192.168.2.20/24) | 80 | 50030 | **192.168.2.20** | 11.11.11.11 |
+![1797233388955](image/network_security/1797233388955.png)
+- 공인 IP가 사설 IP로 변경이 되었다.
+- 일반적으로 Client에서는 snat, 서버는 dnat을 한다.
+- nslookup 했을 때 나오는 IP 는 실제 서버일 가능성이 낮다.
 
 ### PAT(Port Address Translation)
 
@@ -3409,15 +3689,26 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
     - 방화벽 바깥쪽: 공인(public) Address 사용
 
 ## 2) 사내망 구성 이해
+사내망을 구성하는 장비와 구축 사례
 
 ### 다계층 스위치(Multilayer Switch)
+
+- 사내망은 스위치로 구성된 경우가 많다.
+- Multi-Layer Switch에 L3 Switch, L4 Switch, L7 Switch로 구성되어 있다.
 
 | 구분 | L2 Switch | L3 Switch | L4 Switch | L7 Switch |
 | --- | --- | --- | --- | --- |
 | OSI 7계층 | 2계층 | 3계층 | 4계층 | 7계층 |
-| 기반주소 | MAC Address | IP address | IP address<br>Port Number | IP address<br>Port Number<br>Text |
-| 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>Routing | L3 Switch<br>Load Balance | L4 Switch<br>Security |
-| 주요 용도 | Frame 전송 | Packet 전송 | FLB<br>SLB | FLB<br>SLB<br>Security |
+| 기반주소 | 수신지 MAC Address | 수신지 IP address | 수신지 IP address<br>수신지 Port Number | 수신지 IP address<br>수신지 Port Number<br>Data(Text) |
+| 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>**Routing** | L3 Switch<br>**Load Balance** | L4 Switch<br>**Security**(악성코드 차단) |
+| 주요 용도 | Frame 전달 기능<br>(포워딩, 플러딩) | Packet 전송 | FLB(Firewall Load Balance)<br>SLB(Server Load Balancing) | FLB<br>SLB<br>Security |
+
+- 게이트웨이: 망과 망을 연결해주는 장치
+    - 게이트웨이 장비: 라우터, 멀티레이어 스위치, 게이트웨이(보안 장비)
+- 멀티레이어는 공통적으로 라우팅 기능을 가지고 있다.
+    - 라우팅 기능은 선택 기능이다.
+- 빨간색 박스가 있는 스위치는 라우터 기능이 있는 스위치이다.
+- 빨간색 박스가 없는 스위치는 라우터 기능이 없는 스위치이다.
 
 #### L4 Switch
 
@@ -3426,12 +3717,26 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
 | http://200.1.1.10 (200.1.1.10:80) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
 | https://200.1.1.10 (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
 
+- L4 스위치는 특정 서버에 몰리지 않게 분산해주는 역할(Load Balance)을 한다. Load Balance 역할을 하는 장비를 Load Balancer라고 한다.
+- 수신지 ip주소 보고 인터페이스(출구 방향) 결정
+- 방화벽을 여러 대 뒀다면 이 때는 반드시 L4 스위치를 둬야 한다.
+    - 한 방화벽에 트래픽이 몰리는 것을 방지하는 역할이다.
+
+- FLB(Firewall Load Balancing)는 방화벽 등 보안 장비에 트래픽을 분산하고 이중화하는 방식이다.
+- SLB(Server Load Balancing)는 여러 서버에 트래픽을 골고루 나누는 방식이다. 
+
 #### L7 Switch
 
 | 요청 (200.1.1.10) | 분배 대상 |
 | --- | --- |
 | https://www.test.com (200.1.1.10:443) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
 | https://m.test.com (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
+
+- L7SW: 로드 발란스 기능과 WAF기능을 모두 사용할 수 있기 때문에 웹 서버 앞에 위치시킨다.
+요즘 가장 중요한 기능은 Text를 미리 볼 수 있다는 것이다.
+- 악성코드는 Body 부분에 있기 때문에 L7장비는 보안 장비로 사용할 수 있다.
+Web server 앞에 L7SW를 두는 경우가 많다.
+웹 서버를 보호하는 방화벽으로 WAF를 사용한다.
 
 ### Network Hierarchical Diagram
 
@@ -3450,12 +3755,24 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
 
 #### Network Design
 
-- ❷ Network Design
-    - Access: Workgroup Access
-    - Distribution: Policy-Based Connectivity
-    - Core: High-Speed Switching
-- ❼ Network Design: Small Office Home Office
-
+- 2 Network Design
+    - 고가용성(HA)를 위해 이중화 구성을 했다. 한 대가 다운되더라도 다른 장비로 외부망 접근할 수 있다.
+    - 라우터가 Distribution layer에 와도 된다. 하지만 라우터가 오면 전송 속도가 느려질 수 있다. 스위치가 훨씬 빠르다.
+    - Server Farm에 서버들만 모아둔 곳을 DataCenter(DC)라고 한다.
+    - Core Layer는 
+- 4 Network Design
+    - 어떤 pc가 어떤 server로 연결될지 모르니 full mesh로 구성한다. 어느 쪽으로나 ping이 되게 끔 하는 것이 infra 담당자의 역할이다. 
+        - full mesh 의 장점: 전송 속도는 빠르다.
+        - 단점: 관리하기가 어렵다. 가격이 비싸다. 확장이 용이하지 않다.
+- 5 Network Design
+    - 장점: 확장에 유리하다.
+    - 단점: 속도가 느리다. -> Core 층에는 기능을 올리지 말자. -> 전달에만 초점을 맞춘다.
+- 6 Network Design
+    - Backbone switch에 라우터 기능이 올라갔다고도 할 수 있다.
+    - Q. 초록색 네모의 서버실에 26대의 컴퓨터가 있는데 L4스위치를 사용하지 않고 L3 스위치를 사용했다는 것은 무슨 의미일까?<br>A. 로드 발란싱을 사용하지 않았다. 26대 서버가 모두 유니크한 기능을 수행하고 있다.
+- 7 Network Design: Small Office Home Office(SOHO)
+    - SOHO나 우리 집 공유기 구성은 비슷하다.
+    
 #### Cisco Catalyst 스위치
 
 - 시스코 사는 2017년 부터 Catalyst 9000 시리즈 공개
@@ -3494,6 +3811,7 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
     - (예) C9407R은 모듈형 스위치로 물리적 슬롯이 7개 제공되는 스위치로 슬롯(모듈 또는 라인카드)에 따라 12포트~ 58포트 카드를 끼울 수 있음
 
 ## 3) 보안망 구성 이해
+보안 장비와 보안망 구성
 
 ### 보안망 구성도
 
@@ -3703,6 +4021,11 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
     | SSL/TLS - Handshake Layer | Handshake, Change CipherSpec, Alert |
     | SSL/TLS - Record Layer | Record |
     | Transport Layer | TCP/IP |
+
+![1797228239054](image/network_security/1797228239054.png)
+- 인증서 안에는 공개 키와 사용하는 해시 알고리즘이 들어있다.
+    - 우리 사이트 위조 사이트 아니라고 말하기 위해 인증서를 보낸 것이다.
+- HTTPS는 인증서 기반의 암호화이다.
 
 ##### SSL/TLS Processing(1)
 
