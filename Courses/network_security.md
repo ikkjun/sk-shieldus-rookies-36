@@ -269,7 +269,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 | 구분 | 주소 예시 | 용도 및 특징 |
 | --- | --- | --- |
 | Local (Limited) Broadcast IP | `255.255.255.255` | 애플리케이션 운영 시 사용 · 현재 망 내부로 한정(701호 안에서만 들리고 문 밖 702호·703호로 나가지 못함). |
-| Directed Broadcast IP | `192.168.1.255/24` | 서울 본사(`192.168.1.0`)와 대전 지사(`192.168.1.0`)가 중간망을 두고 떨어진 비연속 네트워크 등에서 특정 대상 망 전체로 데이터 전송 시 사용. <br>수신지 주소에 브로드캐스트 주소가 들어있는 것을 브로드캐스트 패킷이라고 한다. |
+| Directed Broadcast IP | `192.168.1.255/24` | 서울 본사(`192.168.1.0`)와 대전 지사(`192.168.1.0`)가 중간망을 두고 떨어진 비연속 네트워크 등에서 특정 대상 망 전체로 데이터 전송 시 사용. <br>수신지 주소에 브로드캐스트 주소가 들어있는 것을 브로드캐스트 패킷이라고 한다.<br>의미: 우리망에 계신 여러분~ |
 | Broadcast MAC | `FFFF.FFFF.FFFF` (`FF-FF-FF-FF-FF-FF`, `FF:FF:FF:FF:FF:FF`) | Local·Directed 구분 없이 단일 주소 사용 |
 
 - 유니캐스트인지 브로드캐스트인지는 수신지 주소를 보고 결정해야 한다.
@@ -311,26 +311,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 | --- | --- | --- | --- |
 | **227.154.65.50** | 200.10.10.10 | 2222.4444.6666 | **0100.5E1A.4132** |
 
-```mermaid
-flowchart LR
-    S["<b>송신자 (방송 서버)</b><br>IP#nbsp;200.10.10.10<br>MAC#nbsp;2222.4444.6666"]
-    H1["IP#nbsp;192.168.1.10<br>MAC#nbsp;1111.2222.1111<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
-    H2["IP#nbsp;192.168.1.20<br>MAC#nbsp;1111.2222.2222"]
-    H3["IP#nbsp;192.168.1.30<br>MAC#nbsp;1111.2222.3333<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
-    H4["IP#nbsp;192.168.1.40<br>MAC#nbsp;1111.2222.4444"]
-
-    S -- "수신 (그룹 가입)" --> H1
-    S -. "폐기" .-> H2
-    S -- "수신 (그룹 가입)" --> H3
-    S -. "폐기" .-> H4
-
-    classDef member stroke:#4caf50,stroke-width:3px
-    classDef other stroke:#999,color:#777
-    class H1,H3 member
-    class H2,H4 other
-    linkStyle 0,2 stroke:#1f5fa8,stroke-width:3px
-    linkStyle 1,3 stroke:#999,stroke-width:1px
-```
+![1797222415546](image/network_security/1797222415546.png)
 
 - 송신자는 수신IP에 멀티캐스트 그룹 주소(`227.154.65.50`), 수신지MAC에 이를 매핑한 MMAC(`0100.5E1A.4132`)을 넣어 보낸다.
 - 방송을 시청 중인 호스트(192.168.1.10, 192.168.1.30)는 그룹에 가입해 MIP/MMAC을 자기 주소로 가지고 있다(초록 테두리). 그래서 프레임을 받아들인다.
@@ -385,50 +366,50 @@ flowchart LR
 ### ARP(Address Resolution Protocol)
 
 - ARP(Address Resolution Protocol)는 목적지 IP 주소에 대응하는 MAC 주소를 조회하는 프로토콜이다.
-- ARP 패킷 종류★<br>
-    ❶ ARP request 패킷★
+
+#### ARP 패킷 종류★
+
+1. ARP request 패킷★
     - 송신지가 수신지의 MAC 주소를 조회하기 위해 보내는 **질의 패킷**
     - **브로드캐스트** 방식
         - 본인과 상관 없는 브로드캐스트 패킷은 바로 폐기한다. 이를 위해 브로드캐스트 주소가 설정되어 있어야 한다.
-    - 송신지 PC A(192.168.1.10 / A.M)가 목적지 MAC에 FFFF.FFFF.FFFF를 넣어 동일 망 전체에 질의한다. 망 내 모든 PC가 브로드캐스트 주소를 보유하고 있어 패킷을 열어 보며, 목적지 IP(192.168.1.20)와 불일치하는 C, D는 폐기한다.
-
-    ❷ ARP reply 패킷★
+    - 송신지 PC `A`(`192.168.1.10 / A.M`)가 목적지 MAC에 `FFFF.FFFF.FFFF`를 넣어 동일 망 전체에 질의한다. 망 내 모든 PC가 브로드캐스트 주소를 보유하고 있어 패킷을 열어 보며, 목적지 IP(`192.168.1.20`)와 불일치하는 `C`, `D`는 폐기한다.
+2. ARP reply 패킷★
     - ARP request에 대한 **응답 패킷**
     - **유니캐스트** 방식
-    - IP가 일치하는 B(192.168.1.20 / B.M)는 Request 안에 이미 들어 있던 A의 IP와 MAC 정보를 이용해 A에게 1:1 유니캐스트로 자신의 MAC을 응답한다.
-- **ARP Cache Table**: IP 주소와 MAC 주소의 대응 관계를 저장한 테이블
-    - 확인 명령어: `arp -a`
-    - 매 패킷 전송마다 ARP를 반복하면 비효율이 크므로, 운영체제는 조회된 IP ↔ MAC 대응 관계를 ARP Cache Table(`arp -a`)에 저장하고 우선 참조한다.
-    - ARP Cache Table의 차이점
-        - 동적: arp 프로토콜을 통해서 목적지 MAC Address 정보를 취득했다.
-        - 정적: 관리자나 사용자, 운영체제가 수동으로 설정했다.
+    - IP가 일치하는 `B`(`192.168.1.20 / B.M`)는 Request 안에 이미 들어 있던 `A`의 IP와 MAC 정보를 이용해 A에게 1:1 유니캐스트로 자신의 MAC을 응답한다.
 
-    | 구분 | 동적 (Dynamic) | 정적 (Static) |
-    | --- | --- | --- |
-    | 등록 주체 | ARP 통신을 통한 자동 학습 | OS 기본 등록(브로드캐스트·멀티캐스트 주소) 또는 관리자 수동 설정 |
-    | 휘발성 | 있음 (전원 OFF → ON 시 삭제) | 없음 (비휘발성·영구성) |
-    | Aging Time | 적용 (미사용 시 자동 삭제 · Windows 11 기준 15~45초, 평균 30초) | 미적용 |
-    
-    → Cache Table의 일반적인 특징
+#### ARP Cache Table
 
+- IP 주소와 MAC 주소의 대응 관계를 저장한 테이블
+- 확인 명령어: `arp -a`
     - 실행 결과
         ```
-        192.168.200.255: direct broadcast
-        255.255.255.255: local broadcast
-        224.0.0.22: multicast address
-        224.0.0.251: multicast address
-        224.0.0.252: multicast address
-        239.255.255.250: multicast address
-        ```
-        - 총 2개의 브로드캐스트 주소와 4개의 멀티캐스트 주소가 있다.
-    - cache table 특징
-        - 휘발성이다. → 전원을 껐다가 키면 내용이 사라진다.
-        - aging time을 가지고 있다. → 캐시 테이블에 저장되어 있는 정보가 일정 시간 동안 사용되지 않으면 자동으로 삭제되는 시간이 있다.
-    - window11에서 arp cache table의 에이징 타임은 몇인가?
-        - 기본값 30초(Base Reachable Time)를 기준으로 15~45초 사이에서 무작위로 정해진다.
+        C:\Users\EZ>arp -a
 
+        인터페이스: 192.168.200.131 --- 0xa
+        인터넷 주소           물리적 주소             유형
+        192.168.200.254       bc-e0-01-4d-75-b7     동적    ← Unicast
+        192.168.200.255       ff-ff-ff-ff-ff-ff     정적    ← Direct Broadcast
+        224.0.0.22            01-00-5e-00-00-16     정적    ← Multicast
+        224.0.0.251           01-00-5e-00-00-fb     정적    ← Multicast
+        224.0.0.252           01-00-5e-00-00-fc     정적    ← Multicast
+        239.255.255.250       01-00-5e-7f-ff-fa     정적    ← Multicast
+        255.255.255.255       ff-ff-ff-ff-ff-ff     정적    ← Local Broadcast
+        ```
+- 매 패킷 전송마다 ARP를 반복하면 비효율이 크므로, 운영체제는 조회된 IP ↔ MAC 대응 관계를 ARP Cache Table(`arp -a`)에 저장하고 우선 참조한다.
+
+| 구분 | 동적 (Dynamic) | 정적 (Static) |
+| --- | --- | --- |
+| 등록 주체(ARP Cache Table만의 특징) | ARP 프로토콜을 통해서 목적지 MAC Address 정보를 취득했다. | OS가 수동으로 등록(브로드캐스트·멀티캐스트 주소)하거나 관리자가 수동으로 설정한다. |
+| 휘발성(Cache Table의 일반적인 특징) | 있음 (전원 OFF → ON 시 삭제) | 없음 (비휘발성·영구성) |
+| Aging Time(Cache Table의 일반적인 특징) | 적용 (미사용 시 자동 삭제 · Windows 11 기준 15~45초, 평균 30초) | 미적용 |
+
+- window11에서 arp cache table의 에이징 타임은 몇인가?
+    - 기본값 30초(Base Reachable Time)를 기준으로 15~45초 사이에서 무작위로 정해진다.
 
 ### 게이트웨이 역할과 주소 선택 규칙
+
 
 - 기능: 망(3.0)과 망(5.0)을 연결시켜 외부망으로 나가는 출구 역할을 하는 장비이다.
 - 게이트웨이로 사용할 수 있는 장비: 라우터, 멀티레이어 스위치, 게이트웨이(e.g. `방화벽`)
@@ -544,18 +525,25 @@ flowchart LR
 
 허브(L1), 스위치(L2), 라우터(L3)는 송·수신지 거리가 멀 때 중간에서 데이터를 받아 넘기는 데이터 전달 기능을 공통으로 가진다. 이때 장비 설명의 '포트(Port)'는 4계층 논리적 포트 번호가 아니라 랜 케이블이 꽂히는 물리적 인터페이스를 뜻한다.
 
+![1797222537096](image/network_security/1797222537096.png)
+
 - Forwarding(포워딩): 송신지 포트에서 목적지가 연결된 단일 수신지 포트로만 전송 (효율적)
 - Flooding(플러딩): 송신지 포트를 제외한 나머지 모든 포트로 전송 (목적지 외 호스트가 불필요한 프레임을 수신·폐기해야 하므로 오버헤드 발생)
 
-| 장비 | 계층 | 경로 DB | 동작 |
-| --- | --- | --- | --- |
-| Switch | 2계층(MAC Address) | MAC Address Table (목적지 MAC address → 출구번호) | 목적지 정보가 경로 DB에 있으면 Forwarding, 목적지 정보가 경로 DB에 없으면(예: D.M) Flooding |
-| Router | 3계층(IP) | Routing Table (목적지 네트워크 → 출구번호) | 테이블에 있으면 Forwarding, 모르는 경로에 대해 물어보면(예: 192.168.4.10) 폐기한다. |
-| Hub | 1계층(전자, 전기로 동작하므로 주소는 없다.) | 없음 | 항상 송신 포트를 제외한 모든 포트로 전송(Flooding) |
+### 계층별 네트워크 장비
 
-### Switch
+암기★
+| 구분 | 등급 | 경로 DB | 유니캐스트 처리 | 브로드·멀티캐스트 처리 | 특징 |
+| --- | --- | --- | --- | --- | --- |
+| Hub (L1; 전자, 전기로 동작하므로 주소는 없다.) | 하 | 없음 | Flooding | Flooding | 오버헤드 최대 |
+| Switch (L2; MAC Address) | 중 | MAC Address Table | MAC Address Table에 목적지 정보가 있으면 → Forwarding <br> MAC Address Table에 목적지 정보가 없으면 → Flooding | Flooding | 전달 효율 우수 · 사내망 전달에 적합 |
+| Router (L3; IP Address) | 상 | Routing Table | 경로 DB에 있으면 등록 → Forwarding <br> 경로 DB에 없으면 → Drop | Drop (폐기) | 외부망 연결 · 필터 제어(`Drop`) · Media Translation |
+
+#### Switch
 
 스위치는 2계층 주소(MAC)를 기준으로 판단하며, 경로 DB로 `MAC Address Table`(`목적지 MAC : 물리적 출구 포트`)을 사용한다.
+
+![1797222569378](image/network_security/1797222569378.png)
 
 - 동작 절차: ① 수신 프레임의 목적지 MAC 확인 → ② `MAC Address Table` 조회 → ③ 경로가 있으면 Forwarding, 없으면 Flooding
 - 오개념 주의: "Forwarding = 유니캐스트, Flooding = 브로드캐스트"가 아니다. 목적지 MAC이 테이블에 미등록된 유니캐스트 패킷도 Flooding으로 전달된다.
@@ -591,31 +579,31 @@ Vlan    Mac Address       Type        Ports
     - ARP Cache Table의 동적(Dynamic)과 정적(Static) 구분: 휘발성과 에이징 타임(Aging time)은 캐시 테이블 자체의 성향이다. 동적 항목은 ARP 프로토콜(Request → Reply)을 통해 자동 취득되어 전원 종료나 에이징 타임 만료 시 소멸하고, 정적 항목은 자주 쓰는 주소가 삭제되지 않도록 관리자·사용자·OS가 수동으로 고정 등록해 둔 정보이다.
     - 계층별 장비 전송 방식 요약: 허브(L1)는 경로 DB 없이 모든 패킷을 Flooding하고, 스위치(L2)는 경로 DB에 있으면 Forwarding, 없거나 브로드캐스트면 Flooding한다. 라우터(L3)는 경로 DB에 있을 때만 Forwarding하며, 미등록 경로와 브로드캐스트 패킷은 폐기(Drop)한다(폐기는 전달 방식이 아니다).
 
-### Router
+#### Router
+
+![1797222683271](image/network_security/1797222683271.png)
 
 - Router(3계층 장비): 경로 DB인 Routing Table(목적지 IP address : 출구 번호)을 참조한다. 경로가 있으면 Forwarding, 없으면 Drop(폐기)한다. 라우팅 테이블에도 브로드캐스트·멀티캐스트 주소는 등록되지 않으므로 라우터는 브로드캐스트·멀티캐스트 패킷을 폐기(Drop)한다.
-- 정리
-    - **유니캐스트 패킷**: 포워딩 또는 폐기
-    - **브로드캐스트/멀티캐스트 패킷**: 폐기
-- 목적지 : 출구번호 확인하기
-    ```
-    R1>en
-    R1#sh ip route
-    Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
-        D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
-        N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
-        E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
-        i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
-        * - candidate default, U - per-user static route, o - ODR
-        P - periodic downloaded static route
+    - 지하철역 비유: 경로 안내표에 없는 `사평역`을 물었을 때, 스위치는 "열린 문으로 다 나가보세요(Flooding)", 라우터는 "없는 역이니 나가지 마세요(Drop)"라고 처리하는 차이와 같습니다.
+    - `Router0(R1)` CLI `sh ip route` 확인 결과:
+        ```
+        R1>en
+        R1#sh ip route
+        Codes: C - connected, S - static, I - IGRP, R - RIP, M - mobile, B - BGP
+            D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area
+            N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2
+            E1 - OSPF external type 1, E2 - OSPF external type 2, E - EGP
+            i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area
+            * - candidate default, U - per-user static route, o - ODR
+            P - periodic downloaded static route
 
-    Gateway of last resort is not set
+        Gateway of last resort is not set
 
-    C    192.168.1.0/24 is directly connected, FastEthernet0/0
-    C    192.168.3.0/24 is directly connected, Serial0/0
-    ```
+        C    192.168.1.0/24 is directly connected, FastEthernet0/0
+        C    192.168.3.0/24 is directly connected, Serial0/0
+        ```
 
-### Hub
+#### Hub
 
 - Dummy Hub(1계층 장비): 주소 개념과 경로 DB가 전혀 없는 전기·전자 신호 중계 장비로, 유니캐스트·브로드캐스트·멀티캐스트 구분 없이 모든 패킷을 무조건 Flooding하여 오버헤드가 가장 크다. 무조건 flooding이기 때문에 주소가 필요 없다.
 - 전달 장비가 다 허브로 구성되어 있다면 어떻게 될까?
@@ -628,13 +616,6 @@ Vlan    Mac Address       Type        Ports
 - 전달 장비로 스위치를 쓴다면 전달될까?
     - 목적지까지 데이터 전달 가능하다.
     - 허브보다는 오버헤드가 적다.
-
-암기★
-| 구분 | 등급 | 경로 DB | 유니캐스트 처리 | 브로드·멀티캐스트 처리 | 특징 |
-| --- | --- | --- | --- | --- | --- |
-| Hub (L1) | 하 | 없음 | Flooding | Flooding | 오버헤드 최대 |
-| Switch (L2) | 중 | MAC Address Table | MAC Address Table에 목적지 정보가 있으면 → Forwarding <br> MAC Address Table에 목적지 정보가 없으면 → Flooding | Flooding | 전달 효율 우수 · 사내망 전달에 적합 |
-| Router (L3) | 상 | Routing Table | 경로 DB에 있으면 등록 → Forwarding <br> 경로 DB에 없으면 → Drop | Drop (폐기) | 외부망 연결 · 필터 제어(`Drop`) · Media Translation |
 
 ### 정적 라우팅(C/S)과 양방향 통신
 
@@ -1066,8 +1047,8 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 | 구분 | `S` 위치 | 기반 보안 기술 | 특징 | 프로토콜 예시 | 실무 채택 여부 |
 | --- | --- | --- | --- | --- | --- |
-| SSL 계열 | 뒤 (`...S`) | SSL (인증서 기반) | 암호화·무결성·신뢰성 통합 제공, 상대적으로 무거움 | `HTTPS` (HTTP+SSL, 443), `FTPS` (FTP+SSL) | `HTTPS` 채택 / `FTPS` 미채택 |
-| SSH 계열 | 앞 (`S...`) | SSH (키 기반) | 키 기반 암호화 수행, SSL 대비 가벼움 | `SHTTP` (HTTP+SSH), `SFTP` (FTP+SSH) | `SFTP` 채택 / `SHTTP` 미채택 |
+| SSL 계열 | 뒤 (`...S`) | 인증서 기반 | 암호화·무결성·신뢰성 통합 제공, 상대적으로 무거움 | `HTTPS` (HTTP+SSL, 443), `FTPS` (FTP+SSL) | `HTTPS` 채택 / `FTPS` 미채택 |
+| SSH 계열 | 앞 (`S...`) | 키 기반 | 키 기반 암호화 수행, SSL 대비 가벼움 | `SHTTP` (HTTP+SSH), `SFTP` (FTP+SSH) | `SFTP` 채택 / `SHTTP` 미채택 |
 
 - 실무 채택 기준: 웹 서비스는 결제·개인정보·인증 등 높은 신뢰성과 무결성이 요구되므로 인증서 기반의 HTTPS(예: Apache + 인증서)를 채택하고 SHTTP는 사용하지 않는다. 반대로 파일 전송은 인증서 기반 암호화가 너무 무거워 FTPS 대신 키 기반의 SFTP를 채택한다.
 
@@ -1075,9 +1056,11 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 | 프로토콜 | 전송 계층 | 기본 포트 | 주요 역할 및 실무 포인트 |
 | --- | --- | --- | --- |
-| `HTTP` / `HTTPS` | TCP | `80` / `443` | 평문(`80`) 및 SSL 암호화(`443`) 웹 문서 송수신 |
+| `HTTP` | TCP | `80` | WC와 WS사이에서 평문화 웹 문서 송수신 |
+| `HTTPS` | TCP | `443` | WC와 WS사이에서 암호화된 웹 문서 송수신 |
 | `FTP` | TCP | `20`, `21` | `20`번은 일반 데이터 전송, `21`번은 제어 데이터(인증·수신 확인). 방화벽 정책 설정 시 `21`번뿐 아니라 `20`번도 함께 고려해야 하며 Active/Passive 모드에 따라 동작이 달라질 수 있음 |
-| `Telnet` / `SSH` | TCP | `23` / `22` | 평문(`23`) 및 암호화(`22`) 원격 접속 |
+| `Telnet` | TCP | `23` | 평문화된 원격 접속 |
+| `SSH` | TCP | `22` | 암호화된 원격 접속 |
 | `DNS` | UDP / TCP | `53` | 도메인-IP 조회(주로 UDP) 및 서버 간 DB 동기화(TCP) |
 | `TFTP` | UDP | `69` | 인증·연결 절차 없이 단순·경량으로 수행하는 파일 전송 |
 | `SNMP` | UDP (기본) | `161` | 네트워크 장비·서버의 설정, 성능, 로그를 중앙에서 수집·관제 |
@@ -3071,71 +3054,34 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 ### SSH MITM(공개키 가로채기)
 
-```mermaid
-sequenceDiagram
-    participant C as 클라이언트
-    participant X as 공격자
-    participant S as 서버
-    rect rgb(255, 243, 220)
-        C->>X: 공개키 요청
-        X->>S: 공격자가 새로 서버에 공개키 요청
-        S->>X: 서버의 SSL 공개키 전송
-        X->>C: 공격자가 생성한 SSL 공개키 전송
-    end
-    rect rgb(252, 228, 228)
-        C->>X: 암호화된 데이터
-        Note over X: 복호화
-        X->>S: 공격자가 새롭게 암호화한 데이터
-    end
-```
+![1797211019893](image/network_security/1797211019893.png)
 
 - 클라이언트가 서버에 SSH 접속을 요청 시 공격자는 SSH 서버인 것처럼 위장하여 자신의 공개키를 클라이언트에서 전달하고, 서버에게는 자신이 클라이언트인 것처럼 공개키를 요청
 
+![1797211041550](image/network_security/1797211041550.png)
+
 ### SSL Sniffing(SSL MITM)
 
-```mermaid
-sequenceDiagram
-    participant C as 클라이언트
-    participant X as 공격자
-    participant S as 서버
-    rect rgb(255, 243, 220)
-        C->>X: 공개키 요청
-        X->>S: 공격자가 새로 서버에 공개키 요청
-        S->>X: 서버의 SSL 공개키 전송
-        X->>C: 공격자가 생성한 SSL 공개키 전송
-    end
-```
+![1797211066308](image/network_security/1797211066308.png)
 
 - 공격자는 임의의 인증서를 생성한 뒤 클라이언트에게 보내 별도의 SSL 세션을 생성하고, 이를 중간에 스니핑
 
 ### SSL Strip(SSL MITM)
 
-```mermaid
-sequenceDiagram
-    participant C as 클라이언트
-    participant X as 공격자
-    participant S as 서버
-    rect rgb(252, 228, 228)
-        C->>X: HTTP 평문 통신
-        X->>C: HTTP 평문 통신
-    end
-    rect rgb(220, 245, 235)
-        X->>S: HTTPS 암호화 통신
-        S->>X: HTTPS 암호화 통신
-    end
-```
+![1797211086183](image/network_security/1797211086183.png)
 
 - 공격자는 클라이언트와 서버 간의 모든 암호화된 HTTPS 데이터를 HTTP로 변조하여 클라이언트에게 전달
 
 ## 6) Evil Twin(이블트윈)
 
 - 공격자가 카페, 공항 등의 정상적인 공용 Wi-Fi와 동일한 이름(SSID)을 가진 가짜 무선 액세스 포인트(AP)를 개설하여, 사용자를 속여 접속하게 만든 뒤 모든 통신 데이터를 가로채는 무선 네트워크 중간자 공격(MITM)
-- Spoofing(정상 AP로 위조)과 MITM(감청·변조)이 결합된 대표적인 무선 해킹 기법
+- Spoofing(정상 AP로 위조)과 MITM(감청·변조)이 결합된 대표적인 **무선** 해킹 기법
 
 ## 7) 서비스 거부 공격(DoS, Denial of Service)
 
 - 공격 대상의 자원을 고의적으로 고갈시켜, 정상적인 사용자가 서비스를 이용하지 못하게 만드는 공격(가용성 파괴)
 - 과도한 트래픽 또는 부하를 발생시켜 정상적인 통신이 불가능하게 만드는 통신 유형
+    - 서버를 공격 대상으로 하지만, Client도 피해를 받는다.
 - 공격 목적
     - 금전요구
     - 개인적 원한
@@ -3146,68 +3092,23 @@ sequenceDiagram
 
 - 특정 공격 PC 또는 서버 1대에서 공격 대상 서버 1대로 과도한 트래픽 또는 패킷을 전송하는 1:1 형태
 
-```mermaid
-flowchart LR
-    ATK["공격자"] ==>|"과도한 트래픽 / 패킷"| T["공격 대상 서버"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-```
+![1797211117095](image/network_security/1797211117095.png)
 
 ### DDoS (Distributed Denial of Service, 분산서비스거부공격)
 
 - 서버와 차단 장비의 성능이 높아짐에 따라 DoS와 같은 1:1 공격은 더 큰 효과를 낼 수 없게 되었음
-- 공격 성능을 증대 시키기 위해 탄생한 것
+    - 서버에서 성능을 높여서 1:1공격은 효과를 낼 수 없다는 것을 공격자들이 알게 되었다.
+- 공격 성능을 증대시키기 위해 탄생한 것이다.
+    - 공격자가 여러 명이라서 공격을 당할 수 밖에 없다.
 - 악성코드에 감염된 여러 대의 좀비들을 이용하여 동시에 공격하므로 N:1 형태를 띰
 
-```mermaid
-flowchart LR
-    ATK["공격자"] --> CC1["C&C"]
-    ATK --> CC2["C&C"]
-    subgraph BOT["좀비(봇넷)"]
-        Z1["좀비 PC"]
-        Z2["좀비 PC"]
-        Z3["좀비 PC"]
-        Z4["좀비 PC"]
-    end
-    CC1 --> Z1
-    CC1 --> Z2
-    CC2 --> Z3
-    CC2 --> Z4
-    Z1 --> T["공격 대상"]
-    Z2 --> T
-    Z3 --> T
-    Z4 --> T
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style BOT fill:#eef5fb,stroke:#7f8c8d
-```
+![1797211139598](image/network_security/1797211139598.png)
 
-```mermaid
-flowchart LR
-    ATK["공격자"] ==> M1["마스터"]
-    ATK ==> M2["마스터"]
-    ATK ==> M3["마스터"]
-    M1 --> A1["에이전트"] & A2["에이전트"] & A3["에이전트"]
-    M2 --> A4["에이전트"] & A5["에이전트"] & A6["에이전트"]
-    M3 --> A7["에이전트"] & A8["에이전트"] & A9["에이전트"]
-    A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 --> T["공격 대상"]
-```
+![1797211155496](image/network_security/1797211155496.png)
 
 ### 2011년 3월 4일 DDoS
 
-```mermaid
-flowchart LR
-    ATK["공격자"] -.->|"❶ 해킹/악성코드 게시"| WEB["웹사이트"]
-    WEB -.->|"❷ 악성코드 유포"| ZB["좀비 PC<br>(10만대)"]
-    ATK -->|"❸ 공격 네트워크 접속"| CMD
-    subgraph CMD["공격명령서버 (70개국 746대)"]
-        S1["관리서버 (26대)"]
-        S2["공격/파괴 서버 (84대)"]
-        S3["마스터서버 (6대)"]
-        S4["악성코드 업데이트 서버 (630대)"]
-    end
-    CMD -->|"❹ 공격/파괴 명령전달"| ZB
-    ZB ==>|"❺ DDoS 공격"| SITE["주요 사이트 (40개)"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-```
+![1797214086289](image/network_security/1797214086289.png)
 
 ### 2026년 DDoS 공격 사례
 
@@ -3233,6 +3134,13 @@ flowchart LR
 | 서버 자원 고갈 | 서버의 커넥션 정보나 CPU/메모리 처리 능력을 소모 시킴<br>Ping of Death, SYN Flood, Teardrop |
 | 서버 자원 고갈 | 웹 서버나 DB 같은 특정 애플리케이션의 로직을 공략<br>HTTP GET Flood<br>Slowloris (Slow HTTP Header Dos)<br>Cache Control(CC) Attack<br>Hulk DoS |
 
+#### DDoS 공격 실습
+
+- 4계층 DoS
+    - TCP 취약점을 이용한 공격
+    - 예) TCP SYN Flooding Attack
+- 3계층
+
 ### TCP SYN Flooding Attack
 
 - TCP의 3-way-handshake 과정에서 발생 가능한 취약점을 이용한 공격 유형
@@ -3240,45 +3148,38 @@ flowchart LR
     - 해당 시스템의 백로그(backlog) 큐(queue)를 가득 채워 서비스 거부하도록 유도
 - 서비스를 제공하는 시스템은 수용할 수 있는 수가 제한
     - 한정되어 있는 연결을 모두 사용하여 다른 사람이 사용하지 못하게 하는 공격
-
 - SYN Flooding 공격을 이용하여 Web Server의 HTTP 서비스를 지연 또는 정지시킴
     - 10초 내에 패킷 50여만개의 SYN 전송
 
 ```
 hping3 --rand-source 192.168.10.20 -p 80 -S --flood
 ```
+- rand-source: 송신지 IP가 정해져 있지 않다.
+- 192.168.10.20: 수신지 IP
+- `-p 80`: Destination Port
+- `-S`: SYN=1
 
-```mermaid
-sequenceDiagram
-    participant S as Sender
-    participant R as Receiver
-    rect rgb(220, 245, 220)
-        S->>R: SYN
-        R->>S: ACK/SYN
-        S->>R: ACK
-    end
-```
+![1797214276314](image/network_security/1797214276314.png)
 
-```mermaid
-sequenceDiagram
-    participant A as Attacker
-    participant T as Target
-    participant N as 미존재IP???
-    rect rgb(252, 228, 228)
-        A->>T: SYN
-        A->>T: SYN
-        A->>T: SYN
-        A->>T: SYN
-        A->>T: SYN
-    end
-    rect rgb(235, 235, 235)
-        T-xN: SYN-ACK
-        T-xN: SYN-ACK
-        T-xN: SYN-ACK
-        T-xN: SYN-ACK
-        T-xN: SYN-ACK
-    end
-```
+#### 실습
+
+- 공격자 화면<br>
+    ![1797212036802](image/network_security/1797212036802.png)
+- 관제사 화면<br>
+    ![1797212125618](image/network_security/1797212125618.png)
+- 공격의 시그니처
+    - 3WHS 맺어서 원활하게 데이터 통신을 하는 것이 아니다.
+    - 서버를 다운시키는 것이 TCP SYN Flooding Attack 공격의 목적이다. 
+    - 여러 송신지 IP주소에서 하나의 수신자 IP주소로 다량의 SYN 패킷을 보냈다.
+    - SYN만 있으면 여러 사람이 우리 서버로 접근하려고 하는구나라고 생각할 수 있다.
+    - 하지만 정상적이라면 ACK, SYN가 많이 잡혀 있어야 한다. 마지막 단계에는 ACK가 와야 하는데 RST가 많이 온다. 
+    - 공격자가 만든 IP는 진짜 IP가 아니다. rand-source는 가짜로 생성된 ip 주소이다. rand-source가 송신지 ip를 가짜로 만드는 것이다. 그렇기 때문에 공격자가 존재하지도 않는 곳에 SYN, ACK보냈다. 그래서 절대로 ACK가 돌아오지 않을 것이다. 공격 대상은 존재하지도 않는 대상에게 Session을 생성해서 SN을 만든 것이다. 단 시간에 많은 리소스를 사용하게 되는 것이다. 
+
+** TCP Full Open Scan과 SYN Flooding Attack 시그니처의 차이점**
+- TCP Full Open Scan: 공격자의 실재로 존재하는 ip로 공격을 한다. 포트 번호가 계속 바뀐다.
+    - ACK만 마킹된 패킷을 검색하기 위해 `tcp.flags.syn==0 && tcp.flags.ack==1 && tcp.flags.reset==0`로 디스플레이 필터 적용하면 검색된 필터가 있다.
+- SYN Flooding Attack: 공격자의 ip는 가짜로 생성된 것이다. 포트 번호는 80으로 일정하다.
+    - ACK만 마킹된 패킷을 검색하기 위해 `tcp.flags.syn==0 && tcp.flags.ack==1`로 디스플레이 필터 적용하면 검색된 패킷이 하나도 없다.
 
 ### Fragmentation Flooding Attack
 
@@ -3287,83 +3188,91 @@ sequenceDiagram
 ```
 hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood
 ```
+- 실습할 때는 3000으로 줄여서 보내야 한다. 65000bytes를 사용하면 실제로 시스템이 다운될 수 있다.
 
-```mermaid
-flowchart LR
-    ATK["공격자"] ==>|"단편화"| F1["조각"] & F2["조각"] & F3["조각"]
-    F1 & F2 & F3 ==>|"재조립"| T["공격 대상"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style F1 fill:#fde2e2,stroke:#c0392b
-    style F2 fill:#fde2e2,stroke:#c0392b
-    style F3 fill:#fde2e2,stroke:#c0392b
-```
+![1797214305785](image/network_security/1797214305785.png)
 
 - 네트워크 기기가 전송할 수 있는 최대전송단위 MTU이상의 크기의 패킷을 전송 시, 패킷이 분할되는 단편화(fragmentation)의 특징을 이용한 공격 유형
+- 재조립을 한 다음 reply를 해줘야 하는데 시스템의 과부화가 생겨 다운이 되는 공격이다.
+- echo request를 보내고 공격 대상 pc는 echo reply를 보내야 하는데 공격자가 대용량 패킷을 보내면 단편화된 것을 보냈으니, 재조립 하고 단편화도 다시 해서 보내야 한다. 그러다 보니 서버가 다운 되는 것이다. 핑 사이즈를 너무 크게 하니까 과부화가 생기는 것이다.
+
+#### 실습
+
+![1797215286432](image/network_security/1797215286432.png)
+- 공격자가 단편화 공격을 실행했을 때 화면
+
+![1797215262772](image/network_security/1797215262772.png)
+- 단편화된 패킷을 많이 발견할 수 있다.
+- 허브환경이기 때문에 meta가 echo request되는 주소가 다르다.
+- 실제는 스위치 환경이기 때문에 192.168.10.20이 다른 서버로 보내는 패킷을 볼 수 없다.
+- 단편화는 IPv4가 하지만 응답은 ICMP가 한다.
+![1797215744590](image/network_security/1797215744590.png)
+- 관제사는 실제 전송될 때의 Data도 본다.
+- 실제 공격 시그니처는 패킷 바이트에서도 볼 수 있다.
+
+- 시그니처
+    - `ip.flags.mf == true && ip.frag_offset > 0`
+    - `(ip.flags.mf == True) && !(ip.frag_offset == 0)`<br>
+        ![1797216201371](image/network_security/1797216201371.png)
+    - Data의 패킷 바이트에 숨어있는 경우가 더 많다.<br>
+        ![1797216219975](image/network_security/1797216219975.png)
 
 ### Smurf Attack
 
-- IP 스푸핑과 ICMP의 특성을 결합한 대표적인 증폭 반사 공격 기법
+- IP 스푸핑과 ICMP의 특성을 결합한 대표적인 3계층에서의 **증폭 반사** 공격 기법이다.
     - 증폭(Amplification): 공격자는 소량의 요청 패킷만 보내도, 다수의 서버로부터 대량의 응답 패킷이 공격 대상에게 한꺼번에 집중되게 함으로써 서버의 가용성을 떨어뜨리고 서비스 불능 상태를 유도
+        - echo request 1개만 보냈는데 reply는 65536개 만들어내는 증폭 공격이다.
     - 반사(Reflection): 요청을 받은 정상 서버들은 위조된 출발지 IP 주소, (즉, 공격 대상로 응답 패킷을 전송)
+        - 공격 대상이 응답을 받게 하는 것이 반사 공격이다.
+
+![1797214332866](image/network_security/1797214332866.png)
 
 - 공격 형태
     - 단계 1. 송신지 IP를 희생자의 IP로 위조한 패킷 생성
     - 단계 2. 위조된 패킷을 증폭 네트워크에 ICMP Echo request 브로드캐스팅
     - 단계 3. 증폭 네트워크 내의 다수의 호스트가 희생자에게 다량의 echo reply 전송
 
-```
-(예) hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
-```
+![1797216420082](image/network_security/1797216420082.png)
 
-```mermaid
-flowchart LR
-    ATK["공격자 (Attacker)<br>출발지 IP 위조<br>(IP Spoofing)"] -->|"① 1단계: 출발지 IP 위조 및 브로드캐스트 전송<br>위조된 발신지 IP: 희생자 IP<br>목적지 IP: 브로드캐스트 주소"| R(("라우터<br>(Router)"))
-    subgraph AMP["증폭 네트워크 (172.16.0.0 / 172.16.255.255 브로드캐스트 대역)"]
-        H1["에이전트 1"]
-        H2["에이전트 2"]
-        H3["에이전트 3"]
-        H4["에이전트 4"]
-        H5["에이전트 5"]
-    end
-    R -->|"② 2단계: 네트워크 내부 증폭 (브로드캐스트)<br>ICMP Request"| AMP
-    AMP ==>|"③ 3단계: 다량의 ICMP Echo Reply 전송<br>(DDoS 반사/증폭)"| V["공격 대상<br>(피해자 PC/서버)<br>10.10.10.10"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style R fill:#fff3dc,stroke:#e67e22
-    style AMP fill:#eef5fb,stroke:#7f8c8d
-    style V fill:#fde2e2,stroke:#c0392b
-    linkStyle 0 stroke:#c0392b,stroke-width:2px
-    linkStyle 1 stroke:#e67e22,stroke-width:2px
-    linkStyle 2 stroke:#c0392b,stroke-width:4px
 ```
+hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
+```
+- 1`0.10.10.10` 송신지 IP
 
 - '작은 패킷'들이 모여 '거대한 트래픽'을 만듦 (증폭 효과)
 - 결과: 희생자의 네트워크 대역폭 고갈 및 서비스 중단
 - 대응 방안: 브로드캐스트 차단, ICMP 필터링
+- 공격자와 공격 대상의 대역대가 달라야 한다. 하지만 `192.168.10.0` 하나만 사용할 수 있기 때문에 실습은 하지 않는다.
 
 ### DRDoS(Distributed Reflective Denial of Service)
 
-- 공격자가 송신지 IP 주소를 공격 대상의 IP 주소로 위조(Spoofing)하여, 다수의 정상적인 서버(Reflector, 반사 서버)에 서비스를 요청하는 방식
+- 공격자가 송신지 IP 주소를 공격 대상의 IP 주소로 위조(Spoofing)하여, 다수의 정상적인 서버(Reflector, 반사 서버)에 서비스를 요청하는 방식이다(4계층에서의 증폭 반사 공격).
+    - 공격 대상이 syn-ack 를 받게 해서 공격 대상을 다운 시키는 공격이다. 공격자가 자신의 ip를 공개하지 않는다. → 반사 공격의 일종이다. 
+    - 실제 존재하는 서버와 세션을 맺는다.
 - 공격자가 직접 공격 대상에게 패킷을 보내는 것이 아니라 정상적인 서버들을 경유하여 반사시키기 때문에 공격자의 실제 위치를 추적하기 어렵다는 특징
 
-```mermaid
-flowchart LR
-    ATK["공격자<br>10.0.0.10"] -.->|"① 공격대상 IP로 출발지 IP를<br>변조(192.168.100.200)하여<br>syn패킷 전송"| RS
-    subgraph RS["반사서버(정상 TCP서버 또는 라우터)"]
-        R1["서버"]
-        R2["서버"]
-        R3["서버"]
-        R4["서버"]
-        R5["서버"]
-    end
-    RS ==>|"② 서버는 변조된 공격대상<br>IP로 syn-ack 패킷 전송"| T["공격대상<br>192.168.100.200"]
-    style ATK fill:#fde2e2,stroke:#c0392b
-    style T fill:#e3effa,stroke:#2e6da4
-    linkStyle 0 stroke:#2e86c1,stroke-width:2px
-    linkStyle 1 stroke:#c0392b,stroke-width:3px
-```
+![1797214522832](image/network_security/1797214522832.png)
+
+# 5. 암호화와 인증서
+
+## 1) 암호화의 역할
+
+키 기반의 암호화를 하면 기밀성, 신뢰성, 무결성이 보장된다.
+
+### Symmetric Key
+
+대칭키 암호화
+- Encryption Key = Decryption Key
+- 암호화 키와 복호화 키가 동일한 경우이다.
+- 인가된 자만이 데이터를 열람할 수 있다.
+- 송신자(Alice)와 수신자(Bob)가 동일한 비밀키(1234)를 사용하여 평문을 암호화하고 복호화한다.
+
+![1797220320458](image/network_security/1797220320458.png)
+
+#### 실습
 
 
-# 5. 사내망과 보안망 구성
+# 6. 사내망과 보안망 구성
 
 ## 1) 네트워크 서비스
 
