@@ -34,6 +34,10 @@
     - [MITM(Man-In-The Middle)](#5-mitmman-in-the-middle)
     - [Evil Twin(이블트윈)](#6-evil-twin이블트윈)
     - [서비스 거부 공격(DoS, Denial of Service)](#7-서비스-거부-공격dos-denial-of-service)
+5. [사내망과 보안망 구성](#5-사내망과-보안망-구성)
+    - [네트워크 서비스](#1-네트워크-서비스)
+    - [사내망 구성 이해](#2-사내망-구성-이해)
+    - [보안망 구성 이해](#3-보안망-구성-이해)
 
 ---
 
@@ -233,7 +237,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
   A. 관리자가 설정하기 때문에 세팅은 해도 되지만, 클라이언트는 헷갈릴 것이다. <br>
     → 원활한 웹서비스가 제공되지 못할 것이다.<br>
     하지만 사이트 리뉴얼 시 일반 고객 접근을 막기 위해 웹 서버 포트를 임시로 `8000`번으로 바꾸고, 내부 담당자만 `http://www.naver.com:8000`처럼 포트를 직접 명시해 점검한다. URL에 수동으로 명시한 포트(`:8000`)가 `services` 파일의 자동 조회(`80`)보다 1순위로 우선 적용된다.<br>
-    → 이 경우 http://www.naver.com/:8000으로 수동으로 입력해줘야 한다.
+    → 이 경우 http://www.naver.com/:8000 을 수동으로 입력해줘야 한다.
 
 ## 2) 전송모드(Cast 모드)
 
@@ -247,99 +251,50 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 - 보안관제의 핵심 업무인 패킷 분석에서는 망 내에 흐르는 패킷이 어느 전송 모드인지 즉시 구분할 수 있어야 한다.
 
 ### Unicast
+
 데이터 전송은 받는 사람과 보내는 사람 주소를 모두 적어야 하는 등기우편과 같다.
 - 6개 주소 필수 원칙: `송신/수신 Port`, `송신/수신 IP`, `송신/수신 MAC` 6가지가 모두 채워지지 않으면 패킷은 송출되지 않는다.
-- 문자 주소의 위치: `get www.test.com` 같은 문자 주소는 편지 주소에 기입되지 않는다. 편지 주소에는 L4주소(Port), L3주소(IP), L2주소(MAC Address)가 반드시 포함되어야 한다.
+- 문자 주소의 위치: `get www.test.com` 같은 문자 주소는 편지 주소에 기입되지 않는다. 편지 주소에는 L4주소(Port), L3주소(IP), L2주소(MAC Address)가 반드시 포함되어야 한다.<br>
+    ![1797207813095](image/network_security/1797207813095.png)
 - 주소 결정 3단계 (`192.168.1.10` → `www.test.com` / `192.168.1.20`):
-    1. OS: 송신 동적 포트(`50030`) 할당 및 `services` 파일 참조로 수신 포트(`80`) 결정
+    1. OS: 송신 동적 포트(`50030`) 할당 및 `services` 파일 참조로 수신 포트(`80`) 결정<br>
+    ![1797207828748](image/network_security/1797207828748.png)
     2. DNS: 문자 주소로 수신지 IP(`192.168.1.20`) 획득
     3. ARP: IP 주소로 수신지 MAC(`1111.2222.2222`) 획득
 - L2 헤더 순서 주의: 패킷의 전송 앞단(선두) 기준으로 L4·L3는 송신→수신 순서지만, L2(이더넷) 헤더는 `수신지 MAC`이 가장 먼저 오고 그 뒤에 `송신지 MAC`이 위치한다.
-    | 필드 | 값 | 채우는 방법 |
-    | --- | --- | --- |
-    | 수신 Port | 80 | ❶ OS |
-    | 송신 Port | 50030 | OS |
-    | 수신 IP | 192.168.1.20 | ❷ DNS |
-    | 송신 IP | 192.168.1.10 | - |
-    | 송신지 MAC | 1111.2222.1111 | - |
-    | 수신지 MAC | 1111.2222.2222 | ❸ ARP |
 
 ### Broadcast
 브로드캐스트 주소는 가상 주소이며, 시스템(PC·라우터·스위치·방화벽 등에 탑재된 운영체제)이나 애플리케이션 운영을 위해 OS 설치 시 자동 할당된다.
 
 | 구분 | 주소 예시 | 용도 및 특징 |
 | --- | --- | --- |
-| Local (Limited) Broadcast IP | `255.255.255.255` | 애플리케이션 운영 시 사용 · 현재 망 내부로 한정(701호 안에서만 들리고 문 밖 702호·703호로 나가지 못함). 브로드캐스트는 절대 문 밖을 넘어가서는 안 된다(원칙). |
+| Local (Limited) Broadcast IP | `255.255.255.255` | 애플리케이션 운영 시 사용 · 현재 망 내부로 한정(701호 안에서만 들리고 문 밖 702호·703호로 나가지 못함). |
 | Directed Broadcast IP | `192.168.1.255/24` | 서울 본사(`192.168.1.0`)와 대전 지사(`192.168.1.0`)가 중간망을 두고 떨어진 비연속 네트워크 등에서 특정 대상 망 전체로 데이터 전송 시 사용. <br>수신지 주소에 브로드캐스트 주소가 들어있는 것을 브로드캐스트 패킷이라고 한다. |
 | Broadcast MAC | `FFFF.FFFF.FFFF` (`FF-FF-FF-FF-FF-FF`, `FF:FF:FF:FF:FF:FF`) | Local·Directed 구분 없이 단일 주소 사용 |
 
-- 유니캐스트인즈 브로드캐스트인지는 수신지 주소를 보고 결정해야 한다.
+- 유니캐스트인지 브로드캐스트인지는 수신지 주소를 보고 결정해야 한다.
 - DHCP 예시: DHCP 서버(`192.168.1.10`, 포트 `67`)가 클라이언트(포트 `68`)로 패킷을 보낼 때 수신지 IP(`255.255.255.255`)와 수신지 MAC(`FFFF.FFFF.FFFF`)이 자동 세팅되므로 DNS·ARP가 필요 없다.
 - 모든 호스트가 수신하는 원리: Windows, Linux, macOS 등 OS 종류와 무관하게 모든 호스트가 `255.255.255.255`와 `FFFF.FFFF.FFFF`를 기본 보유하므로 브로드캐스트 패킷을 열람할 수 있다.
-    | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
-    | --- | --- | --- | --- | --- | --- | --- |
-    | **FFFF.FFFF.FFFF** | 1111.2222.1111 | 192.168.1.10 | **255.255.255.255** | 67 | 68 | DHCP Data |
 
-    ```mermaid
-    flowchart RL
-        APP["DHCP APP<br>DHCP Server<br>IP 192.168.1.10<br>MAC 1111.2222.1111"]
-        subgraph PKT["Broadcast 패킷"]
-            direction RL
-            DATA["전송데이터<br>DHCP Data"]
-            PORT["송Port 67<br>수Port 68"]
-            BIP["수IP<br>255.255.255.255"]
-            BMAC["수MAC<br>FFFF.FFFF.FFFF"]
-        end
-        CL["클라이언트<br>(모든 호스트)"]
+![1797208069533](image/network_security/1797208069533.png)
 
-        APP -- "① 애플리케이션이<br>데이터 생성" --> DATA
-        DATA -- "② OS가<br>포트번호 부착" --> PORT
-        PORT -- "③ 브로드캐스트 서비스<br>→ BIP" --> BIP
-        BIP -- "④ BIP → BMAC" --> BMAC
-        BMAC == "전송" ==> CL
+#### 브로드캐스트 전송 예제
 
-        classDef bc fill:#d9d9d9,stroke:#555,color:#000
-        class BIP,BMAC bc
-        linkStyle 0,1,2,3 stroke:#4caf50,stroke-width:2px
-        linkStyle 4 stroke:#c00000,stroke-width:3px
-    ```
+![1797208176687](image/network_security/1797208176687.png)
 
-- 브로드캐스트 전송 예제
-
-    | 수신IP | 송신IP | 송신지MAC | 수신지MAC |
-    | --- | --- | --- | --- |
-    | **255.255.255.255** | 192.168.1.10 | 1111.2222.1111 | **FFFF.FFFF.FFFF** |
-
-    ```mermaid
-    flowchart LR
-        S["<b>송신자</b><br>IP#nbsp;192.168.1.10<br>MAC#nbsp;1111.2222.1111<br>─────────<br><b>BIP#nbsp;255.255.255.255</b><br><b>BMAC#nbsp;FFFF.FFFF.FFFF</b>"]
-        SW{{"SWITCH"}}
-        H1["IP#nbsp;192.168.1.20<br>MAC#nbsp;1111.2222.2222<br>─────────<br><b>BIP#nbsp;255.255.255.255</b><br><b>BMAC#nbsp;FFFF.FFFF.FFFF</b>"]
-        H2["IP#nbsp;192.168.1.30<br>MAC#nbsp;1111.2222.3333<br>─────────<br><b>BIP#nbsp;255.255.255.255</b><br><b>BMAC#nbsp;FFFF.FFFF.FFFF</b>"]
-        H3["IP#nbsp;192.168.1.40<br>MAC#nbsp;1111.2222.4444<br>─────────<br><b>BIP#nbsp;255.255.255.255</b><br><b>BMAC#nbsp;FFFF.FFFF.FFFF</b>"]
-
-        S -- "수MAC FFFF.FFFF.FFFF<br>수IP 255.255.255.255" --> SW
-        SW -- "Flooding" --> H1
-        SW -- "Flooding" --> H2
-        SW -- "Flooding" --> H3
-
-        classDef host stroke:#4caf50,stroke-width:3px
-        classDef sw fill:#d9d9d9,stroke:#555,color:#000
-        class S,H1,H2,H3 host
-        class SW sw
-        linkStyle 0,1,2,3 stroke:#c00000,stroke-width:2px
-    ```
-
-    - 송신자는 수신IP에 BIP(`255.255.255.255`), 수신지MAC에 BMAC(`FFFF.FFFF.FFFF`)을 넣어 보낸다.
-    - 스위치는 수신지MAC이 브로드캐스트 주소이므로, 송신 포트를 제외한 모든 포트로 프레임을 보낸다(Flooding).
-    - 모든 호스트는 자기 고유 IP/MAC 외에 BIP/BMAC도 자기 주소로 가지고 있다(초록 테두리). 그래서 수신지 주소가 자기 주소와 일치한다고 보고 프레임을 받아들인다.
+- 송신자는 수신IP에 BIP(`255.255.255.255`), 수신지MAC에 BMAC(`FFFF.FFFF.FFFF`)을 넣어 보낸다.
+- 스위치는 수신지MAC이 브로드캐스트 주소이므로, 송신 포트를 제외한 모든 포트로 프레임을 보낸다(Flooding).
+- 모든 호스트는 자기 고유 IP/MAC 외에 BIP/BMAC도 자기 주소로 가지고 있다. 그래서 수신지 주소가 자기 주소와 일치한다고 보고 프레임을 받아들인다.
 
 ### Multicast
+
 멀티캐스트 주소 역시 가상 주소로, OS 또는 멀티캐스트 기반 애플리케이션(예: `afreecaTV / SOOP`) 설치·활성화 시 자동 할당된다.
-- Multicast IP 대역: 첫 옥텟이 `224 ~ 239` (`224.0.0.0 ~ 239.255.255.255`, 예: `227.154.65.50`). `192.168.1.255`처럼 첫 옥텟이 `224~239`가 아닌 주소는 특정 망 전체를 가리키더라도 멀티캐스트가 아니라 Directed Broadcast이다.
+- Multicast IP 대역: 첫 옥텟이 `224 ~ 239` (`224.0.0.0 ~ 239.255.255.255`, 예: `227.154.65.50`). `192.168.1.255`처럼 첫 옥텟이 `224~239`가 아닌 주소는 특정 망 전체를 가리키더라도 멀티캐스트가 아니라 Directed Broadcast이다.<br>
+    ![1797208708007](image/network_security/1797208708007.png)
 - 이종 ISP 구간: 서버와 클라이언트가 KT·LGU+·SKB 등 서로 다른 통신사업자 망에 있을 때는 단순 IP만으로 전달되지 않고 네트워크 장비에 별도 멀티캐스트 프로토콜 설정이 필요하다.
 - Multicast MAC 자동 매핑 (`0100.5EXX.XXXX`):
-    - 예시: `227.154.65.50` → `0100.5E1A.4132`
+    - 예시:  Multicast주소(`227.154.65.50`)에 대한 MAC address(`0100.5E1A.4132`) Mapping 적용<br>
+        ![1797208804930](image/network_security/1797208804930.png)
     - MAC 상위 25비트(`01-00-5E` + 25번째 비트 `0`)를 고정하고, IPv4의 하위 23비트를 2진수 변환 후 4비트씩 묶어 16진수로 그대로 복사한다(`154` 하위 7비트 `0011010` + 앞의 `0` → `1A`, `65` → `41`, `50` → `32`).
     - IP에서 MAC이 수학적으로 자동 변환되므로 ARP의 도움을 받지 않는다.
 - 25번째 비트 주의사항: 16진수 `01-00-5E`는 24비트까지만 표현하므로, 25번째 비트가 `1`이라면 `01-00-5E`로 시작하더라도 멀티캐스트 MAC이 아니다. 따라서 실무에서 멀티캐스트 패킷 여부는 MAC만 보지 말고 반드시 수신지 IP(`224~239`)로 판별한다.
@@ -350,37 +305,37 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     MAC = 01-00-5E-(0)0011010-01000001-00110010 = 01-00-5E-1A-41-32
     ```
 
-- 멀티캐스트 전송 예제
+#### 멀티캐스트 전송 예제
 
-    | 수신IP | 송신IP | 송신지MAC | 수신지MAC |
-    | --- | --- | --- | --- |
-    | **227.154.65.50** | 200.10.10.10 | 2222.4444.6666 | **0100.5E1A.4132** |
+| 수신IP | 송신IP | 송신지MAC | 수신지MAC |
+| --- | --- | --- | --- |
+| **227.154.65.50** | 200.10.10.10 | 2222.4444.6666 | **0100.5E1A.4132** |
 
-    ```mermaid
-    flowchart LR
-        S["<b>송신자 (방송 서버)</b><br>IP#nbsp;200.10.10.10<br>MAC#nbsp;2222.4444.6666"]
-        H1["IP#nbsp;192.168.1.10<br>MAC#nbsp;1111.2222.1111<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
-        H2["IP#nbsp;192.168.1.20<br>MAC#nbsp;1111.2222.2222"]
-        H3["IP#nbsp;192.168.1.30<br>MAC#nbsp;1111.2222.3333<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
-        H4["IP#nbsp;192.168.1.40<br>MAC#nbsp;1111.2222.4444"]
+```mermaid
+flowchart LR
+    S["<b>송신자 (방송 서버)</b><br>IP#nbsp;200.10.10.10<br>MAC#nbsp;2222.4444.6666"]
+    H1["IP#nbsp;192.168.1.10<br>MAC#nbsp;1111.2222.1111<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
+    H2["IP#nbsp;192.168.1.20<br>MAC#nbsp;1111.2222.2222"]
+    H3["IP#nbsp;192.168.1.30<br>MAC#nbsp;1111.2222.3333<br>─────────<br><b>Multicast IP#nbsp;227.154.65.50</b><br><b>Multicast MAC#nbsp;0100.5E1A.4132</b>"]
+    H4["IP#nbsp;192.168.1.40<br>MAC#nbsp;1111.2222.4444"]
 
-        S -- "수신 (그룹 가입)" --> H1
-        S -. "폐기" .-> H2
-        S -- "수신 (그룹 가입)" --> H3
-        S -. "폐기" .-> H4
+    S -- "수신 (그룹 가입)" --> H1
+    S -. "폐기" .-> H2
+    S -- "수신 (그룹 가입)" --> H3
+    S -. "폐기" .-> H4
 
-        classDef member stroke:#4caf50,stroke-width:3px
-        classDef other stroke:#999,color:#777
-        class H1,H3 member
-        class H2,H4 other
-        linkStyle 0,2 stroke:#1f5fa8,stroke-width:3px
-        linkStyle 1,3 stroke:#999,stroke-width:1px
-    ```
+    classDef member stroke:#4caf50,stroke-width:3px
+    classDef other stroke:#999,color:#777
+    class H1,H3 member
+    class H2,H4 other
+    linkStyle 0,2 stroke:#1f5fa8,stroke-width:3px
+    linkStyle 1,3 stroke:#999,stroke-width:1px
+```
 
-    - 송신자는 수신IP에 멀티캐스트 그룹 주소(`227.154.65.50`), 수신지MAC에 이를 매핑한 MMAC(`0100.5E1A.4132`)을 넣어 보낸다.
-    - 방송을 시청 중인 호스트(192.168.1.10, 192.168.1.30)는 그룹에 가입해 MIP/MMAC을 자기 주소로 가지고 있다(초록 테두리). 그래서 프레임을 받아들인다.
-    - 그룹에 가입하지 않은 호스트(192.168.1.20, 192.168.1.40)는 수신지 주소가 자기 주소와 다르므로 프레임을 버린다.
-    - 브로드캐스트는 모든 호스트가 받지만, 멀티캐스트는 그룹에 가입한 특정 다수만 받는다.
+- 송신자는 수신IP에 멀티캐스트 그룹 주소(`227.154.65.50`), 수신지MAC에 이를 매핑한 MMAC(`0100.5E1A.4132`)을 넣어 보낸다.
+- 방송을 시청 중인 호스트(192.168.1.10, 192.168.1.30)는 그룹에 가입해 MIP/MMAC을 자기 주소로 가지고 있다(초록 테두리). 그래서 프레임을 받아들인다.
+- 그룹에 가입하지 않은 호스트(192.168.1.20, 192.168.1.40)는 수신지 주소가 자기 주소와 다르므로 프레임을 버린다.
+- 브로드캐스트는 모든 호스트가 받지만, 멀티캐스트는 그룹에 가입한 특정 다수만 받는다.
 
 ### 단일 PC의 주소 구성과 `arp -a` 실제 확인
 
@@ -3047,7 +3002,8 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 1. 정상 연결(Established): 클라이언트와 서버 간 TCP 세션을 수립한다.
 2. 스니핑(감청): 공격자가 중간에서 클라이언트·서버 IP, 송·수신 포트 번호, 현재 시퀀스 번호(SN)를 확보한다.
-    - 서버의 어떤 세션(프로세스)을 끊을 것인지 지정하기 위해 필요
+    - 서버의 어떤 세션(프로세스)을 끊을 것인지 지정하기 위해 필요하다.
+    - 세션을 끊을 때 RST 패킷을 전송한다.
 3. 서버 연결 끊기(RST): 공격자가 IP 스푸핑으로 클라이언트 IP를 위장하고, 가로챈 정확한 SN을 담아 서버에 RST 패킷을 보내 기존 세션을 끊는다.
     - 서버가 다음에 받을 것으로 기대하는 정확한 순서 번호가 일치해야만 서버가 해당 RST 패킷을 신뢰하고 연결을 종료한다.
     - IP와 포트 번호만 맞춰서 RST 패킷을 보내더라도, 시퀀스 번호가 현재 진행 중인 대화의 순서와 다르면 서버는 이를 이전의 잘못된 패킷이나 공격으로 간주하고 무시(폐기)하므로 정확한 SN이 필수다.
@@ -3406,3 +3362,586 @@ flowchart LR
     linkStyle 1 stroke:#c0392b,stroke-width:3px
 ```
 
+
+# 5. 사내망과 보안망 구성
+
+## 1) 네트워크 서비스
+
+### DHCP(Dynamic Host Configuration Protocol)
+
+- 동적 호스트 구성 프로토콜
+- 네트워크상에서 동적으로 IP 주소 및 기타 구성정보 등을 부여 관리하는 프로토콜
+- 네트워크 구성 정보
+    - 기본 정보: ① IP주소, ② 서브넷 마스크, ③ 디폴트 라우터
+    - 추가 정보: ④ 네임서버(DNS)의 IP주소, ⑤ 임대기간
+        - 임대기간: DHCP 서버가 할당해준 IP주소의 사용 가능한 기간
+
+#### 고정(Static)/유동(Dynamic) IP address
+
+- 제어판 > 네트워크 및 인터넷 > 네트워크 및 공유센타
+    - ❶ 고정 IP address 환경
+    - ❷ 유동 IP address 환경
+
+#### DHCP 환경 구성
+
+- DHCP 서버(IP대여점 역할)
+- DHCP 클라이언트(유동 IP 사용)
+- Non-DHCP 클라이언트(고정 IP Address 사용)
+
+#### DHCP 처리 과정
+
+| 순서 | 메시지 | 방향 |
+| --- | --- | --- |
+| 1 | Discover | DHCP 클라이언트 → DHCP 서버 |
+| 2 | Offer | DHCP 서버 → DHCP 클라이언트 |
+| 3 | Request | DHCP 클라이언트 → DHCP 서버 |
+| 4 | Ack | DHCP 서버 → DHCP 클라이언트 |
+
+- DHCP Process는 4개의 Broadcast 통신으로 이루어진다.
+
+### NAT(Network Address Translation)
+
+- 네트워크 주소 변환
+- 송신지 또는 수신지 IP address를 다른 주소로 변환
+- Source NAT(SNAT)와 Destination NAT(DNAT)
+
+| 구분 | 변환 전 (송신지 IP / 수신지 IP) | 변환 후 (송신지 IP / 수신지 IP) |
+| --- | --- | --- |
+| ❶ SNAT | **192.168.1.10** / 200.10.10.10 | **172.16.1.10** / 200.10.10.10 |
+| ❷ DNAT | 192.168.1.10 / **200.10.10.10** | 192.168.1.10 / **10.10.10.10** |
+
+#### 사설 IP와 공인 IP 주소
+
+- Private IP Address 영역(IETF RFC 1918)
+    - A Class: 10.0.0.0 ~ 10.255.255.255
+    - B Class: 172.16.0.0 ~ 172.31.0.0
+    - C Class: 192.168.0.0 ~ 192.168.255.255
+
+#### 사설 IP 주소를 공인 IP 주소로 변환
+
+- NAT 테이블
+
+    | 변환 전 | 변환 후 |
+    | --- | --- |
+    | 192.168.1.10 | 30.1.120.8 |
+    | 192.168.1.20 | 30.1.120.8 |
+    | 192.168.1.30 | 30.1.120.8 |
+
+- 192.168.1.30 → www.test.com(200.10.10.10) 접속 시
+
+    | 구분 | 송신지 IP | 수신지 IP |
+    | --- | --- | --- |
+    | 사설망(A) | 192.168.1.30 | 200.10.10.10 |
+    | 인터넷(B) | 30.1.120.8 | 200.10.10.10 |
+
+#### Source NAT
+
+- NAT Table: 192.168.1.10 → 11.11.11.11
+
+| 구분 | 수Port | 송Port | 수IP | 송IP |
+| --- | --- | --- | --- | --- |
+| 변환 전 (192.168.1.10/24) | 80 | 50030 | 22.22.22.22 | 192.168.1.10 |
+| 변환 후 | 80 | 50030 | 22.22.22.22 | **11.11.11.11** |
+
+#### Destination NAT
+
+- 송신지 측 NAT Table: 192.168.1.10 → 11.11.11.11
+- 수신지 측 NAT Table: 22.22.22.22 → 192.168.2.20
+
+| 구분 | 수Port | 송Port | 수IP | 송IP |
+| --- | --- | --- | --- | --- |
+| 변환 전 | 80 | 50030 | **22.22.22.22** | 11.11.11.11 |
+| 변환 후 (192.168.2.20/24) | 80 | 50030 | **192.168.2.20** | 11.11.11.11 |
+
+### PAT(Port Address Translation)
+
+- Dynamic PAT: 10.6.6.0/24 → 32.8.2.66
+- Router's Translation Table
+
+    | 내부 (Inside - 10.6.6.0/24) | 외부 |
+    | --- | --- |
+    | 10.6.6.61:2222 | 32.8.2.66:7777 |
+    | 10.6.6.62:3333 | 32.8.2.66:8888 |
+    | 10.6.6.63:3333 | 32.8.2.66:9999 |
+
+- 나가는 패킷: SP, SIP 변환
+
+    | 호스트 | SP | DP | SIP | DIP | → | SP | DP | SIP | DIP |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | B | 3333 | 80 | 10.6.6.62 | 28.2.4.6 | → | **8888** | 80 | **32.8.2.66** | 28.2.4.6 |
+    | C | 3333 | 80 | 10.6.6.63 | 28.2.4.6 | → | **9999** | 80 | **32.8.2.66** | 28.2.4.6 |
+
+- 돌아오는 패킷: DP, DIP 변환
+
+    | 호스트 | SP | DP | SIP | DIP | ← | SP | DP | SIP | DIP |
+    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+    | B | 80 | **3333** | 28.2.4.6 | **10.6.6.62** | ← | 80 | 8888 | 28.2.4.6 | 32.8.2.66 |
+    | C | 80 | **3333** | 10.6.6.63 | **10.6.6.63** | ← | 80 | 9999 | 28.2.4.6 | 32.8.2.66 |
+
+#### Port Forwarding
+
+| Global 주소 | Local 주소 |
+| --- | --- |
+| 200.1.1.10:80 | 192.168.1.10:2000 (HTTP) |
+| 200.1.1.10:21 | 192.168.1.20:2001 (FTP) |
+| 200.1.1.10:3389 | 192.168.1.30:2002 (RDP) |
+
+- 192.168.2.10/24에서 http://200:1.1.10 접속 시
+
+    | 구분 | 수Port | 송Port | 수IP | 송IP |
+    | --- | --- | --- | --- | --- |
+    | 변환 전 | **80** | 50030 | **200.1.1.10** | 192.168.2.10 |
+    | 변환 후 | **2000** | 50030 | **192.168.1.10** | 192.168.2.10 |
+
+### 기업망에서의 NAT
+
+- Network – 방화벽(NAT) – ROUTER – 지사 Network / Internet
+    - 방화벽 안쪽: 사설 망(172.16.x.x)
+    - 방화벽 바깥쪽: 공인(public) Address 사용
+
+## 2) 사내망 구성 이해
+
+### 다계층 스위치(Multilayer Switch)
+
+| 구분 | L2 Switch | L3 Switch | L4 Switch | L7 Switch |
+| --- | --- | --- | --- | --- |
+| OSI 7계층 | 2계층 | 3계층 | 4계층 | 7계층 |
+| 기반주소 | MAC Address | IP address | IP address<br>Port Number | IP address<br>Port Number<br>Text |
+| 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>Routing | L3 Switch<br>Load Balance | L4 Switch<br>Security |
+| 주요 용도 | Frame 전송 | Packet 전송 | FLB<br>SLB | FLB<br>SLB<br>Security |
+
+#### L4 Switch
+
+| 요청 (200.1.1.10) | 분배 대상 |
+| --- | --- |
+| http://200.1.1.10 (200.1.1.10:80) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
+| https://200.1.1.10 (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
+
+#### L7 Switch
+
+| 요청 (200.1.1.10) | 분배 대상 |
+| --- | --- |
+| https://www.test.com (200.1.1.10:443) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
+| https://m.test.com (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
+
+### Network Hierarchical Diagram
+
+- Access Layer(액세스 계층)
+    - PC나 서버와 같은 ES(End System)들을 네트워크에 연결
+    - 종단 사용자들의 네트워크 접속점
+    - PC나 서버들은 100m 안에서 액세스 계층 장비들과 연결
+- Distribution Layer(디스트리뷰션 계층)
+    - 액세스 계층의 집합점
+    - 경로지정(라우팅)
+    - Media Translation와 보안 적용지점
+- Core Layer(코어계층)
+    - 디스트리뷰션 계층의 집합점
+    - 패킷 가공 없음
+    - 빠른 전송
+
+#### Network Design
+
+- ❷ Network Design
+    - Access: Workgroup Access
+    - Distribution: Policy-Based Connectivity
+    - Core: High-Speed Switching
+- ❼ Network Design: Small Office Home Office
+
+#### Cisco Catalyst 스위치
+
+- 시스코 사는 2017년 부터 Catalyst 9000 시리즈 공개
+- Catalyst 9000 시리즈 부터 제품 체계 개편
+    - 모두 스위치의 제품 앞자리는 동일
+    - 두번째 숫자가 2,3이면 액세스용
+    - 두번째 숫자가 4,5,6이면 코어용
+
+| 기존 제품 | Catalyst 9000 시리즈 |
+| --- | --- |
+| Catalyst 6800 | Catalyst 9600 |
+| Catalyst 4500-X | Catalyst 9500 |
+| Catalyst 4500E | Catalyst 9400 |
+| Catalyst 3650, Catalyst 3850 | Catalyst 9300 |
+| Catalyst 2960-X | Catalyst 9200 |
+
+| Layer | 설치 위치 | 제품 명 | 대역폭 |
+| --- | --- | --- | --- |
+| Access | 층별단자함<br>강의실 | Catalyst 9200 (8/12/24/48)<br>Catalyst 9300(24/48) | 1G<br>10G Uplink |
+| Distribution | 건물<br>메인통신실 | Catalyst 9400(24/48)<br>Catalyst 9500(12/24/32/40/48) | 10~25G |
+| Core | 메인전산소 | Catalyst 9500<br>Catalyst 9600 | 40G~100GB |
+
+| 시리즈 | 형태 | 단일 본체 기준 포트 수 | 스태킹/슬롯 풀 확장 시 최대 포트 수 |
+| --- | --- | --- | --- |
+| Cat 9200 | 고정형 | 8 / 12 / 24 / 48 포트 | 최대 384 포트 (8대 스태킹) |
+| Cat 9300 | 고정형 | 24 / 48 포트 | 최대 384 포트 (8대 스태킹) |
+| Cat 9500 | 고정형 | 12 / 24 / 32 / 40 / 48 포트 | |
+| Cat 9400 | 모듈형 | 슬롯당 24 / 48 포트 장착 가능 | 최대 384 포트 |
+| Cat 9600 | 모듈형 | 슬롯당 24 / 30 / 48 포트 | 최대 224 포트 |
+
+- 스태킹(Stacking)
+    - 고정형 박스 스위치들을 여러 특수 케이블로 연결해 마치 한대의 장비처럼 쓰는 기술
+- 슬롯(slot) & 모듈
+    - 모듈형 섀시 스위치의 빈 슬롯에 부품을 꽂아 쓰는 포트개수를 확장 시킬 수 있음
+    - 포트가 모자라면 카드를 사서 해당 모듈에 꽂기만 하면 됨
+    - (예) C9407R은 모듈형 스위치로 물리적 슬롯이 7개 제공되는 스위치로 슬롯(모듈 또는 라인카드)에 따라 12포트~ 58포트 카드를 끼울 수 있음
+
+## 3) 보안망 구성 이해
+
+### 보안망 구성도
+
+- ❶ Internet(Untrust Zone)
+    - 인터넷을 통해 외부에서 직접 접근이 가능한 구간
+    - KT, LGU+, SKB
+- ❷ Intranet(Private/Trust Zone)
+    - 물리적으로 분리된 망(물리적망분리)
+    - 접근 통제시스템에 의해 인터넷으로 직접 접근이 불가능하도록 통제/차단 되어 있는 구간
+- ❸ DMZ(Public/Service Zone)
+    - 외부망과 내부망 사이에 위치한 중간지점
+    - 접근 통제시스템을 통해 접근 통제 수행
+    - 외부에 서비스를 제공하면서 내부 자원/시스템을 보호하기 위해 외내부망 사이에 접근 통제를 수행
+- ❹ Extranet(대외망)
+    - 회사 대 회사로 서비스 연동이 필요한 경우 인터넷, 전용선, VPN등으로 연동
+    - Co-Company
+- DMZ 네트워크 1(Servers): Web Server / DMZ 네트워크 2(Servers): DB
+
+### 보안 장비 설치 모드
+
+- In-Line 모드
+- Out-of Path(Mirroring) 모드
+
+#### InLine 모드
+
+- 물리적 네트워크 경로 상에 보안장비를 설치
+- 네트워크을 통과하는 모든 트래픽들이 보안장비를 거쳐 가도록 하는 모드
+- 패킷 차단 목적의 장비에 적용 (예) Anti-DDoS, Firewall, IPS 등
+- 장점: 실시간 패킷을 탐지하고 차단
+- 단점: 장비에 장애가 발생 할 경우 전체 네트워크 장애로 확산 될 위험성 (전체 네트워크 가용성에 영향을 줄 수 있음)
+
+#### Out of Path(Mirror) 모드
+
+- 미러링 장비(예. TAP)를 통해 복제된 패킷을 받아서 탐지하는 모드
+- 패킷 차단 기능이 없는 탐지 목적의 장비에 적용
+    - IDS, Anti-APT, Network Forensic 등
+- 네트워크 경로를 벗어난 곳에 위치
+- 장점: 전체 네트워크 가용성에 영향을 주지 않으면서 패킷을 탐지할 수 있음
+- 단점: 복제(복사) 된 패킷을 탐지하기 때문에 실시간 패킷을 차단하기 어려움
+
+### 방화벽(Firewall)
+
+| 기능 | 내용 |
+| --- | --- |
+| 접근 제어<br>(Access Control) | 미리 정의된 보안 규칙(Security Policy)에 따라 패킷을 통과시킬지(Allow), 버릴지(Drop/Deny) 결정 |
+| 상태 유지 검사<br>(Stateful Inspection) | 세션(Session)의 상태를 기억<br>내부에서 외부로 나간 요청에 대한 '응답 패킷'은 별도의 규칙 없이도 자동으로 통과 |
+| 주소 변환<br>(NAT: Network Address Translation) | 사설 IP 주소를 공인 IP 주소로 변환<br>내부 서버의 실제 IP 주소를 알 수 없게 만듦 |
+| 로깅 및 감사<br>(Logging & Auditing) | 네트워크 트래픽 패턴 분석 및 침해 사고 발생 시 추적 자료로 사용 |
+| 차세대 방화벽 기능<br>(NGFW: Next-Generation Firewall) | 애플리케이션 제어: 포트 번호가 아닌 실제 앱(예: 카카오톡, 유튜브, 페이스북) 단위로 차단<br>사용자 인증: IP가 아닌 '누구'인지(AD 연동 등)에 따른 제어<br>IPS 통합: 악성 코드나 공격 패턴을 실시간으로 탐지하고 차단 |
+
+#### 방화벽(Firewall) 정책 설정(rule set) 예제 표
+
+| 트래픽방향 | 사용자 | 송신지IP | 수신지IP | 허용포트 | 시간대 | Permit/Deny |
+| --- | --- | --- | --- | --- | --- | --- |
+| 외부→내부 | 몇몇 서비스를 제외한 모든 서비스 불가 | | | | | |
+| 외부→DMZ | 모든사용자 | 모든 네트워크 | DMZ 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
+| 내부→외부 | 내부 네트워크 모든 사용자 | 내부 네트워크 | 모든 네트워크 | 의심포트 권고 사항을 제외한 대부분 모든 포트 허용 | 특정 커뮤니티 웹사이트 근무 시간대 제외 | Permit |
+| 내부→DMZ | 인증을 거친 사용자 | 내부 네트워크 | DMZ 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
+| DMZ→외부 | DMZ 네트워크 사용자 | DMZ 네트워크 | 모든 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
+| DMZ→내부 | VOIP SIP를 제외한 모든 서비스 불가 | | | | | |
+
+- P2P 사용 포트
+
+    | 서비스 | TCP | UDP |
+    | --- | --- | --- |
+    | 소리바다 | 22322, 22323, 7675 | 8719, 4665, 4672 |
+    | 구루구루 | 9292, 9293, 8282, 31200 | 22321, 7674 |
+    | 파일구리 | 9493 | 9493 |
+
+- 메신저 사용 포트
+
+    | 서비스 | 사용 하는 포트 | 서버 IP 주소 (변경될수 있음) |
+    | --- | --- | --- |
+    | Kakaotalk | TCP 80, 43<br>TCP 8080<br>5223, 5228<br>9282<br>10000 – 10010 | 210.103.248.0/21<br>203.133.160.0/19<br>113.27.148.0/23<br>61.251.98.128/25<br>203.238.180.0/24 etc |
+
+#### 방화벽(Firewall) 한계
+
+- 내부 네트워크에 존재하는 악의적인 공격을 막을 수 없음
+- 방화벽을 경유하지 않는 공격을 막을 수 없음
+- 방화벽에 방어 규칙에 포함되지 않는 공격을 막을 수 없음
+- 데이터에 실려 있는 악성코드나 바이러스를 막을 수 없음
+    - 메일에 첨부된 악성 코드를 막을 수 없음
+- DoS와 DDoS 공격을 막을 수 없다.
+    - 열린 포트를 통한 공격을 막을 수 없음
+
+### 침입 탐지 시스템(Intrusion Detection System)
+
+- 공격을 탐지하고 관리자에게 공격 알림을 통해 공격에 대처할 수 있게 해 주는 보안 시스템
+- 전달하는 패킷의 내용이나 로그를 분석하여 공격 여부를 탐지
+    - 악성코드 탐지 가능
+- HIDS(Host-based IDS)와 NIDS(Network-based IDS)로 분류
+- NIDS: 스위치에서 특정 포트의 트래픽을 copy하여 IDS에 보냄
+
+#### HIDS(Host-based IDS)
+
+- 서버에 직접 설치됨에 따라 네트워크 환경과 무관
+- **호스트의 자원 사용 실태, 로그 등을 분석하여 침입 여부 탐지**
+- 무결성 체크 기능이 주요 기능
+    - 무결성 점검에 의해 침입여부 식별
+    - 최초 설치 시 초기 데이타베이스에 중요 파일들에 대한 해시값 저장
+    - 주기적으로 중요 파일의 해시값 변조 유무를 검사/탐지/분석하여 결과 보고
+- 오픈 소스 IDS: Tripwire(트립와이어)
+
+#### NIDS(Network-based IDS)
+
+- 네트워크 상에서 일어나는 침입 시도를 탐지
+- 네트워크 세그먼트 당 하나의 장비만 설치하면 되므로 설치 용이
+- 패킷 수집을 위해 mirroring 기능 이용
+    - Mirroring: 패킷을 복사한 다음 복사한 패킷을 NIDS 장비로 전달
+    - 스위치의 미러링 포트를 이용하거나 TAP 장비를 통해 패킷 복사
+- 수집된 패킷은 분석을 위해 필터링과 축약과정(reduction)이 필요
+    - 필터링은 불요한 정보를 제거하는 과정으로 지정된 수준의 데이터만 수집
+    - 축약은 통계적/수학적 기법을 적용하여 반복되는 데이터를 줄이는 과정
+- 오픈 소스 NIDS: Snort
+
+#### 침입 탐지 시스템 한계
+
+- 오탐지(false positive)와 미탐지(false negative) 문제 발생
+    - 공격에 대한 패턴을 모르다면 분석과 탐지가 어려움
+- 실시간 공격을 막을 수 없음
+- 단편화(fragmentation), 난독화, 암호화와 같은 기술은 감지하지 어려움
+
+### 침입 방지 시스템(Intrusion Prevention System)
+
+- 침입탐지시스템의 detection 기능과 방화벽의 차단(blocking) 기능 결합
+- 이상 행위 탐지(anomaly detection)를 통해 알려지지 않은 공격 패턴에 대응
+- 공격에 대한 사전 방지를 조치하는 것으로 in-line 방식으로 설치 및 운영
+- 실시간 침입차단, 인터넷 웜, 악성 코드 및 해킹에 기인한 유해 트래픽 차단
+- 능동형 보안 솔루션
+    - IDS: 탐지 후 사후에 조치를 취하는 기술
+    - IPS: 예방적이고 사전에 조치를 취하는 기술
+
+#### 침입 차단 시스템 필터들
+
+| 필터 | 기능 |
+| --- | --- |
+| 1 | 방화벽필터<br>- 액세스 제어 및 패킷 필터링 기능 (IP, 포트 등 패킷 필드별로 막을 패킷 정의) |
+| 2 | 트래픽 모니터링 및 QoS 필터<br>- 프로토콜별, 서비스별, IP 영역별 QoS 기능 제공 |
+| 3 | 프로토콜 무결성 확인 필터<br>- FTP, DNS, 메일, 웹 등 TCP/IP 프로토콜 동작 표준에 위반하는 패킷 조사 |
+| 4 | Signature 이상 감시 필터: 악성 코드, 취약성, 웜에 대한 탐지 및 차단 |
+| 5 | DoS/DDoS 스캔 필터 |
+| 6 | L7 필터: TCP /IP 단편화, 웹 우회 공격 등 L7 프로토콜 디코딩을 통한 필터 |
+| 7 | 데이터 콘텐츠 내용을 기준으로 필터링 여부 결정 |
+
+- 무결성 검사 필터 → 공격 검사 필터 순으로 거쳐 정상 패킷만 통과한다. (유해 패킷, 정상 패킷, 결함 패킷)
+
+### Web Application Firewall(WAF)
+
+- 웹 컨텐츠(HTTP/HTTPS)를 분석하여 공격을 탐지 및 차단하는 기능을 가진 방화벽
+    - OWASP Top 10의 웹 공격에 사용되는 요청 파라미터 패턴을 분석
+- Web Client – F/W – Web F/W – Web Server – Web Application Server – Database
+
+### NAC(Network Access Control)
+
+- NAC 기반 구성도: 네트워크 접근 요청 → NAC 점검 → YES: 접근 허용(Intranet Servers) / NO: 접근 차단
+- 점검항목
+    - ❶ 정상적인 장치/사용자 인증 확인
+    - ❷ 안티바이러스 설치 여부 점검
+    - ❸ 보안패치 설치 여부 점검
+
+### UTM(Universal Threat Management)
+
+- 다양한 보안 기능을 하나의 장비로 통합하여 제공하는 보안 솔루션
+- 네트워크는 간단해져서 투자 비용은 줄고 관리는 쉬워짐
+- 중소 규모의 네트워크를 중심으로 많이 적용되고 있는 장비
+- 복잡한 여러 장비로 구축(방화벽, IPS / IDS, VPN, URL Filters, Antivirus) vs UTM 단일 장비로 구축
+
+### VPN(Virtual Private Network)
+
+- 인터넷과 같은 공중망을 이용하여 마치 사설망을 사용하듯 네트워크를 안전하게 연결하기 위한 통신 터널을 만들어 데이터를 안전하게 전송하는 시스템
+
+#### 계층별 암호화 프로토콜과 VPN
+
+- VPN: 캡슐화 기술(암호화 header를 추가시킴)
+    - header: 제어 정보
+
+| 계층 | 암호화 프로토콜 | VPN |
+| --- | --- | --- |
+| 2계층 | PPTP(MS), L2F(Cisco)<br>L2TP(MS+Cisco) | L2TP VPN<br>PPTP VPN |
+| 3계층 | IPSec | IPSec VPN |
+| 4계층 | TLS | SSL VPN |
+| 5계층 | SSL | SSL VPN |
+
+#### Cisco ASA VPN
+
+- VPN = 캡슐화 기술 = 터널 기술
+- Remote Access VPNs: Clientless SSL VPN(SSL/TLS), Full-Tunnel Client-Based SSL VPN(SSL/TLS/DTLS), Full-Tunnel Client-Based IPsec VPN(IPsec)
+- Site-to-Site VPNs: Remote Site ↔ Enterprise Network(IPsec)
+
+#### SSL/TLS
+
+- 응용계층을 보호하는 프로토콜
+- 웹 브라우저에 기본적으로 탑재되어 있음
+- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 함
+- TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성
+- SSL/TLS 프로토콜이라는 용어 사용
+
+| SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
+| --- | --- |
+| 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화<br>HTTP 패킷 보호가 주용도 |
+
+- SSL/TLS Protocol stack
+
+    | 계층 | 구성 |
+    | --- | --- |
+    | Application Layer | HTTP, FTP, NNTP, XMPP, ... |
+    | SSL/TLS - Handshake Layer | Handshake, Change CipherSpec, Alert |
+    | SSL/TLS - Record Layer | Record |
+    | Transport Layer | TCP/IP |
+
+##### SSL/TLS Processing(1)
+
+- Client가 server에 접속하면 서버인증서를 전송 받는다.
+- Client는 받은 서버 인증서를 분석하여 신뢰할 수 있는 인증서 인지 검토
+- 서버의 공개 키를 추출
+- Client가 세션키로 사용할 임의의 메시지는 서버의 공개키로 암호화하여 서버에 전송
+- 서버에서는 자신의 개인키로 세션키를 복호화
+- 세션키를 사용하여 대칭키 암호 방식으로 메세지를 암호화하여 클라이언트와 통신
+
+##### SSL/TLS Processing(2)
+
+| 순서 | 메시지 | 방향 |
+| --- | --- | --- |
+| ❶ | Client Hello | Client → Server |
+| ❷ | Server Hello | Server → Client |
+| ❸ | Certificate | Server → Client |
+| ❹ | Server Key Exchange | Server → Client |
+| ❺ | Certificate Request | Server → Client |
+| ❻ | Server Hello Done | Server → Client |
+| ❼ | Certificate | Client → Server |
+| ❽ | Client Key Exchange | Client → Server |
+| ❾ | Certificate Verify | Client → Server |
+| ❿ | Change CipherSpec | Client → Server |
+| ⓫ | Finished | Client → Server |
+| ⓬ | Change CipherSpec | Server → Client |
+| ⓭ | Finished | Server → Client |
+
+##### SSL/TLS Processing(3)
+
+1. client hello (client → server)
+    - 클라이언트가 생성한 랜덤 데이터
+    - 사용 가능한 암호화 방식 후보들
+2. server hello (server → client)
+    - 서버가 생성한 랜덤 데이터
+    - 서버가 선택한 클라이언트 암호화 방식
+    - 인증서
+3. 인증서 확인, pre master secret 암호화 (client)
+    - 인증서가 CA에 의해서 발급된 것인지 확인(전자서명 활용)
+    - 랜덤 데이터 1,2를 조합해서 pre master secret 키 생성(대칭키로 활용 예정)
+4. pre master secret (client → server)
+    - 인증서 안에 들어있는 공개키를 이용하여 pre master secret 값을 암호화하여 서버로 전송
+5. pre master secret 복호화 (server)
+    - 서버는 자신의 비공개 키로 복호화
+6. master secret 및 session key(대칭키) 생성 (client, server)
+7. session key를 활용한 대칭키 암호화 방식 통신 (data)
+8. 세션 종료, session key 폐기
+
+##### Cipher Suite
+
+- [프로토콜][키 교환][인증]WITH[대칭 암호]_[해시]
+    - (예) `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA (0xc00a)`, `TLS_DHE_RSA_WITH_AES_256_CBC_SHA (0x0039)`
+
+| 구성 | 예 | 설명 |
+| --- | --- | --- |
+| 프로토콜 | TLS | 암호 프로토콜<br>(예) SSL_RSA_WITH_RC4_128_MD5<br>(예) DTLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 |
+| 키교환 | ECDHE | 키 교환 알고리즘(Key Exchange)<br>대칭키(Session Key)를 생성하기 위한 비대칭키 알고리즘 |
+| 인증 | ECDSA | 인증 알고리즘(Authentication), 상대방 확인 용도 |
+| 대칭암호 | AES_128_CBC | 대칭 암호알고리즘, 실제 데이터 암호화 시 사용 기술 |
+| 해시 | SHA | 해시 알고리즘, 무결성 및 검증 알고리즘 |
+
+##### Key 생성의 3단계 프로세스
+
+| 단계 | 내용 |
+| --- | --- |
+| Pre-Master Secret 생성 및 공유 | 클라이언트가 무작위 숫자를 생성<br>- Client Hello와 Server Hello 교환 시 생성된 랜덤 데이터 조합<br>- 클라이언트는 서버의 공개키로 이 값을 암호화해서 보냄<br>- 서버(자신의 비공개키 보유)와 클라이언트만이 이 값을 알게 됨 |
+| Master Secret 도출 | Pre-Master Secret, Client Random 난수, Server Random 난수 값을 PRF(Pseudo-Random Function)함수를 적용<br>48바이트 길이의 Master Secret 생성 |
+| Session Key (Key Block) 생성 | Master Secret을 용도별로 쪼개서 실제 사용할 Session Key들을 만듦<br>- 생성된 Master Secret을 다시 PRF 함수에 넣어 충분히 긴 길이의 Key Block을 생성 (이 긴 데이터를 용도에 맞게 잘라서 사용)<br>- 보통 4개 혹은 6개의 키가 나옴<br>Client Write MAC Key: 클라이언트가 메시지 무결성(인증)을 위해 쓰는 키<br>Server Write MAC Key: 서버가 메시지 무결성(인증)을 위해 쓰는 키<br>Client Write Encryption Key: 클라이언트가 데이터를 암호화할 때 쓰는 대칭키<br>Server Write Encryption Key: 서버가 데이터를 암호화할 때 쓰는 대칭키 |
+
+#### IPSec(IP Security)
+
+- IETF(국제 인터넷 기술 위원회)에서 IP 보안을 위하여 설계한 표준
+- IP계층 보안에 대해 안정적이고 표준화된 기초를 제공
+- 종단 노드구간 또는 보안/터널 게이트웨이 구간에 IP 패킷 보안 서비스를 제공하는 네트워크 계층의 보안 프로토콜
+- IP계층에서 직접 보안 서비스를 제공함에 따라 상위 계층 프로그램의 변경이 필요하지 않음
+
+##### IPSec Transport Mode와 Tunnel Mode
+
+| 구분 | 전송 모드 (Transport Mode) | 터널 모드 (Tunnel Mode) |
+| --- | --- | --- |
+| 주요 용도 | Host-to-Host (PC 간 직접 통신)<br>종단 장치(End-point)가 암호화 수행 | Site-to-Site (VPN 장비 간 통신)<br>VPN 게이트웨이(방화벽, 라우터)가 암호화 수행 |
+| IP 헤더 | 기존 IP 헤더를 그대로 사용 | 새로운 IP 헤더(New IP Header) 추가 |
+| 암호화 범위 | 페이로드(데이터)만 암호화 | 기존 IP 헤더를 포함한 전체 암호화 |
+| 캡슐화 | IP 헤더와 데이터 사이에 ESP/AH 삽입 | 기존 패킷 전체를 ESP/AH로 감쌈 |
+
+- IPSec Transport Mode: 패킷 보호 구간 = End-Point ↔ End-Point
+
+    | 구분 | 패킷 구조 |
+    | --- | --- |
+    | Original Packet | IP Header \| TCP/UDP/SCTP... Data |
+    | After IPSec Transport Mode (ESP) | Original IP Header \| ESP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
+    | After IPSec Transport Mode (AH) | Original IP Header \| AH Header \| TCP/UDP/SCTP... Data |
+
+- IPSec Tunnel Mode: 패킷 보호구간 = 보안/터널 게이트웨이 ↔ 보안/터널 게이트웨이 (End-Point ↔ 게이트웨이는 비보호구간)
+
+    | 구분 | 패킷 구조 |
+    | --- | --- |
+    | Original Packet | IP Header \| TCP/UDP/SCTP... Data |
+    | After IPSec Tunnel Mode (ESP) | New IP Header \| ESP Header \| Original IP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
+    | After IPSec Tunnel Mode (AH) | New IP Header \| AH Header \| Original IP Header \| TCP/UDP/SCTP... Data |
+
+##### ESP Integrity(HMAC) 필드 생성과 검증 과정
+
+| 구분 | 과정 |
+| --- | --- |
+| 송신자 | - Hash(ESP Header + Encrypted Data + ESP Trailer, Secret key)<br>- 인증값(ICV)을 HMAC 필드에 넣어 전송<br>* ICV: Integrity Check Value |
+| 수신자 | - 패킷을 받으면 똑같은 영역을 가져와서 자신이 가진 키로 다시 계산<br>- 수신지가 계산한 ICV값과 송신자가 전송한 ICV값 비교<br>- 값이 정확히 일치하면 인증 성공(무결성 검증) |
+
+- HMAC(Hash-based Message Authentication Code)
+    - 비밀 키(Secret Key)와 데이터에 대한 해시 값을 산출
+- ICV 값의 비교로 무결성 뿐만 아니라 비밀키를 통해 인증도 수행 (무결성, 인증 동시 수행)
+    - 송수신자만 알고 있는 비밀 키가 없으면 올바른 인증값(ICV)을 만들어낼 수 없음
+
+##### HMAC(Hash-based Message Authentication Code)
+
+- 해시를 활용한 메시지 인증 방식으로 **해시 알고리즘은 아님**
+- **해시 알고리즘을 도구로 사용하는 인증 메커니즘**
+- 데이터의 무결성 뿐만 아니라 송신자의 신원(Authentication)도 확인
+- 비밀 키가 없는 사람은 절대로 같은 값을 만들어낼 수 없으므로, '바꿔치기 공격'이 불가능
+
+- Hash Algorithm
+
+    | 항목 | MD5 | SHA-1 | SHA-256 |
+    | --- | --- | --- | --- |
+    | 출력 비트수 | 128 bits | 160 bits | 256 bits |
+    | 보안 수준 | 매우 낮음 (위험) | 낮음 (권장 안 함) | 높음 (표준) |
+    | 연산 속도 | 매우 빠름 | 빠름 | 보통 |
+
+    - 무결성만 검증
+
+#### IPSec VPN과 SSL VPN
+
+| 구분 | IPsec VPN | SSL VPN |
+| --- | --- | --- |
+| 작동 계층 | 3계층 (Network Layer) | 4~7계층 (Transport / Application) |
+| 연결 방식 | Site-to-Site (지점-본사) 중심 | Client-to-Site (사용자-본사) 중심 |
+| 클라이언트 | 전용 소프트웨어/하드웨어 필요 | 웹 브라우저 (Clientless 가능) |
+| 보안성 | 강력함 (단말 간 터널 형성) | 애플리케이션 단위의 세밀한 제어 가능 |
+| 방화벽 통과 | 포트 차단 등 설정이 복잡함 | HTTPS(443) 포트 사용으로 통과가 쉬움 |
+| 주요 사용자 | 본사-지사 간 상시 연결 | 재택근무자, 출장자, 외부 협력업체 |
+
+#### 본사 VPN과 NAC 연동 구조
+
+| 단계 | 내용 |
+| --- | --- |
+| 1단계: 인터넷 구간 통과 및 VPN 게이트웨이 검증/할당 | 원격 사용자 PC → 인터넷 구간(암호화 터널) → 본사 VPN 게이트웨이<br>❶ 사용자 인증 & 패킷 무결성 검사: ID/PWD·OTP 인증, 패킷 변조 확인<br>❷ 복호화(역캡슐화) 및 VPN 전용 가상 IP 할당: 가상 LAN 카드에 내부망 IP 부여 |
+| 2단계: 본사 내부망 진입 및 NAC 단말 무결성 검증 | 복호화된 사내망 패킷 전달 → 본사 NAC 센서 / 정책 서버<br>❸ 할당된 가상 IP 대역 감지 & 단말 보안 상태 점검: 백신 설치 및 최신화 상태 확인, 필수 OS 보안 패치 검사, 기업 보안 정책 준수 여부 진단 |
+| 3단계: 검증 결과에 따른 최종 접근 제어 | 검증 통과(보안 정책 준수) → 사내 내부 업무망 / 핵심 서버: 정상 업무 트래픽 허용, 업무 시스템 및 사내 데이터 접근 허가<br>미준수 / 취약 단말 감지 → 격리 및 치료망(Quarantine VLAN): 접근 차단 및 백신 업데이트/패치 조치, 업무망 접근 차단, 필수 보안 패치 및 백신 강제 업데이트 진행 후 재검증 |
+
+- VPN: 인터넷 구간 보안(인증, 암호화, 무결성) 담당
+- NAC: 내부망 진입 단말 상태(무결성, 정책) 검증 담당
