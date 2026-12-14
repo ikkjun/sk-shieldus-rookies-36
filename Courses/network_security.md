@@ -31,7 +31,7 @@
     - [Spoofing](#2-spoofing)
     - [Sniffing](#3-sniffing)
     - [Session Hijacking](#4-session-hijacking)
-    - [MITM(Man-In-The Mid이e)](#5-mitmman-in-the-mid이e)
+    - [MITM(Man-In-The Middle)](#5-mitmman-in-the-middle)
     - [Evil Twin(이블트윈)](#6-evil-twin이블트윈)
     - [서비스 거부 공격(DoS, Denial of Service)](#7-서비스-거부-공격dos-denial-of-service)
 5. [사내망과 보안망 구성](#5-사내망과-보안망-구성)
@@ -2758,7 +2758,7 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 - 공격자가 특정 호스트의 MAC 주소를 자신의 MAC 주소로 위조한 ARP Reply 패킷을 만들어 희생자에게 지속적으로 전송
 - 희생자의 ARP Cache에 특정 호스트의 MAC 정보가 공격자의 MAC 정보로 변경
 - 희생자로부터 특정 호스트로 나가는 패킷을 공격자가 스니핑
-- ARP Redirect로 IP forward 기능을 통해 사용자들이 눈치채지 못하도록 한다.
+- 공격자는 IP forward 기능으로 가로챈 패킷을 실제 게이트웨이로 다시 보내, 사용자들이 공격을 눈치채지 못하게 한다. 이를 ARP Redirect라고 한다.
 
 ### ARP Spoofing & Redirect
 
@@ -3043,7 +3043,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 - 실제 공격자 식별 방법: kali가 명령어를 보냈는지 client가 명령어를 보냈는지 IP로 진위를 가릴 수 없을 때는 반드시 2계층 Ethernet II 헤더의 송신지 MAC 주소(Source MAC)를 확인해야 한다. IP는 위장을 했어도 MAC address는 위장하지 못한다.
 - 패킷 대조 검증: IPv4 Source Address는 위장된 클라이언트 IP(192.168.10.30)로 표시되지만, 공격자가 MAC 주소까지 위장하지는 못했으므로 Ethernet II Source MAC에는 정상 클라이언트 MAC(00:0c:29:f7:10:b3)이 아닌 Kali의 실제 MAC 주소(00:0c:29:19:99:b1)가 그대로 기록된다.
 
-## 5) MITM(Man-In-The Mid이e)
+## 5) MITM(Man-In-The Middle)
 
 - 네트워크로 통신하는 두 당사자(예: 사용자와 웹사이트 서버) 사이에 공격자가 끼어들어 오가는 데이터를 실시간으로 도청하거나 변조하는 공격
 - SSL vs SSH 구분
