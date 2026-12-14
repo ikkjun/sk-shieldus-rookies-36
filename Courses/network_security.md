@@ -31,7 +31,7 @@
     - [Spoofing](#2-spoofing)
     - [Sniffing](#3-sniffing)
     - [Session Hijacking](#4-session-hijacking)
-    - [MITM(Man-In-The Middle)](#5-mitmman-in-the-middle)
+    - [MITM(Man-In-The Mid이e)](#5-mitmman-in-the-mid이e)
     - [Evil Twin(이블트윈)](#6-evil-twin이블트윈)
     - [서비스 거부 공격(DoS, Denial of Service)](#7-서비스-거부-공격dos-denial-of-service)
 5. [사내망과 보안망 구성](#5-사내망과-보안망-구성)
@@ -106,8 +106,8 @@
 
 ![1797168878730](image/network_security/1797168878730.png)
 
-- 내부망: 송신자와 수신자의 Network ID가 동일 (예: `192.168.1.10` ↔ `192.168.1.20`)
-- 외부망: 송신자와 수신자의 Network ID가 다름 (예: `192.168.1.10` ↔ `192.168.5.10`)
+- 내부망: 송신자와 수신자의 Network ID가 동일 (예: `192.168.1.10` ↔ `192.168.1.20`)
+- 외부망: 송신자와 수신자의 Network ID가 다름 (예: `192.168.1.10` ↔ `192.168.5.10`)
 - 데이터 전송 전 수신지가 내부망인지 외부망인지 판단하고 통신 사전 준비를 수행하는 주체는 송신자 PC의 운영체제(OS)다(OS의 주요 기능: 파일 관리, 스케줄링, 네트워크 관리).
 
 ### 물리적 주소(2계층 주소)
@@ -116,12 +116,12 @@
 
 ![1797169483704](image/network_security/1797169483704.png)
 
-- 길이 및 표기: 48비트 = 16진수 12자리 (예: `00-40-D0-15-81-C5`). IP와 달리 구분자 규칙이 엄격하지 않아 `00-40-D0-...`, `00:40:D0:...`, `0040.D015.81C5` 등이 혼용된다.
+- 길이 및 표기: 48비트 = 16진수 12자리 (예: `00-40-D0-15-81-C5`). IP와 달리 구분자 규칙이 엄격하지 않아 `00-40-D0-...`, `00:40:D0:...`, `0040.D015.81C5` 등이 혼용된다.
     - (한 자리 = 4bit) * 12자리 = 48비트
 - 구조:
-    - 1~24비트(앞 6자리): 제조회사 식별번호(OUI / Vendor Code), IEEE가 라이선스를 통해 관리 (예: Intel `00-A0-C9`, 3Com `00-50-DA`, Realtek `00-40-D0`)
+    - 1~24비트(앞 6자리): 제조회사 식별번호(OUI / Vendor Code), IEEE가 라이선스를 통해 관리 (예: Intel `00-A0-C9`, 3Com `00-50-DA`, Realtek `00-40-D0`)
     - 25~48비트(뒤 6자리): 카드의 일련번호
-- `ipconfig /all` 확인 예시: `Realtek PCIe GbE Family Controller`의 물리적 주소 `74-D4-DD-3C-93-D7`에서 앞 `74-D4-DD`는 Realtek에 할당된 OUI, 뒤 `3C-93-D7`은 일련번호다.
+- `ipconfig /all` 확인 예시: `Realtek PCIe GbE Family Controller`의 물리적 주소 `74-D4-DD-3C-93-D7`에서 앞 `74-D4-DD`는 Realtek에 할당된 OUI, 뒤 `3C-93-D7`은 일련번호다.
     ```
     ipconfig/all
     무선 LAN 어댑터 Wi-Fi:
@@ -145,20 +145,20 @@
     Tcpip를 통한 NetBIOS. . . . : 사용
     ```
 - 7번째 비트 — U/L 비트 (Universally / Locally Administered): 첫 번째 바이트(`0000 00[0]0`)의 왼쪽에서 7번째 비트로 주소 관리 주체를 구분한다.
-    - `0` (전역 관리, Universal / 공인 MAC): IEEE가 공식 할당한 고유 하드웨어 MAC 주소
-    - `1` (지역 관리, Local / 사설 MAC): 사용자가 소프트웨어적으로 변경하거나 가상화 환경(VMware·가상 랜카드)등에서 임의로 할당해 사용하는 주소
+    - `0` (전역 관리, Universal / 공인 MAC): IEEE가 공식 할당한 고유 하드웨어 MAC 주소
+    - `1` (지역 관리, Local / 사설 MAC): 사용자가 소프트웨어적으로 변경하거나 가상화 환경(VMware·가상 랜카드)등에서 임의로 할당해 사용하는 주소
 
 
 
 ### FQDN(Fully Qualified Domain Name, 7계층 주소)
 
-FQDN(Fully Qualified Domain Name)은 `Host Name + Domain Name`으로 구성된 문자 주소다.
+FQDN(Fully Qualified Domain Name)은 `Host Name + Domain Name`으로 구성된 문자 주소다.
 
 ![1797169691096](image/network_security/1797169691096.png)
 
-- 예시: `test.com` 도메인 영역 안에 서버 호스트 `www.test.com`, `ftp.test.com`, `smtp.test.com`과 클라이언트 호스트 `gildong.test.com`이 존재한다.
+- 예시: `test.com` 도메인 영역 안에 서버 호스트 `www.test.com`, `ftp.test.com`, `smtp.test.com`과 클라이언트 호스트 `gildong.test.com`이 존재한다.
     - `www.test.com` → 호스트명 `www` + 도메인명 `test.com` (같은 도메인에 `ftp`, `smtp`, `gildong` 등)
-- 호스트명 명명 관례: 기업 서버는 `www`, `ftp`, `smtp`처럼 프로토콜명을 호스트명으로 써서 주소만 보고 역할을 파악할 수 있게 하고, 개인 페이지나 클라이언트 PC는 개인 계정명을 사용하는 경우가 많다.
+- 호스트명 명명 관례: 기업 서버는 `www`, `ftp`, `smtp`처럼 프로토콜명을 호스트명으로 써서 주소만 보고 역할을 파악할 수 있게 하고, 개인 페이지나 클라이언트 PC는 개인 계정명을 사용하는 경우가 많다.
 - 서버 vs 클라이언트 보유 주소 개수:
     - 실제 통신 필수 주소: 2계층(MAC)과 3계층(IP) 주소 2개다. FQDN은 네트워크 통신 자체에는 필요하지 않다.
     - 서버(3개 보유: FQDN, IP, MAC): 사람이 숫자 IP보다 문자 주소를 기억하기 쉬우므로 서비스 접근성과 고객 유치를 위해 도메인 비용을 들여 FQDN을 함께 운영한다.
@@ -167,9 +167,9 @@ FQDN(Fully Qualified Domain Name)은 `Host Name + Domain Name`으로 구성된 
 ### MAC/IP/FQDN Address
 
 - 세 주소 체계의 공통 구조 (`그룹 주소 + 고유번호/명`):
-    - MAC = `제조회사(OUI) + 일련번호`
-    - IP = `네트워크 ID + 호스트 ID`
-    - FQDN = `호스트명 + 도메인명`
+    - MAC = `제조회사(OUI) + 일련번호`
+    - IP = `네트워크 ID + 호스트 ID`
+    - FQDN = `호스트명 + 도메인명`
 
 ![1797169931566](image/network_security/1797169931566.png)
 
@@ -204,17 +204,17 @@ DNS, ARP, DHCP는 네트워크에서 상시 동작하는 기본 프로토콜이�
 | --- | --- | --- | --- |
 | Well-Known Port | `0 ~ 1023` | ICANN이 특정 애플리케이션용으로 미리 예약한 포트 · 주로 서버 프로그램에 관리자가 설정 | · 영구적인 성향이 강하기 때문에 static 성향이 있다.<br>· HTTP(`80`), HTTPS(`443`), FTP(`20/21`), SSH(`22`), Telnet(`23`), SMTP(`25`), DNS(`53`) |
 | Registered Port | `1024 ~ 49151` | 신규 애플리케이션에 등록해서 사용할 수 있는 포트이다. public 하게 사용할 신규 서버 애플리케이션은 IANA에 가서 등록해야 한다. 사내 전용 앱은 IANA에 가서 등록하지 않고 사용할 수 있다. | 신규 서비스 서버(예: 메신저 서버) |
-| Dynamic Port | `49152 ~ 65535` | 주로 클라이언트 프로그램에 **운영체제**가 부여하는 동적 포트이다. 자동으로 할당하고 임시로 회수하고 다시 배정할 수 있기 때문에 동적 포트라고 한다. 개인적인 목적으로 사용할 수 있다. | 동적(임시) 성향 · 크롬 탭 3개 실행 시 각각 `50010`, `50020`, `50030` 할당 후 탭 종료 시 회수·재할당한다. 크롬을 실행해서 3개의 탭을 실행하면 3개의 프로그램처럼 느껴지지만, 작업관리자에서 종료하면 다 같이 종료되기 때문에 1개의 프로그램처럼 느껴지기도 한다. |
+| Dynamic Port | `49152 ~ 65535` | 주로 클라이언트 프로그램에 **운영체제**가 부여하는 동적 포트이다. 자동으로 할당하고 임시로 회수하고 다시 배정할 수 있기 때문에 동적 포트라고 한다. 개인적인 목적으로 사용할 수 있다. | 동적(임시) 성향 · 크롬 탭 3개 실행 시 각각 `50010`, `50020`, `50030` 할당 후 탭 종료 시 회수·재할당한다. 크롬을 실행해서 3개의 탭을 실행하면 3개의 프로그램처럼 느껴지지만, 작업관리자에서 종료하면 다 같이 종료되기 때문에 1개의 프로그램처럼 느껴지기도 한다. |
 - 서버·클라이언트 포트 대역 구분은 위반 시 통신이 금지되는 강제 규정은 아니지만, 원활한 통신과 역할 식별을 위한 묵시적 규율이다.
-- 송신·수신 포트 쌍 전환: 클라이언트가 `192.168.10.10:50010`에서 웹 서버 `200.10.10.10:80`으로 요청을 보내면, 서버의 응답 패킷은 송신지 `200.10.10.10:80`, 수신지 `192.168.10.10:50010`으로 주소 쌍이 맞바뀐다.<br>
+- 송신·수신 포트 쌍 전환: 클라이언트가 `192.168.10.10:50010`에서 웹 서버 `200.10.10.10:80`으로 요청을 보내면, 서버의 응답 패킷은 송신지 `200.10.10.10:80`, 수신지 `192.168.10.10:50010`으로 주소 쌍이 맞바뀐다.<br>
     ![1797171180647](image/network_security/1797171180647.png)<br>
     ![1797171193986](image/network_security/1797171193986.png)
 
-#### `services` 파일과 포트 지정 우선순위
+#### `services` 파일과 포트 지정 우선순위
 
-Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 점이다. 브라우저에 `http://www.test.com`을 입력하면 클라이언트 OS가 아래 파일에서 `http`에 대응하는 `80`을 조회해 목적지 포트를 자동으로 붙인다.
+Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 점이다. 브라우저에 `http://www.test.com`을 입력하면 클라이언트 OS가 아래 파일에서 `http`에 대응하는 `80`을 조회해 목적지 포트를 자동으로 붙인다.
 
-- 파일 경로: `C:\Windows\System32\drivers\etc\services`
+- 파일 경로: `C:\Windows\System32\drivers\etc\services`
     - 운영체제가 세팅해 놓은 well-known port이다.
         | 서비스 | 포트/프로토콜 | 별칭 | 설명 |
         | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 - Q. Apache 포트 번호를 관리자가 8,000번으로 세팅해도 된다?<br>
   A. 관리자가 설정하기 때문에 세팅은 해도 되지만, 클라이언트는 헷갈릴 것이다. <br>
     → 원활한 웹서비스가 제공되지 못할 것이다.<br>
-    하지만 사이트 리뉴얼 시 일반 고객 접근을 막기 위해 웹 서버 포트를 임시로 `8000`번으로 바꾸고, 내부 담당자만 `http://www.naver.com:8000`처럼 포트를 직접 명시해 점검한다. URL에 수동으로 명시한 포트(`:8000`)가 `services` 파일의 자동 조회(`80`)보다 1순위로 우선 적용된다.<br>
+    하지만 사이트 리뉴얼 시 일반 고객 접근을 막기 위해 웹 서버 포트를 임시로 `8000`번으로 바꾸고, 내부 담당자만 `http://www.naver.com:8000`처럼 포트를 직접 명시해 점검한다. URL에 수동으로 명시한 포트(`:8000`)가 `services` 파일의 자동 조회(`80`)보다 1순위로 우선 적용된다.<br>
     → 이 경우 http://www.naver.com/:8000 을 수동으로 입력해줘야 한다.
 
 ## 2) 전송모드(Cast 모드)
@@ -584,8 +584,8 @@ Vlan    Mac Address       Type        Ports
 ![1797222683271](image/network_security/1797222683271.png)
 
 - Router(3계층 장비): 경로 DB인 Routing Table(목적지 IP address : 출구 번호)을 참조한다. 경로가 있으면 Forwarding, 없으면 Drop(폐기)한다. 라우팅 테이블에도 브로드캐스트·멀티캐스트 주소는 등록되지 않으므로 라우터는 브로드캐스트·멀티캐스트 패킷을 폐기(Drop)한다.
-    - 지하철역 비유: 경로 안내표에 없는 `사평역`을 물었을 때, 스위치는 "열린 문으로 다 나가보세요(Flooding)", 라우터는 "없는 역이니 나가지 마세요(Drop)"라고 처리하는 차이와 같습니다.
-    - `Router0(R1)` CLI `sh ip route` 확인 결과:
+    - 지하철역 비유: 경로 안내표에 없는 `사평역`을 물었을 때, 스위치는 "열린 문으로 다 나가보세요(Flooding)", 라우터는 "없는 역이니 나가지 마세요(Drop)"라고 처리하는 차이와 같다.
+    - `Router0(R1)` CLI `sh ip route` 확인 결과:
         ```
         R1>en
         R1#sh ip route
@@ -703,7 +703,7 @@ PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구
     - ❸ 나가는 링크에 맞는 새 L2 헤더를 붙여 내보낸다.
         - 송MAC: 라우터의 출구 인터페이스 MAC
         - 수MAC: next-hop(다음 라우터 또는 최종 호스트)의 MAC(ARP로 알아낸다)
-- "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, HDLC/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
+- "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, H이C/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
 - L2 스위치는 MAC 테이블을 보고 프레임을 해당 포트로 전달할 뿐 헤더를 바꾸지 않는다. 그래서 같은 네트워크 안에서는 Media Translation이 일어나지 않는다.
     
 #### 외부망 통신 시 최초 목적지 MAC 결정 원리
@@ -920,7 +920,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 | 7 | Application | - 사용자에게 User Interface(UI)를 제공하고 **UI 통해 전송할 원본 데이터를 생성**한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 프로토콜별 클라이언트 프로그램 예시: `HTTP`(크롬, 엣지), `FTP`(WS_FTP), `Telnet`(PuTTY), `SMTP`(Outlook Express, 웹메일) | 상위 3계층 (Software 기능) |
 | 6 | Presentation | - 3가지 기능을 담당하며 필수와 선택으로 나뉜다.<br>- 부호화(Encoding, 필수): 문자를 컴퓨터가 이해하는 이진 체계로 변환하는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). <br>- 압축(Compression, 선택): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption, 선택): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
 | 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- HTTP의 Stateless 한계: HTTP는 이전 인증 상태를 유지하지 못하므로 5계층 도움이 없으면 페이지 이동마다 ID·PW를 반복 입력해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>- 서비스 해지: 인증값 만료<br>- 보안 관점: 공격자가 통신 중 인증값을 가로채는 공격이 5계층 세션 하이재킹(Session Hijacking)이다. 은행 사이트 등이 10분 등 세션 타임아웃(유효시간 제한)을 두는 이유는 인증값이 탈취되더라도 장시간 악용되지 못하게 효력을 제한하기 위함이다. | 상위 3계층 |
-| 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Middleware 기능) |
+| 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Mid이eware 기능) |
 | 3 | Network | - 최적 경로 결정(**Routing**)을 수행한다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업을 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 선정된 최적 경로<br>- 라우팅 테이블에는 최적 경로(Best Route)만 등록된다. | 하위 3계층 (Hardware 기능) |
 | 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
 | 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
@@ -1146,7 +1146,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ![1796998949183](image/network_security/1796998949183.png)
 
-- 핵심 응답 번호 공식:`AN = SN + DL` (단, `3-Way Handshake`와 `4-Way Handshake`에서는 실제 데이터 길이 `DL`이 `0`이어도 제어 플래그 점유를 반영해 잠정적으로 `DL = 1`로 계산)
+- 핵심 응답 번호 공식:`AN = SN + 이` (단, `3-Way Handshake`와 `4-Way Handshake`에서는 실제 데이터 길이 `이`이 `0`이어도 제어 플래그 점유를 반영해 잠정적으로 `이 = 1`로 계산)
 - 1단계 (Client → Server):
     - 클라이언트가 `SYN=1`, `SP=1606`, `DP=80`, `SN=300`(클라이언트 초기화 번호 ISN/INI), `AN=0`으로 연결 요청을 전송한다.
     - 상태 전이: Client `Closed` → `SYN Sent`
@@ -2405,7 +2405,7 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
 
 | 구분 | 내용 | 공격 유형 |
 | --- | --- | --- |
-| 기밀성 침해 | 정보 수집 및 도청 (제3자가 데이터를 열람·엿듣기) | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Middle) |
+| 기밀성 침해 | 정보 수집 및 도청 (제3자가 데이터를 열람·엿듣기) | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Mid이e) |
 | 무결성 및 인증 침해 | 위장 및 변조 | 스푸핑(Spoofing)<br>세션 하이재킹(Session Hijacking)<br>이블 트윈(Evil Twin) |
 | 가용성 침해 | 서비스 거부 공격 (정상 사용자 접근 방해) | DoS / DDoS |
 
@@ -2413,6 +2413,8 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
     - 위장: 아닌데 맞는 것처럼 속이는 행위(예: 타인인 척 사칭).
     - 위조: 원래 없던 상태에서 가짜를 새롭게 생성·창출하는 행위(예: 새로 인쇄한 위조지폐).
     - 변조: 원래 있던 내용을 수정하는 행위(예: 성적표 B를 A로 수정하거나 수표 금액에 0을 추가).
+- 기밀성 침해(정보 수집·도청): 스캐닝(Scanning), 스니핑(Sniffing), 중간자 공격(MITM). 스니핑은 내용을 변조하지 않고 엿듣기만 해도 수동적(Passive) 공격에 해당하며, 변조까지 수행하면 능동적(Active) 공격이 된다.
+- 무결성·인증 침해(위장·변조): 스푸핑(ARP·IP·DNS·이메일), 세션 하이재킹, 이블 트윈(Evil Twin). 실무에서는 스니핑(도청)을 수행하기 위해 스푸핑 기술을 선행·결합한다.
 
 ## 1) Scanning
 
@@ -2442,6 +2444,7 @@ Scanning은 공격 전 대상 네트워크와 시스템의 취약점을 파악�
 #### 취약점 스캐닝(Vulnerability Scanning)
 
 - 활성화된 호스트의 OS 종류, 소프트웨어 버전, 개방된 포트를 파악 후 보안 취약점을 자동으로 검색한다.
+- 보안관제 관점(스캔·시그니처): nmap과 취약점 스캐너는 공격자 전용 도구가 아니라 보안관제사·사내망 유지보수 담당자가 서버 안전성을 자체 점검하고 사전 조치를 요청하는 기본 도구이다. 관제 실무에서는 패킷만 보고도 어떤 공격이 유입되었는지 고유한 시그니처를 파악하는 능력이 핵심이다.
 
 ### KALI Linux 도구 구조
 
@@ -2970,7 +2973,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 - 사용자와 서버 간에 이미 인증이 완료되어 활성화된 '세션(연결 상태)'을 공격자가 가로채, 아이디나 비밀번호 없이 정상 사용자인 것처럼 행세하며 권한을 탈취하는 공격이다. 계층에 따라 가로채는 대상이 다르다.
 
 - 5계층(세션 계층) 세션 하이재킹: ID/PW 인증 후 발급된 인증값(쿠키 ID, Session ID — 최근에는 주로 Session ID)을 가로채는 공격이다.
-- 4계층(전송 계층) TCP Session Hijacking: 3-Way Handshake로 수립된 연결에서 최초 생성·추적되는 시퀀스 번호(SN, Sequence Number)를 가로채는 공격이다.
+- 4계층(전송 계층) TCP Session Hijacking: 3-Way Handshake로 수립된 연결에서 최초 생성·추적되는 시퀀스 번호(SN, Sequence Number)를 스니핑한 뒤 클라이언트 IP로 스푸핑하여 RST로 기존 세션을 끊고 새 연결을 이어받아 ID/PW 없이 명령을 실행하는 공격이다.
     - 이 수업은 네트워크 보안 과목이므로 4계층에서 공격(TCP Session Hijacking)을 할 것이다.
 - 주요 피해 사례
     1. 무단 계정 접근: 공격자가 비밀번호를 모르더라도 피해자의 로그인된 세션을 그대로 이용해 개인정보를 열람하거나 계정을 탈취한다.
@@ -3040,16 +3043,20 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 - 실제 공격자 식별 방법: kali가 명령어를 보냈는지 client가 명령어를 보냈는지 IP로 진위를 가릴 수 없을 때는 반드시 2계층 Ethernet II 헤더의 송신지 MAC 주소(Source MAC)를 확인해야 한다. IP는 위장을 했어도 MAC address는 위장하지 못한다.
 - 패킷 대조 검증: IPv4 Source Address는 위장된 클라이언트 IP(192.168.10.30)로 표시되지만, 공격자가 MAC 주소까지 위장하지는 못했으므로 Ethernet II Source MAC에는 정상 클라이언트 MAC(00:0c:29:f7:10:b3)이 아닌 Kali의 실제 MAC 주소(00:0c:29:19:99:b1)가 그대로 기록된다.
 
-## 5) MITM(Man-In-The Middle)
+## 5) MITM(Man-In-The Mid이e)
 
 - 네트워크로 통신하는 두 당사자(예: 사용자와 웹사이트 서버) 사이에 공격자가 끼어들어 오가는 데이터를 실시간으로 도청하거나 변조하는 공격
+- SSL vs SSH 구분
+    - SSL/HTTPS(인증서 기반 암호화 기술): 공개키와 해시 함수를 모두 포함해 **기밀성·무결성·신뢰성**을 통합 검증하므로 전자상거래·결제 등에 사용한다.
+    - SSH(키 기반 암호화 기술): **기밀성** 검증에 초점을 맞추며 가벼워 Telnet 대체 원격 접속에 사용한다.SSH는 키 기반 (SHTTP = HTTP + SSH)이다.
 - 공격 종류
-    - SSH MITM
-    - SSL MITM : SSL Sniffing, SSL Strip
+    - SSH MITM: 암호화 키(공개키)를 가로채는 공격(클라이언트 공개키 요청 시 공격자가 중간에서 가로채 복호화 후 재암호화 전달).
+    - SSL MITM: 인증서를 가로채는 공격으로, 중간에 별도 SSL 세션을 생성해 도청하는 SSL Sniffing과 HTTPS를 평문 HTTP로 낮춰 전달하는 SSL Strip이 있다.
+        - 예: SSL Sniffing, SSL Strip
 
 | Sniffing | MITM |
 | --- | --- |
-| 비암호화 채널에서의 공격 | 암호화 채널에서의 공격 |
+| 비암호화(평문) 채널에서의 가로채기(`http_google.pcapng`에서는 GET 요청과 Cookie가 평문 그대로 노출). | 암호화 채널에서의 고도화된 가로채기(`facebook_login.pcap`의 HTTPS 443 트래픽은 Encrypted Application Data로 암호화되어 단순 스니핑 불가). |
 | - MAC주소와 IP주소 변조 공격사용 | - Spoofing을 통해 패킷을 가로챔<br>- 가로챈 패킷 내용 변조 후 재전송 |
 
 ### SSH MITM(공개키 가로채기)
@@ -3081,41 +3088,45 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 ## 6) Evil Twin(이블트윈)
 
-- 공격자가 카페, 공항 등의 정상적인 공용 Wi-Fi와 동일한 이름(SSID)을 가진 가짜 무선 액세스 포인트(AP)를 개설하여, 사용자를 속여 접속하게 만든 뒤 모든 통신 데이터를 가로채는 무선 네트워크 중간자 공격(MITM)
+- 공격자가 카페, 공항 등의 정상적인 공용 Wi-Fi와 동일한 이름(SSID)을 가진 가짜 무선 액세스 포인트(AP; 공유기)를 개설하여, 사용자를 속여 접속하게 만든 뒤 모든 통신 데이터를 가로채고 정상 AP로 Relay하는 무선 네트워크 중간자 공격(MITM)
 - Spoofing(정상 AP로 위조)과 MITM(감청·변조)이 결합된 대표적인 **무선** 해킹 기법
+- 유선에서 공격자가 게이트웨이로 위장한다면, 무선에서는 AP로 위장하는 구조이다.
 
 ## 7) 서비스 거부 공격(DoS, Denial of Service)
 
-- 공격 대상의 자원을 고의적으로 고갈시켜, 정상적인 사용자가 서비스를 이용하지 못하게 만드는 공격(가용성 파괴)
-- 과도한 트래픽 또는 부하를 발생시켜 정상적인 통신이 불가능하게 만드는 통신 유형
-    - 서버를 공격 대상으로 하지만, Client도 피해를 받는다.
+- 공격 대상의 자원을 고의적으로 고갈시켜, 정상적인 사용자가 서비스를 이용하지 못하게 만드는 공격(가용성 파괴 공격)
+- 서버 다운 시 고객인 클라이언트도 함께 피해 발생
 - 공격 목적
     - 금전요구
     - 개인적 원한
     - 경쟁상에 의한 공격/청부
-    - 핵티비즘
+    - 핵티비즘: 사회·정치적 주장 표출
 
 ### DoS (Denial of Service, 서비스 거부 공격)
 
 - 특정 공격 PC 또는 서버 1대에서 공격 대상 서버 1대로 과도한 트래픽 또는 패킷을 전송하는 1:1 형태
+- 1:1 형태의 한계: 공격자 1대 → 서버 1대 구조는 서버 측이 CPU·RAM·대역폭을 증설하자 다운 효과가 떨어졌다.
 
 ![1797211117095](image/network_security/1797211117095.png)
 
 ### DDoS (Distributed Denial of Service, 분산서비스거부공격)
 
-- 서버와 차단 장비의 성능이 높아짐에 따라 DoS와 같은 1:1 공격은 더 큰 효과를 낼 수 없게 되었음
-    - 서버에서 성능을 높여서 1:1공격은 효과를 낼 수 없다는 것을 공격자들이 알게 되었다.
-- 공격 성능을 증대시키기 위해 탄생한 것이다.
+- 서버와 차단 장비의 성능이 높아짐에 따라 DoS와 같은 1:1 공격은 더 큰 효과를 낼 수 없게 되었다.
+- 서버 성능 향상에 맞서 공격을 N:1로 분산·확장한 공격이다.
     - 공격자가 여러 명이라서 공격을 당할 수 밖에 없다.
-- 악성코드에 감염된 여러 대의 좀비들을 이용하여 동시에 공격하므로 N:1 형태를 띰
+- 악성코드에 감염된 여러 대의 좀비들을 이용하여 동시에 공격하므로 N:1 형태를 띤다.
 
 ![1797211139598](image/network_security/1797211139598.png)
 
 ![1797211155496](image/network_security/1797211155496.png)
 
+- 계층 구조: 공격자(Attacker) → 마스터(Master / C&C 서버: 시점이 다른 감염 PC의 악성코드를 주기적 업데이트하고 공격 당일 일제 명령 하달) → 에이전트(Agent: 좀비 PC에 감염된 악성코드, 다수의 좀비 PC가 형성한 망이 봇넷) → 공격 대상. 공격자가 C&C 뒤에 숨어 추적이 어렵다.
+
 ### 2011년 3월 4일 DDoS
 
 ![1797214086289](image/network_security/1797214086289.png)
+
+- 2011년 3·4 DDoS: P2P 인기 영상 파일에 악성코드를 삽입해 유포, 감염 좀비 PC 10만여 대와 70개국 746대 공격명령서버를 동원해 주요 사이트 40개를 동시 공격. 특히 주요 DNS 서버를 공격하면 실제 웹서버가 살아있어도 사용자가 인터넷 전체가 마비된 것처럼 느끼는 심리전·교란 효과가 발생한다.
 
 ### 2026년 DDoS 공격 사례
 
@@ -3129,11 +3140,13 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 ### DDoS 공격 유형 변화
 
 - AI 결합 및 빌드 속도 단축
-    - 공격자들이 생성형 AI를 취약점 탐색과 자동화 스크립트 작성에 도입하면서 초단기 기습 공격이 대폭 늘어남
+    - 공격자들이 생성형 AI를 취약점 탐색과 자동화 스크립트 작성에 도입하면서 초단기 기습 공격이 대폭 늘어났다
 - 연막 작전(Smokescreen) 악용
-    - 단순히 사이트를 다운시키는 것에 그치지 않고, 보안팀의 시선을 디도스 방어에 묶어둔 사이 오픈소스 공급망 침투 및 API 키 탈취를 자행
+    - 단순히 사이트를 다운시키는 것에 그치지 않고, 보안팀의 시선을 디도스 방어에 묶어둔 사이 오픈소스 공급망 침투 및 API 키 탈취를 자행한다.
 
 ### 서비스 거부 공격 유형
+
+DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해야 하는 TCP 등)의 취약점을 악용하며, 네트워크 대역폭 고갈(ICMP Flood·UDP Flood)과 서버 자원 고갈(Ping of Death·SYN Flood·Teardrop·HTTP GET Flood·Slowloris·CC Attack·Hulk DoS)로 나뉩니다.
 
 | 구분 | 내용 |
 | --- | --- |
@@ -3141,30 +3154,39 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 | 서버 자원 고갈 | 서버의 커넥션 정보나 CPU/메모리 처리 능력을 소모 시킴<br>Ping of Death, SYN Flood, Teardrop |
 | 서버 자원 고갈 | 웹 서버나 DB 같은 특정 애플리케이션의 로직을 공략<br>HTTP GET Flood<br>Slowloris (Slow HTTP Header Dos)<br>Cache Control(CC) Attack<br>Hulk DoS |
 
-#### DDoS 공격 실습
-
-- 4계층 DoS
-    - TCP 취약점을 이용한 공격
-    - 예) TCP SYN Flooding Attack
-- 3계층
-
 ### TCP SYN Flooding Attack
 
-- TCP의 3-way-handshake 과정에서 발생 가능한 취약점을 이용한 공격 유형
-- 송신지 IP를 존재하지 않는 IP주소로 위조하여 대량의 SYN Packet을 발송
-    - 해당 시스템의 백로그(backlog) 큐(queue)를 가득 채워 서비스 거부하도록 유도
+
+- Kali 실습 명령어(root 권한 전환 `sudo su - root`, Wireshark eth0 캡처):
+    - `hping3 --rand-source 192.168.10.20 -p 80 -S --flood`
+    - 옵션 의미: --rand-source(가짜 송신지 IP 랜덤 생성), -p 80(목적지 포트 80), -S(SYN=1), --flood(최대 속도 대량 발송).
+    - 주의사항: --flood를 길게 실행하면 공격자 VM이 먼저 다운될 수 있으므로 시그니처만 확인하고 즉시 Ctrl+C로 중단해야 한다.
+- Wireshark 시그니처 분석(SYN Flooding vs TCP Port Scan 비교):
+    | 비교 항목 | TCP Port Scan | TCP SYN Flooding |
+    | --- | --- | --- |
+    | 송신지 IP (Source IP) | 공격자의 실제 존재하는 IP 그대로 노출 | --rand-source로 존재하지 않는 가짜 IP 랜덤 위조 |
+    | 목적지 포트 (Dest Port) | 1, 2, ... 등 목적지 포트 번호를 계속 변경 | 특정 서비스 포트(예: 80번) 하나만 집중 요청 |
+    | 후속 패킷 시그니처 | 열린 포트에서 3WHS 완료(또는 단독 RST) | 서버의 SYN/ACK 이후 ACK 미도착, 붉은 RST 대량 발생 |
+    
+- 원리: TCP 3-Way Handshake 취약점을 악용해 송신지 IP를 존재하지 않는 가짜 IP로 위조해 SYN을 대량 발송한다. 타겟 서버는 존재하지 않는 클라이언트를 위해 시퀀스 번호와 백로그(backlog) 큐 리소스를 점유한 채 돌아오지 않을 ACK를 대기하다 과부하로 다운된다.
 - 서비스를 제공하는 시스템은 수용할 수 있는 수가 제한
     - 한정되어 있는 연결을 모두 사용하여 다른 사람이 사용하지 못하게 하는 공격
 - SYN Flooding 공격을 이용하여 Web Server의 HTTP 서비스를 지연 또는 정지시킴
     - 10초 내에 패킷 50여만개의 SYN 전송
-
-```
-hping3 --rand-source 192.168.10.20 -p 80 -S --flood
-```
-- rand-source: 송신지 IP가 정해져 있지 않다.
-- 192.168.10.20: 수신지 IP
-- `-p 80`: Destination Port
-- `-S`: SYN=1
+- Kali 실습 명령어(root 권한 전환 `sudo su - root`, Wireshark eth0 캡처):
+    - `hping3 --rand-source 192.168.10.20 -p 80 -S --flood`
+    - 옵션 의미
+        - --rand-source(가짜 송신지 IP 랜덤 생성)
+        - -p 80(목적지 포트 80)
+        - -S(SYN=1)
+        - --flood(최대 속도 대량 발송)
+    - 주의사항: --flood를 길게 실행하면 공격자 VM이 먼저 다운될 수 있으므로 시그니처만 확인하고 즉시 Ctrl+C로 중단해야 한다.
+- TCP Full Open Scan과 SYN Flooding Attack 시그니처의 차이점
+    | 비교 항목 | TCP Port Scan | TCP SYN Flooding |
+    | --- | --- | --- |
+    | 송신지 IP (Source IP) | 공격자의 실제 존재하는 IP 그대로 노출 | --rand-source로 존재하지 않는 가짜 IP 랜덤 위조 |
+    | 목적지 포트 (Dest Port) | 1, 2, ... 등 목적지 포트 번호를 계속 변경 | 특정 서비스 포트(예: 80번) 하나만 집중 요청 |
+    | 후속 패킷 시그니처 | - 열린 포트에서 3WHS 완료(또는 단독 RST)<br>- `tcp.flags.syn==0 && tcp.flags.ack==1 && tcp.flags.reset==0`로 디스플레이 필터 적용하면 검색된 필터가 있다. | - 서버의 SYN/ACK 이후 ACK 미도착, 붉은 RST 대량 발생<br>- ACK만 마킹된 패킷을 검색하기 위해 `tcp.flags.syn==0 && tcp.flags.ack==1`로 디스플레이 필터 적용하면 검색된 패킷이 하나도 없다. |
 
 ![1797214276314](image/network_security/1797214276314.png)
 
@@ -3179,29 +3201,16 @@ hping3 --rand-source 192.168.10.20 -p 80 -S --flood
     - 서버를 다운시키는 것이 TCP SYN Flooding Attack 공격의 목적이다. 
     - 여러 송신지 IP주소에서 하나의 수신자 IP주소로 다량의 SYN 패킷을 보냈다.
     - SYN만 있으면 여러 사람이 우리 서버로 접근하려고 하는구나라고 생각할 수 있다.
-    - 하지만 정상적이라면 ACK, SYN가 많이 잡혀 있어야 한다. 마지막 단계에는 ACK가 와야 하는데 RST가 많이 온다. 
+    - 하지만 정상적이라면 ACK, SYN가 많이 잡혀 있어야 한다. 마지막 단계에는 ACK가 와야 하는데 RST가 많이 온다.
     - 공격자가 만든 IP는 진짜 IP가 아니다. rand-source는 가짜로 생성된 ip 주소이다. rand-source가 송신지 ip를 가짜로 만드는 것이다. 그렇기 때문에 공격자가 존재하지도 않는 곳에 SYN, ACK보냈다. 그래서 절대로 ACK가 돌아오지 않을 것이다. 공격 대상은 존재하지도 않는 대상에게 Session을 생성해서 SN을 만든 것이다. 단 시간에 많은 리소스를 사용하게 되는 것이다. 
-
-** TCP Full Open Scan과 SYN Flooding Attack 시그니처의 차이점**
-- TCP Full Open Scan: 공격자의 실재로 존재하는 ip로 공격을 한다. 포트 번호가 계속 바뀐다.
-    - ACK만 마킹된 패킷을 검색하기 위해 `tcp.flags.syn==0 && tcp.flags.ack==1 && tcp.flags.reset==0`로 디스플레이 필터 적용하면 검색된 필터가 있다.
-- SYN Flooding Attack: 공격자의 ip는 가짜로 생성된 것이다. 포트 번호는 80으로 일정하다.
-    - ACK만 마킹된 패킷을 검색하기 위해 `tcp.flags.syn==0 && tcp.flags.ack==1`로 디스플레이 필터 적용하면 검색된 패킷이 하나도 없다.
 
 ### Fragmentation Flooding Attack
 
-- 문자열 65000 바이트로 네트워크에 ping전송
-
-```
-hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood
-```
-- 실습할 때는 3000으로 줄여서 보내야 한다. 65000bytes를 사용하면 실제로 시스템이 다운될 수 있다.
+- 원리: 네트워크 기기가 전송할 수 있는 최대전송단위인 MTU를 초과하는 초대형 ICMP Echo Request를 전송해 3계층(IP) 단편화를 유발한다. 단편화보다 수신 측의 재조립에 훨씬 많은 시간이 걸리며, 서버는 조각들을 재조립한 뒤 Echo Reply를 보내기 위해 다시 단편화까지 수행하다 과부하로 다운된다.
+    - 문자열 65000 바이트로 네트워크에 ping전송
+- 실행 명령어: 기본 명령어는 `hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood`이나, 실습 시 VM 다운 방지를 위해 `-d 3000`으로 축소 실행한다.
 
 ![1797214305785](image/network_security/1797214305785.png)
-
-- 네트워크 기기가 전송할 수 있는 최대전송단위 MTU이상의 크기의 패킷을 전송 시, 패킷이 분할되는 단편화(fragmentation)의 특징을 이용한 공격 유형
-- 재조립을 한 다음 reply를 해줘야 하는데 시스템의 과부화가 생겨 다운이 되는 공격이다.
-- echo request를 보내고 공격 대상 pc는 echo reply를 보내야 하는데 공격자가 대용량 패킷을 보내면 단편화된 것을 보냈으니, 재조립 하고 단편화도 다시 해서 보내야 한다. 그러다 보니 서버가 다운 되는 것이다. 핑 사이즈를 너무 크게 하니까 과부화가 생기는 것이다.
 
 #### 실습
 
@@ -3209,28 +3218,24 @@ hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood
 - 공격자가 단편화 공격을 실행했을 때 화면
 
 ![1797215262772](image/network_security/1797215262772.png)
-- 단편화된 패킷을 많이 발견할 수 있다.
-- 허브환경이기 때문에 meta가 echo request되는 주소가 다르다.
-- 실제는 스위치 환경이기 때문에 192.168.10.20이 다른 서버로 보내는 패킷을 볼 수 없다.
+- 3,000바이트 기준 1514, 1514, 82바이트로 분할된 IPv4 Fragmented 패킷이 대량 포착된다(실습망은 허브 환경이라 타겟의 Reply까지 보이지만, 실제 기업 스위치 망에서는 보안관제사의 스니핑 구성을 통해 확인).
 - 단편화는 IPv4가 하지만 응답은 ICMP가 한다.
-![1797215744590](image/network_security/1797215744590.png)
-- 관제사는 실제 전송될 때의 Data도 본다.
-- 실제 공격 시그니처는 패킷 바이트에서도 볼 수 있다.
 
 - 시그니처
     - `ip.flags.mf == true && ip.frag_offset > 0`
     - `(ip.flags.mf == True) && !(ip.frag_offset == 0)`<br>
         ![1797216201371](image/network_security/1797216201371.png)
-    - Data의 패킷 바이트에 숨어있는 경우가 더 많다.<br>
+    - Packet Bytes(하단 16진수 영역) 확인<br>
         ![1797216219975](image/network_security/1797216219975.png)
+        - 단편화된 1514바이트 패킷의 데이터 영역에 가짜 데이터로 16진수 58 58 58 58...(ASCII XXXX...) 패턴이 반복된다. 실제 공격 시그니처는 상단·중단 헤더보다 하단 Packet Bytes에 숨어있는 경우가 훨씬 많으므로 관제사는 반드시 바이트 영역까지 확인해야 한다.
 
 ### Smurf Attack
 
-- IP 스푸핑과 ICMP의 특성을 결합한 대표적인 3계층에서의 **증폭 반사** 공격 기법이다.
-    - 증폭(Amplification): 공격자는 소량의 요청 패킷만 보내도, 다수의 서버로부터 대량의 응답 패킷이 공격 대상에게 한꺼번에 집중되게 함으로써 서버의 가용성을 떨어뜨리고 서비스 불능 상태를 유도
+- 기존 --rand-source 공격이 존재하지 않는 가짜 IP를 썼다면, 증폭·반사 공격은 송신지 IP를 실제 존재하는 공격 대상(희생자) IP로 스푸핑한다.
+- 3계층 IP 스푸핑과 ICMP의 특성을 결합한 대표적인 3계층에서의 **증폭 반사** 공격 기법이다.
+    - 증폭(Amplification): 공격자는 소량의 요청 패킷 1개만 보내도, 다수의 서버(호스트)로부터 대량의 응답 패킷이 공격 대상에게 한꺼번에 집중되게 함으로써 서버의 가용성을 떨어뜨리고 서비스 불능 상태를 유도한다.
         - echo request 1개만 보냈는데 reply는 65536개 만들어내는 증폭 공격이다.
-    - 반사(Reflection): 요청을 받은 정상 서버들은 위조된 출발지 IP 주소, (즉, 공격 대상로 응답 패킷을 전송)
-        - 공격 대상이 응답을 받게 하는 것이 반사 공격이다.
+    - 반사(Reflection): 출발지 IP를 희생자 IP로 위조해 요청을 받은 정상 서버들의 응답이 희생자에게 집중되게 만든다.
 
 ![1797214332866](image/network_security/1797214332866.png)
 
@@ -3241,22 +3246,19 @@ hping3 --icmp --rand-source 192.168.10.20 -d 65000 --flood
 
 ![1797216420082](image/network_security/1797216420082.png)
 
-```
-hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
-```
-- 1`0.10.10.10` 송신지 IP
-
-- '작은 패킷'들이 모여 '거대한 트래픽'을 만듦 (증폭 효과)
-- 결과: 희생자의 네트워크 대역폭 고갈 및 서비스 중단
-- 대응 방안: 브로드캐스트 차단, ICMP 필터링
-- 공격자와 공격 대상의 대역대가 달라야 한다. 하지만 `192.168.10.0` 하나만 사용할 수 있기 때문에 실습은 하지 않는다.
+- Directed Broadcast(특정 망 전체 대상, 예: 172.16.255.255; Local Broadcast는 255.255.255.255)를 악용한다.
+- 공격자(1.1.1.1)가 Src IP를 타겟(10.10.10.10)으로 위조하고 Dst IP를 증폭 네트워크 Directed Broadcast(172.16.255.255)로 Echo Request를 보내면, 해당 망 내 모든 호스트가 일제히 타겟으로 Echo Reply를 전송한다.
+    - '작은 패킷'들이 모여 '거대한 트래픽'을 만듦 (증폭 효과)
+    - 결과: 희생자의 네트워크 대역폭 고갈 및 서비스 중단
+    - 대응 방안: 브로드캐스트 차단, ICMP 필터링
+- 명령어: `hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255` (별도 대역 구성이 필요해 단일 대역 실습망에서는 실행 생략).
 
 ### DRDoS(Distributed Reflective Denial of Service)
 
-- 공격자가 송신지 IP 주소를 공격 대상의 IP 주소로 위조(Spoofing)하여, 다수의 정상적인 서버(Reflector, 반사 서버)에 서비스를 요청하는 방식이다(4계층에서의 증폭 반사 공격).
-    - 공격 대상이 syn-ack 를 받게 해서 공격 대상을 다운 시키는 공격이다. 공격자가 자신의 ip를 공개하지 않는다. → 반사 공격의 일종이다. 
+- 공격자(10.0.0.10)가 송신지 IP를 타겟(192.168.100.200)으로 위조(Spoofing)해 실제 정상 운영 중인 다수의 반사 서버(정상 TCP 서버·라우터)로 SYN을 전송하면, 반사 서버들이 타겟으로 SYN-ACK를 반사 전송한다(4계층에서의 증폭 반사 공격).
+    - 공격 대상이 syn-ack 를 받게 해서 공격 대상을 다운 시키는 공격이다. 공격자가 자신의 ip를 공개하지 않는다. → 반사 공격의 일종이다.
     - 실제 존재하는 서버와 세션을 맺는다.
-- 공격자가 직접 공격 대상에게 패킷을 보내는 것이 아니라 정상적인 서버들을 경유하여 반사시키기 때문에 공격자의 실제 위치를 추적하기 어렵다는 특징
+- 기존 SYN Flooding(가짜 랜덤 IP라 세션 미성립)과 달리 실제 존재하는 다수의 정상 서버를 경유한다. 이로 인해 공격 대상이 정상 서버들과 대량 세션을 맺어 리소스가 소모되며, 공격자의 실제 위치를 추적하기 어렵다.
 
 ![1797214522832](image/network_security/1797214522832.png)
 
@@ -3264,21 +3266,26 @@ hping3 --icmp --spoof 10.10.10.10 --flood 172.16.255.255
 
 ## 1) 암호화의 역할
 
-키 기반의 암호화를 하면 기밀성, 신뢰성, 무결성이 보장된다.
+암호화 기술(특히 키 기반 암호화)은 기밀성(Confidentiality), 신뢰성(Authenticity), 무결성(Integrity)을 제공하며, 현대 암호화 트래픽(HTTPS·VPN)과 MITM 공격을 이해하기 위한 필수 기반이다.
 
-### Symmetric Key
+### 대칭키(Symmetric Key)
 
-대칭키 암호화
-- Encryption Key = Decryption Key
-- 암호화 키와 복호화 키가 동일한 경우이다.
-- 인가된 자만이 데이터를 열람할 수 있다.
-- 송신자(Alice)와 수신자(Bob)가 동일한 비밀키(1234)를 사용하여 평문을 암호화하고 복호화한다.
+- 암호화 키 = 복호화 키(비밀키, Secret Key)
+- 키를 가진 사람이 곧 인가자이며 패스워드와 비슷한 개념이다(대표 알고리즘: DES, 3DES). 
+- 키를 전달할 때 이메일 등은 제3자가 가로챌 수 있어 안전한 키 전달 방식(USB 등)이 과제이다.
 
 ![1797220320458](image/network_security/1797220320458.png)
 
+- 송신자(Alice)와 수신자(Bob)가 동일한 비밀키(1234)를 사용하여 평문을 암호화하고 복호화한다.
+
 ![1797225676145](image/network_security/1797225676145.png)
 
-#### 실습
+#### Kali Linux OpenSSL 3DES 실습
+
+1. 평문 생성(Alice): `echo 'This is the plain text' > p1.txt` (`cat p1.txt`로 확인)
+2. 3DES 암호화(Alice): `openssl enc -e -des3 -salt -in p1.txt -out p2.bin`
+    - 옵션: enc(암복호화), -e(암호화), -des3(3DES), -salt(암호 강도 향상용 랜덤 솔트 추가), -in/-out(입출력 파일). 프롬프트에 키 역할의 비밀번호 1234 입력 후 `cat p2.bin`으로 바이너리 암호문 확인(23B → 40B).
+3. 3DES 복호화(Bob): `openssl enc -d -des3 -in p2.bin -out p3.txt` (-d: 복호화, 동일 키 1234 입력) → `cat p3.txt`로 평문 복원 확인.
 
 ```bash
 sudo su - root
@@ -3324,14 +3331,15 @@ p1.txt  p2.bin  p3.txt
 This is the plain text
 ```
 
-### Public Key(비대칭키 암호화 방식)
+### 비대칭키(Asymmetric / Public Key / Pair Key)
 
-- Encryption Key ≠ Decryption Key
-    - 비대칭키, 공용키, 페어(Pair)키에 해당함
-- Public Key와 Private Key로 구성
-    - Public Key(공용키; 대칭키) = 공개가 되는 키
-    - Private Key(개인키) = 오직 발행주체만이 가지는 비밀키
-- RSA 프로토콜
+- 비대칭키 특징
+    - 암호화 키 ≠ 복호화 키. 
+    - 공개되는 공개키(Public Key)와 발행 주체만 보관하는 개인키(Private Key)가 쌍(Pair)으로 생성된다(대표 알고리즘: RSA).
+- 공개키 암호화 흐름(기밀성 보장)
+    1. 수신자(Bob)가 키 쌍을 생성해 자신의 공개키를 송신자(Alice)에게 전달한다.
+    2. Alice가 Bob의 공개키로 암호화해 전송한다.
+    3. Bob만 가진 개인키로 복호화하므로 제3자 열람이 불가능하다.
 
 #### ① Public Key 암호화(Confidentiality 제공)
 
@@ -3339,13 +3347,12 @@ This is the plain text
 
 ![1797225557726](image/network_security/1797225557726.png)
 
-1. 개인키 생성
-    - Bob이 한다.
-2. 공개키 생성
-3. 공개키로 암호화
-4. 개인키로 복호화
+1. 개인키 생성(Bob): `openssl genrsa -out private.pem 2048` (`cat private.pem`으로 PRIVATE KEY 확인)
+2. 공개키 추출(Bob): `openssl rsa -in private.pem -out public.pem -outform PEM -pubout` (`cat public.pem`으로 PUBLIC KEY 확인)
+3. 공개키 암호화(Alice): `openssl pkeyutl -encrypt -inkey public.pem -pubin -in p3.txt -out p4.ssl` (-pubin: 공개키 입력 지정)
+4. 개인키 복호화(Bob): `openssl pkeyutl -decrypt -inkey private.pem -in p4.ssl -out p5.txt` → `cat p5.txt`로 평문 복원 확인.
 
-##### 실습
+##### Kali Linux OpenSSL RSA 실습
 
 ```bash
 ──(root㉿kali)-[~]
@@ -3404,54 +3411,72 @@ This is the plain text
 
 ![1797225467821](image/network_security/1797225467821.png)
 
-private key는 alice만 가지고 있는 키이다.
-- Alice는 public key로도 암호화할 수 있고, private key로도 암호화할 수 있다.
+- 개인키 암호화 흐름(인증·신뢰성 보장)
+    1. 송신자(Alice)가 키 쌍을 생성해 자신의 공개키를 Bob에게 배포
+    2. Alice가 오직 자신만 가진 개인키로 암호화해 전송
+    3. Bob이 Alice의 공개키로 정상 복호화되면 진짜 Alice가 보냈음을 신뢰할 수 있다.
+- 주의점: 누구나 공개키로 복호화할 수 있으므로 기밀성은 깨질 수 있으며, 오직 송신자 신원 증명(인증)이 목적이다.
+
+- Alice는 비대칭키는 공개키로만 암호화하는 것이 아니라 개인키로도 암호화할 수 있으며, 어떤 키를 쓰느냐에 따라 목적이 달라집니다.
     - **기밀성을 보장**하기 위해서는 공개키(public key)를 이용해서 암호화해야 한다. 수신자는(받는 쪽에서는) 개인키(private)를 이용해서 복호화 하는 것이다. 
     - **인증(신뢰성)을 보장**하기 위해서 개인키를 이용해서 암호화해야 한다. 수신자는 공개키를 이용해서 복호화 한다. 상대방에게 자신을 인증하는 용도이므로 기밀성은 깨질 수 있다.
 - Alice가 Private Key로 암호화하는 것을 전자서명했다고 할 수 있다.
 
 #### ③ Hash Function & Digest(Integrity 제공)
 
-- 암호화 알고리즘과 해시 알고리즘의 차이점
-    - 암호화 알고리즘: 양방향성
-    - 해시 알고리즘: 단방향성
-        - 해시 값은 일정한 길이의 문자열(2048byte, 1024byte)이다.
-
 ![1797225453715](image/network_security/1797225453715.png)
+
+- 암호화 vs 해시 알고리즘 구분:
+    - 암호화 알고리즘: 양방향성(원문 → 암호문 → 복호화해 원문 복원 가능).
+    - 해시 알고리즘: 단방향성(원문 → 일정한 길이의 해시값 출력, 원본 크기가 1GB·5GB여도 고정 길이 문자열로 압축되므로 원문 복원 불가).
+        - 해시 값은 일정한 길이의 문자열(2048byte, 1024byte)이다.
+    - 실무 패스워드 저장: 웹 서버에 비밀번호를 암호화값이 아닌 해시값으로 저장하므로 운영자도 원래 비밀번호를 볼 수 없으며, 비밀번호 찾기 시 기존 비밀번호 대신 임시 랜덤값을 새로 발급한다.
+
+- 전자서명(Digital Signature) 기반 애플리케이션 단 무결성 검증 절차:
+    - 사전 준비: Alice가 자신의 공개키와 사용할 해시 알고리즘(예: MD5)을 Bob에게 전달.
+    - 송신자(Alice): ① 원본 데이터에 해시 함수 적용 → Digest(해시값) 생성 → ② Digest를 Alice의 개인키로 암호화(전자서명) → ③ Bob에게 원본 데이터와 전자서명 2개를 함께 전송.
+    - 수신자(Bob): ① 수신한 원본에 동일 해시 함수 적용해 Digest 추출 → ② 수신한 전자서명을 Alice의 공개키로 복호화해 Digest 추출 → ③ 두 Digest가 일치하면 변조 없음(무결성 보장), 다르면 전송 중 오염(변조)으로 판별한다.
 
 - 개인키로 암호화한 것을 전자 서명이라고 한다.
     - 1Gb를 암호화한 Hash(1024byte)가 있다.
 - Bob의 해시값이 동일하면 전송하는 도중에 오염되지 않았고, 두 개의 파일에 대한 해시값이 다르면 오염된 것이다.
     - Bob은 원본 데이터가 아니라 **해시값을 비교**해서 무결성을 점검한다.
 
-**실습**
+##### MD5 무결성 실습(`MD.zip` 압축 해제 후 `md5.exe` 실행)
+
 1. md5.ext 실행<br>
     ![1797226744785](image/network_security/1797226744785.png)
 2. 취소 클릭<br>
     ![1797226759460](image/network_security/1797226759460.png)
 3. TST.TXT 파일의 내용을 기반으로 한 해시값이다.<br>
     ![1797226774296](image/network_security/1797226774296.png)
-4. TST.TXT 파일과 TST1.TXT의 내용이 다르다. <br>
+4. `TST.txt`(alogorithm., 43자) vs `TST1.txt`(algorithm., 42자)<br>
     ![1797226872514](image/network_security/1797226872514.png)
     - 원본 파일을 보면 algorithm의 스펠링이 다르다.<br>
         ![1797226953380](image/network_security/1797226953380.png)
-5. TST1.TXT과 TST2.TXT 파일의 내용이 다른 것으로 나온다.<br>
+        - TST.TXT 파일과 TST1.TXT의 내용이 다르다.
+        - 알파벳 1글자 차이로 해시값 완전 불일치(The Codes Do Not Match).
+5. `TST1.txt`(42자) vs `TST2.txt`(끝에 공백 1자 추가, 43자)<br>
     ![1797227060845](image/network_security/1797227060845.png)
     - 눈으로 보긴엔 똑같지만, TST2.TXT 마지막에 공백이 들어갔다.<br>
         ![1797227158378](image/network_security/1797227158378.png)
-6. TST2.TXT과 TST3.TXT 파일의 내용이 같은  것으로 나온다.<br>
+        - TST1.TXT과 TST2.TXT 파일의 내용이 다른 것으로 나온다.
+        - 눈으로 같아 보여도 공백 1자 차이로 해시값 완전 불일치.
+6. `TST2.txt` vs `TST3.txt`<br>
     ![1797227192169](image/network_security/1797227192169.png)
+    - TST2.TXT과 TST3.TXT 파일의 내용이 같은 것으로 나온다.
+    - 내용 완전 일치 → 해시값 일치(The Codes Match).
 
 ### Hash Algorithm
 
-- 해시 : 하나의 문자열을, 이를 상징하는 더 짧은 길이의 값이나 키로 변환하는 것
+- 해시: 하나의 문자열을, 이를 상징하는 더 짧은 길이의 값이나 키로 변환하는 것이다.
 - MD 알고리즘
-    - MD2, MD4, MD5 이렇게 세 가지가 있음.
+    - MD2, MD4, MD5 이렇게 세 가지가 있다.
     - MD5 알고리즘은 MD4의 확장판으로, MD4보다 속도가 빠르지는 않지만 데이터 보안성에 있어
     더 많은 확신을 제공
 - SHA 알고리즘
-    - 160비트의 값을 생성하는 해시 함수로, MD4가 발전한 형태
-    - MD5보다 조금 느리지만 좀더 안전한 것으로 알려져 있음
+    - 160비트의 값을 생성하는 해시 함수로, MD4가 발전한 형태이다.
+    - MD5보다 조금 느리지만 좀 더 안전한 것으로 알려져 있다.
 
 | 알고리즘 | 블록 크기 | 해시 결과값 길이 | 해시 강도 |
 | :---: | :---: | :---: | :---: |
@@ -3463,20 +3488,25 @@ private key는 alice만 가지고 있는 키이다.
 ## 2) SSL/TLS
 
 - 응용계층을 보호하는 프로토콜
-- 웹 브라우저에 기본적으로 탑재되어 있음
-- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 함
-- TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성
-- SSL/TLS 프로토콜이라는 용어 사용
+- SSL/TLS는 대표적인 5계층 프로토콜이며, HTTPS(= HTTP + SSL)는 인증서 기반 암호화를 수행한다.
+- 웹 브라우저에 기본적으로 탑재되어 있다.
+    - 웹 서버(예: 네이버)는 인증기관(CA)에서 발급받은 인증서를 클라이언트에게 전달해 오리지널 사이트임을 증명하며, 이 인증서 안에 공개키와 해시 함수(지문) 정보가 담겨 전달된다.
+    - Chrome 네이버 인증서 확인: 주소창 좌측 아이콘 → 이 연결은 안전하다 → 인증서 세부 정보에서 발급 대상(*.naver.com), 발급 기관(DigiCert CA), SHA-256 지문, 세부정보 탭의 대상 공개 키와 서명 알고리즘(PKCS #1 SHA-256, RSA)을 확인했다.
+- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 한다.
+- TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성한다.
 
 | SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
 | :---: | :---: |
 | 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화 HTTP 패킷 보호가 주용도 |
+
 
 ### SSL/TLS Protocol Stack
 
 ![1797230242879](image/network_security/1797230242879.png)
 
 #### HTTP와 HTTPS
+
+![1797249523386](image/network_security/1797249523386.png)
 
 #### SSL/TLS Processing
 
@@ -3490,17 +3520,20 @@ private key는 alice만 가지고 있는 키이다.
 ![1797230510572](image/network_security/1797230510572.png)
 
 ## 3) 공개 키 기반 구조(Public Key Infrastructure, PKI)
-- 메시지의 암호화 및 전자서명을 제공하는 복합적인 보안 시스템환경
-- 공개 키를 효과적으로 운용하기 위해 정해진 많은 규격이나 선택사양
+
+- 메시지의 암호화 및 전자서명을 제공하는 복합적인 보안 시스템 환경이다.
+- 공개 키를 효과적으로 운용하기 위해 정해진 많은 규격이나 선택 사양이 있다.
     - 디지털 인증서 생성, 관리, 저장, 배분, 취소 (폐지)에 필요한 하드웨어, 소프트웨어, 사람,
-정책 및 절차라고 정의
-- 공인인증서가 신분증과 같은 효력을 발휘하려면 검증 기관 필요.
-- 공개 키 기반 구조는 ‘인터넷에서 신분증을 검증해주는 관청’ 역할.
-- 인증 기관(Certification Authority, CA)에서 공인인증서를 이용하여 증명 가능
+정책 및 절차라고 정의한다.
+- 공인인증서가 신분증과 같은 효력을 발휘하려면 검증 기관이 필요하다.
+- 공개 키 기반 구조는 '인터넷에서 신분증을 검증해주는 관청' 역할을 한다.
+- 인증 기관(Certification Authority, CA)에서 공인인증서를 이용하여 증명할 수 있다.
 
 ### ① X.509 인증서
 
 ### ② 인증서 발급절차
+
+![1797249632712](image/network_security/1797249632712.png)
 
 # 6. 사내망과 보안망 구성
 
@@ -3514,35 +3547,33 @@ private key는 alice만 가지고 있는 키이다.
 
 ![1797229935199](image/network_security/1797229935199.png)
 
+- 가정용 유·무선 공유기 3대 기능: LAN 포트(내부 PC)와 WAN 포트(ISP 모뎀)를 연결하는 ① 게이트웨이(L3 라우팅 테이블) ② DHCP 서버(IP 구성 정보 DB) ③ NAT(NAT 테이블) 기능을 모두 갖춘 서버급 장비이다.
 - 공유기는 3계층 장비이다.
-- 공유기는 GW(Routing Table), DHCP, NAT(NAT table) 기능을 모두 가지고 있다.
 
 ### DHCP(Dynamic Host Configuration Protocol)
 
-- 동적 호스트 구성 프로토콜
-- 네트워크상에서 동적으로 IP 주소 및 기타 구성정보 등을 부여 관리하는 프로토콜
-- 네트워크 구성 정보
-    - 기본 정보: ① IP주소, ② 서브넷 마스크, ③ 디폴트 라우터
-    - 추가 정보: ④ 네임서버(DNS)의 IP주소, ⑤ 임대기간
-        - 임대기간: DHCP 서버가 할당해준 IP주소의 사용 가능한 기간
+- 네트워크상에서 동적으로 IP 주소 및 기타 구성 정보 등을 부여하고 관리하는 동적 호스트 구성 프로토콜 프로토콜이다.
+- 실무에서는 게이트웨이·서버 고정 IP와의 충돌 방지를 위해 제외 주소를 설정하고 임대 기간(Lease Time)을 지정한다.
+    - 네트워크 구성 정보
+        - 기본 정보: ① IP주소, ② 서브넷 마스크, ③ 디폴트 라우터
+        - 추가 정보: ④ 네임서버(DNS)의 IP주소, ⑤ 임대기간
+            - 임대기간: DHCP 서버가 할당해준 IP주소의 사용 가능한 기간
 
 #### 고정(Static)/유동(Dynamic) IP address
 
-- 제어판 > 네트워크 및 인터넷 > 네트워크 및 공유센터
-    - ❶ 고정 IP address 환경
-        - 사용자나 관리자가 설정한다.
-    - ❷ 유동 IP address 환경
-        - 자동으로 설정해주는 게 DHCP이다.
-- `ipconfig /all` 입력
-    ```
-    무선 LAN 어댑터 Wi-Fi:
+- 고정(Static) IP: 관리자·사용자가 수동으로 설정한다(서버는 주소가 바뀌면 신뢰도가 떨어지므로 고정 IP 사용, 클라이언트도 가능).
+- 유동(Dynamic) IP: DHCP 서버에서 주기적으로 자동 임대(클라이언트 전용, 통신사 가정 회선은 보통 10일 주기로 변경).
+- 내 PC 확인 방법: CMD에서 `ipconfig /all` 실행 시 DHCP 사용 : 예 여부 확인, 또는 `ncpa.cpl` → 어댑터 속성 → TCP/IPv4 속성에서 자동으로 IP 주소 받기 체크 여부 확인.
+    - `ipconfig /all` 입력
+        ```
+        무선 LAN 어댑터 Wi-Fi:
 
-    연결별 DNS 접미사. . . . :
-    설명. . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz
-    물리적 주소 . . . . . . . . : 04-EC-D8-A3-4D-DC
-    DHCP 사용 . . . . . . . . . : 예
-    ```
-    - DHCP를 사용하고 있다.
+        연결별 DNS 접미사. . . . :
+        설명. . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz
+        물리적 주소 . . . . . . . . : 04-EC-D8-A3-4D-DC
+        DHCP 사용 . . . . . . . . . : 예
+        ```
+        - DHCP를 사용하고 있다.
 
 #### DHCP 환경 구성
 
@@ -3552,33 +3583,40 @@ private key는 alice만 가지고 있는 키이다.
 
 ![1797233098808](image/network_security/1797233098808.png)
 
-- DHCP Process는 4개의 Broadcast 통신으로 이루어진다.
-1. Discover 패킷이 Broadcast 방식으로 전달된다.
-    - DHCP 클라이언트는 DHCP 서버를 초반에 모르기 때문에 그 때 DHCP 서버를 공격자들은 공격한다.
+- IPv4 DHCP는 Discover → Offer → Request → Ack 4단계 모두 브로드캐스트(Broadcast)로 동작한다.
 
-#### DHCP 실습
+#### Packet Tracer DHCP 구성 실습
 
 - 파일 위치: `LabFile\Router\ACL.pkt`
+- 망 대역 192.168.30.0/24
 - 고정 IP: 서버
 - 유동 IP: 클라이언트
 
-- IP address: 192.168.30.11
+- (Start) IP address: 192.168.30.11
 - Subnet mask: 255.255.255.0
 - Gateway: 192.168.30.1
+- DHCP 서버 192.168.30.2
 - DNS Server: 192.168.10.20
-- 제외주소: 192.168.30.1 ~ 192.168.30.10
+- 제외주소: 192.168.30.1 ~ 192.168.30.10로 가정
 
 1. DHCP 더블클릭 > Config > DHCP
     - Default Gateway <br>
     ![1797231341508](image/network_security/1797231341508.png)
+    -  Add가 아닌 Save 클릭
 2. DHCP Client > Desktop > IP Configuration
-3. Client 추가
+    - PC2의 IP Configuration을 Static → DHCP로 재요청해 192.168.30.11 자동 할당을 확인했다.
+3. 신규 PC3를 Copper Straight-Through 케이블로 Switch1에 연결해 192.168.30.12 자동 할당을 확인했다.
     - Q. 새로 추가된 Client는 DHCP 서버를 알까?<br>
     A. 모른다. DHCP의 취약점
 
+#### DHCP 보안 취약점
+
+- 클라이언트는 최초 IP 할당 전 정상 DHCP 서버의 IP 주소를 알지 못하므로(Windows TCP/IPv4 설정에도 DHCP 서버 주소 입력란 없음), 위조(가짜) DHCP 서버가 먼저 응답해 잘못된 IP·게이트웨이·DNS를 할당하면 트래픽이 공격자 쪽으로 우회·탈취된다.
+
 ### NAT(Network Address Translation)
 
-- 네트워크 주소를 변환시켜주는 서비스(A → B로 바꾼다.)
+- 네트워크 주소를 변환시켜주는 서비스(A 주소를 B 주소로 변환하는 기술)이다.
+    - 사설↔공인뿐 아니라 사설↔사설 변환도 포함된다.
 - 송신지 또는 수신지 IP address를 다른 주소로 변환
 - Source NAT(SNAT)와 Destination NAT(DNAT)로 구분된다.
 
@@ -3590,17 +3628,22 @@ private key는 alice만 가지고 있는 키이다.
 
 #### 사설 IP와 공인 IP 주소
 
-- Private IP Address 영역(IETF RFC 1918)★(필수 암기)
-    - A Class: 10.0.0.0 ~ 10.255.255.255
+- Private IP Address 대역(IETF RFC 1918)★(필수 암기)
+    - A Class: 10.0.0.0 ~ 10.255.255.255(10.X.X.X)
         - 10으로 시작하면 사설 IP Address이다.
-    - B Class: 172.16.0.0 ~ 172.31.0.0
-    - C Class: 192.168.0.0 ~ 192.168.255.255
+    - B Class: 172.16.0.0 ~ 172.31.0.0(172.16.X.X ~ 172.31.X.X)
+    - C Class: 192.168.0.0 ~ 192.168.255.255(192.168.X.X)
 - Private IP Address 제외하면 공인 IP이다.
+- 퀴즈 판별
+    1. 10.1.1.10(사설)
+    2. 172.15.1.10(공인 — 16~31 범위 밖)
+    3. 172.30.1.10(사설)
+    4. 192.16.1.10(공인 — 168 아님)
 
 ![1797233133403](image/network_security/1797233133403.png)
 
 - Q. NAT 테이블을 사용하는 이유는 무엇인가?<br>
-  A. 내부망이 히든 처리가 되기 때문에 보안이 강화되고 경비를 절감할 수 있다.
+  A. ① 공인 IP 임대 경비를 절감할 수 있고, ② 외부에서 내부 실제 PC·서버 IP를 숨기는 히든 처리돼서 보안이 강화된다. 기업망에서는 주로 라우터 안쪽 방화벽에 NAT 기능을 올린다.
 
 #### 사설 IP 주소를 공인 IP 주소로 변환
 
@@ -3619,9 +3662,10 @@ private key는 alice만 가지고 있는 키이다.
     | 사설망(A) | 192.168.1.30 | 200.10.10.10 |
     | 인터넷(B) | 30.1.120.8 | 200.10.10.10 |
 
-- Q. 인터넷이 왜 public 망인가?<br>
-  A. kt망 라우팅 테이블, LG 라우팅테이블, SKB 라우팅 테이블은 공인 IP 대역대로만 구성되어 있다.
-사설IP로는 갈 수는 있으나, 돌아올 수 없다. 왜냐하면 사설 IP에 대한 라우팅 테이블이 없기 때문이다. 그래서 사설 IP는 내부망에서만 사용해야 한다. 
+- Q. 사설망이 인터넷을 직접 통과할 수 없는 이유는 무엇인가?<br>
+  A. ISP(KT·LG U+·SKB) 라우터의 라우팅 테이블에는 공인 IP만 등록되어 있어 사설 IP 패킷은 폐기(Drop)된다. 따라서 내부 무료 사설망에서 외부 인터넷으로 나갈 때는 통신사로부터 임대받은 공인 IP로 변환하는 NAT가 필요하다. 
+    - 사설IP로는 갈 수는 있으나, 돌아올 수 없다. 왜냐하면 사설 IP에 대한 라우팅 테이블이 없기 때문이다. 그래서 사설 IP는 내부망에서만 사용해야 한다. 
+
 - Q. 사설망 구축하는 이유는 무엇인가?
   A. 같은 망에 있는 장치끼리 내부 업무를 봐야 하기 때문이다. 하지만 인터넷 망에 접근할 수 없다. 내부망을 사용하면서 외부망을 사용하려면 NAT기능을 사용할 수밖에 없다.
 - 인터넷 비용: 15,000 ~ 30,000
@@ -3635,89 +3679,68 @@ private key는 alice만 가지고 있는 키이다.
 ![1797233343170](image/network_security/1797233343170.png)
 ![1797233382145](image/network_security/1797233382145.png)
 
+- SNAT(Source NAT, 클라이언트 측): 송신지 IP를 변환한다.
+- 사설 IP(`192.168.1.10`)가 공인 IP(`11.11.11.11`)로 변경되었다.
+
 #### Destination NAT
 
 ![1797233388955](image/network_security/1797233388955.png)
-- 공인 IP가 사설 IP로 변경이 되었다.
+
+- DNAT(Destination NAT, 서버 측): 수신지 IP 변환한다.
+- 공인 IP(`22.22.22.22`)가 사설 IP(`192.168.2.20`)로 변경이 되었다.
 - 일반적으로 Client에서는 snat, 서버는 dnat을 한다.
-- nslookup 했을 때 나오는 IP 는 실제 서버일 가능성이 낮다.
+- 관제 포인트: nslookup 등으로 조회되는 네이버 등 외부 서버의 IP는 실제 서버에 직접 부여된 IP가 아니라 NAT(보안장비) 앞단의 변환 전 공인 IP인 경우가 대부분입니다.
 
 ### PAT(Port Address Translation)
 
-- Dynamic PAT: 10.6.6.0/24 → 32.8.2.66
-- Router's Translation Table
-
-    | 내부 (Inside - 10.6.6.0/24) | 외부 |
-    | --- | --- |
-    | 10.6.6.61:2222 | 32.8.2.66:7777 |
-    | 10.6.6.62:3333 | 32.8.2.66:8888 |
-    | 10.6.6.63:3333 | 32.8.2.66:9999 |
-
 - 나가는 패킷: SP, SIP 변환
 
-    | 호스트 | SP | DP | SIP | DIP | → | SP | DP | SIP | DIP |
-    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-    | B | 3333 | 80 | 10.6.6.62 | 28.2.4.6 | → | **8888** | 80 | **32.8.2.66** | 28.2.4.6 |
-    | C | 3333 | 80 | 10.6.6.63 | 28.2.4.6 | → | **9999** | 80 | **32.8.2.66** | 28.2.4.6 |
+![1797243997100](image/network_security/1797243997100.png)
 
 - 돌아오는 패킷: DP, DIP 변환
 
-    | 호스트 | SP | DP | SIP | DIP | ← | SP | DP | SIP | DIP |
-    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-    | B | 80 | **3333** | 28.2.4.6 | **10.6.6.62** | ← | 80 | 8888 | 28.2.4.6 | 32.8.2.66 |
-    | C | 80 | **3333** | 10.6.6.63 | **10.6.6.63** | ← | 80 | 9999 | 28.2.4.6 | 32.8.2.66 |
+![1797244016895](image/network_security/1797244016895.png)
 
 #### Port Forwarding
 
-| Global 주소 | Local 주소 |
-| --- | --- |
-| 200.1.1.10:80 | 192.168.1.10:2000 (HTTP) |
-| 200.1.1.10:21 | 192.168.1.20:2001 (FTP) |
-| 200.1.1.10:3389 | 192.168.1.30:2002 (RDP) |
+![1797244051579](image/network_security/1797244051579.png)
 
 - 192.168.2.10/24에서 http://200:1.1.10 접속 시
 
-    | 구분 | 수Port | 송Port | 수IP | 송IP |
-    | --- | --- | --- | --- | --- |
-    | 변환 전 | **80** | 50030 | **200.1.1.10** | 192.168.2.10 |
-    | 변환 후 | **2000** | 50030 | **192.168.1.10** | 192.168.2.10 |
+![1797244067119](image/network_security/1797244067119.png)
 
 ### 기업망에서의 NAT
 
-- Network – 방화벽(NAT) – ROUTER – 지사 Network / Internet
-    - 방화벽 안쪽: 사설 망(172.16.x.x)
-    - 방화벽 바깥쪽: 공인(public) Address 사용
+![1797244166872](image/network_security/1797244166872.png)
 
 ## 2) 사내망 구성 이해
-사내망을 구성하는 장비와 구축 사례
+
+사내망 설계는 서브네팅으로 IP 네트워크를 먼저 디자인한 뒤 장비를 도입하며, 전체 구성 장비의 약 90%가 스위치이다.
 
 ### 다계층 스위치(Multilayer Switch)
-
-- 사내망은 스위치로 구성된 경우가 많다.
-- Multi-Layer Switch에 L3 Switch, L4 Switch, L7 Switch로 구성되어 있다.
 
 | 구분 | L2 Switch | L3 Switch | L4 Switch | L7 Switch |
 | --- | --- | --- | --- | --- |
 | OSI 7계층 | 2계층 | 3계층 | 4계층 | 7계층 |
-| 기반주소 | 수신지 MAC Address | 수신지 IP address | 수신지 IP address<br>수신지 Port Number | 수신지 IP address<br>수신지 Port Number<br>Data(Text) |
-| 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>**Routing** | L3 Switch<br>**Load Balance** | L4 Switch<br>**Security**(악성코드 차단) |
-| 주요 용도 | Frame 전달 기능<br>(포워딩, 플러딩) | Packet 전송 | FLB(Firewall Load Balance)<br>SLB(Server Load Balancing) | FLB<br>SLB<br>Security |
+| 기반주소 | 수신지 MAC Address | 수신지 IP address | 수신지 IP address<br>+ 수신지 Port Number | 수신지 IP address<br>+ 수신지 Port Number<br>+ Data(Text) |
+| 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>**Routing** | L3 Switch<br>**Load Balance** | L4 Switch<br>**Security**(WAF) |
+| 주요 용도 | Frame 전송<br>액세스 계층 기본 장비<br>(라우팅 불가) | Packet 전송<br>사내망 내부 게이트웨이 역할 | SLB(동일 기능 서버 분산)<br>FLB(다중 방화벽 분산)<br>예: 80 vs 443 포트별 분배 | FLB<br>SLB<br>Security: <br>&nbsp;&nbsp;&nbsp;&nbsp;URL 텍스트 기반 분배<br>&nbsp;&nbsp;&nbsp;&nbsp;(www vs m. 분기) <br>&nbsp;&nbsp;&nbsp;&nbsp;+ 본문(Body) 악성코드 탐지·차단 |
 
-- 게이트웨이: 망과 망을 연결해주는 장치
-    - 게이트웨이 장비: 라우터, 멀티레이어 스위치, 게이트웨이(보안 장비)
-- 멀티레이어는 공통적으로 라우팅 기능을 가지고 있다.
-    - 라우팅 기능은 선택 기능이다.
-- 빨간색 박스가 있는 스위치는 라우터 기능이 있는 스위치이다.
-- 빨간색 박스가 없는 스위치는 라우터 기능이 없는 스위치이다.
+- 스위치는 L2 스위치와 다계층 스위치(MLSW: L3·L4·L7)로 나뉘며 상위 계층으로 갈수록 하위 기능이 누적된다. 
+- MLSW의 공통 특징인 라우팅 기능은 필수가 아니라 선택적으로 활성화한다.
+- 사내망은 스위치로 구성된 경우가 많다.<br>
+    ![1797252829833](image/network_security/1797252829833.png)
+- 빨간색 박스가 있는 스위치는 라우터 기능이 활성화된 스위치이다.<br>
+    ![1797252837568](image/network_security/1797252837568.png)
+- 빨간색 박스가 없는 스위치는 라우터 기능이 비활성화된 스위치이다.<br>
+    ![1797252846465](image/network_security/1797252846465.png)
 
 #### L4 Switch
 
-| 요청 (200.1.1.10) | 분배 대상 |
-| --- | --- |
-| http://200.1.1.10 (200.1.1.10:80) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
-| https://200.1.1.10 (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
+![1797244278541](image/network_security/1797244278541.png)
 
 - L4 스위치는 특정 서버에 몰리지 않게 분산해주는 역할(Load Balance)을 한다. Load Balance 역할을 하는 장비를 Load Balancer라고 한다.
+- 은행 번호표 발급기처럼 대표 IP(예: 200.1.1.10) 앞단에서 트래픽을 뒷단 동일 기능 서버(SLB)나 다중 방화벽(FLB)에 균등 분산한다(서버가 1대면 불필요).
 - 수신지 ip주소 보고 인터페이스(출구 방향) 결정
 - 방화벽을 여러 대 뒀다면 이 때는 반드시 L4 스위치를 둬야 한다.
     - 한 방화벽에 트래픽이 몰리는 것을 방지하는 역할이다.
@@ -3725,52 +3748,75 @@ private key는 alice만 가지고 있는 키이다.
 - FLB(Firewall Load Balancing)는 방화벽 등 보안 장비에 트래픽을 분산하고 이중화하는 방식이다.
 - SLB(Server Load Balancing)는 여러 서버에 트래픽을 골고루 나누는 방식이다. 
 
-#### L7 Switch
+#### L7 Switch(텍스트 분배 + WAF)
 
-| 요청 (200.1.1.10) | 분배 대상 |
-| --- | --- |
-| https://www.test.com (200.1.1.10:443) | 192.168.10.10 (Web#1)<br>192.168.10.20 (Web#2) |
-| https://m.test.com (200.1.1.10:443) | 192.168.10.30 (Web#3)<br>192.168.10.40 (Web#4) |
+![1797244319371](image/network_security/1797244319371.png)
 
-- L7SW: 로드 발란스 기능과 WAF기능을 모두 사용할 수 있기 때문에 웹 서버 앞에 위치시킨다.
-요즘 가장 중요한 기능은 Text를 미리 볼 수 있다는 것이다.
-- 악성코드는 Body 부분에 있기 때문에 L7장비는 보안 장비로 사용할 수 있다.
-Web server 앞에 L7SW를 두는 경우가 많다.
-웹 서버를 보호하는 방화벽으로 WAF를 사용한다.
+- Wireshark `http_google.pcapng` 4번 패킷에서 L4 스위치는 TCP 헤더까지만 보지만 L7 스위치는 HTTP 본문(Host 등 텍스트)까지 열람한다. 
+   - 악성코드는 Body 부분에 있기 때문에 L7장비는 보안 장비로 사용할 수 있다.
+- 따라서 같은 443 포트라도 PC 접속(www.test.com)과 모바일 접속(m.test.com)을 구분해 분산하고, 웹방화벽(WAF) 기능까지 1대 장비로 겸용할 수 있어 웹 서버 앞단에 널리 배치한다.
 
 ### Network Hierarchical Diagram
 
 - Access Layer(액세스 계층)
-    - PC나 서버와 같은 ES(End System)들을 네트워크에 연결
+    - PC나 서버와 같은 엔드 포인트(ES; End System)들을 네트워크에 연결해 동일 LAN 통신·공유를 지원하는 계층이다.
+    - L2 스위치를 사용한다(허브는 보안·성능 이슈로 미사용).
     - 종단 사용자들의 네트워크 접속점
     - PC나 서버들은 100m 안에서 액세스 계층 장비들과 연결
 - Distribution Layer(디스트리뷰션 계층)
     - 액세스 계층의 집합점
-    - 경로지정(라우팅)
+    - 라우팅(경로지정)·정책·보안·게이트웨이 역할을 수행
+    - L3 스위치(MLSW)를 이중화(HA, High Availability: 장애 시 무중단) 배치
+        - 라우터 vs MLSW 배치 기준: 라우터는 S/W 전달 방식, 스위치는 H/W 전달 방식이라 사내망 내부 게이트웨이에 라우터를 두면 속도가 급락한다. 따라서 사내망 내부는 MLSW를 쓰고, 라우터는 사내 LAN과 통신사 WAN처럼 이기종망이 만나는 경계에 배치한다.
     - Media Translation와 보안 적용지점
 - Core Layer(코어계층)
-    - 디스트리뷰션 계층의 집합점
-    - 패킷 가공 없음
-    - 빠른 전송
+- 건물동·디스트리뷰션 계층의 집합점으로 패킷 가공없이 대용량 고속 스위칭(High-Speed Switching)에 집중한다.
 
 #### Network Design
 
-- 2 Network Design
-    - 고가용성(HA)를 위해 이중화 구성을 했다. 한 대가 다운되더라도 다른 장비로 외부망 접근할 수 있다.
-    - 라우터가 Distribution layer에 와도 된다. 하지만 라우터가 오면 전송 속도가 느려질 수 있다. 스위치가 훨씬 빠르다.
-    - Server Farm에 서버들만 모아둔 곳을 DataCenter(DC)라고 한다.
-    - Core Layer는 
-- 4 Network Design
-    - 어떤 pc가 어떤 server로 연결될지 모르니 full mesh로 구성한다. 어느 쪽으로나 ping이 되게 끔 하는 것이 infra 담당자의 역할이다. 
-        - full mesh 의 장점: 전송 속도는 빠르다.
-        - 단점: 관리하기가 어렵다. 가격이 비싸다. 확장이 용이하지 않다.
-- 5 Network Design
-    - 장점: 확장에 유리하다.
-    - 단점: 속도가 느리다. -> Core 층에는 기능을 올리지 말자. -> 전달에만 초점을 맞춘다.
-- 6 Network Design
-    - Backbone switch에 라우터 기능이 올라갔다고도 할 수 있다.
-    - Q. 초록색 네모의 서버실에 26대의 컴퓨터가 있는데 L4스위치를 사용하지 않고 L3 스위치를 사용했다는 것은 무슨 의미일까?<br>A. 로드 발란싱을 사용하지 않았다. 26대 서버가 모두 유니크한 기능을 수행하고 있다.
-- 7 Network Design: Small Office Home Office(SOHO)
+**1 Network Design**
+
+![1797252865837](image/network_security/1797252865837.png)
+
+**2 Network Design**
+
+![1797244443584](image/network_security/1797244443584.png)
+
+- 고가용성(HA)를 위해 이중화 구성을 했다. 한 대가 다운되더라도 다른 장비로 외부망 접근할 수 있다.
+- 라우터가 Distribution layer에 와도 된다. 하지만 라우터가 오면 전송 속도가 느려질 수 있다. 스위치가 훨씬 빠르다.
+- 대형 캠퍼스·Server Farm(IDC): 사내 인트라넷용 Private 서버와 대외용 Public 서버를 모아 별도 IDC(데이터센터; Internet Data Center)로 운영.
+
+**3 Network Design**
+
+![1797244467777](image/network_security/1797244467777.png)
+
+**4 Network Design**
+
+![1797244522777](image/network_security/1797244522777.png)
+
+- 어떤 pc가 어떤 server로 연결될지 모르니 full mesh로 구성한다. 어느 쪽으로나 ping이 되게 끔 하는 것이 infra 담당자의 역할이다.
+- Full Mesh는 홉이 적어 빠르지만 비용·관리 부담이 크고 신규 건물 추가(확장성)에 불리하다. 
+
+**5 Network Design**
+
+![1797244535978](image/network_security/1797244535978.png)
+
+- 코어를 도입하면 확장성이 크게 좋아지며, 속도가 저하되는 단점을 막기 위해 코어 스위치에는 라우팅 등 패킷 가공 기능을 올리지 않는다.
+- 처리율(Throughput): Access와 Core 모두 전달 장비이지만 대용량 동시 처리율(Throughput) 차이가 장비 가격과 성능을 결정한다(가정용 공유기에 10명이 붙으면 느려지는 것과 동일 원리).
+
+**6 Network Design**
+
+![1797244550725](image/network_security/1797244550725.png)
+
+- 중규모 기업(17층 본사 + 과천센터): 각 층은 L2 스위치(Cisco 2000번대), 중앙 핵심 게이트웨이는 백본(Backbone) 스위치(MLSW 이중화·Full Mesh)이다.
+- Q. 4층 서버실에 26대의 컴퓨터가 있는데 L4스위치를 사용하지 않고 L3 스위치를 사용했다는 것은 무슨 의미일까?<br>A. 동일 기능 중복 서버가 없어 로드 밸런싱이 필요 없는 고유 서버 구성임을 의미한다.
+
+**7 Network Design**
+
+![1797244563877](image/network_security/1797244563877.png)
+
+- 소규모 사무실(SOHO; Small Office Home Office, 4~6명): 모뎀 + 공유기 하단에 스위치를 연결해 직원 PC·프린터 구성.
+- 가정집: 모뎀(또는 셋톱박스) + 유·무선 공유기에 PC를 직접 연결.
     - SOHO나 우리 집 공유기 구성은 비슷하다.
     
 #### Cisco Catalyst 스위치
