@@ -3194,7 +3194,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 ### 서비스 거부 공격 유형
 
-DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해야 하는 TCP 등)의 취약점을 악용하며, 네트워크 대역폭 고갈(ICMP Flood·UDP Flood)과 서버 자원 고갈(Ping of Death·SYN Flood·Teardrop·HTTP GET Flood·Slowloris·CC Attack·Hulk DoS)로 나뉩니다.
+DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해야 하는 TCP 등)의 취약점을 악용하며, 네트워크 대역폭 고갈(ICMP Flood·UDP Flood)과 서버 자원 고갈(Ping of Death·SYN Flood·Teardrop·HTTP GET Flood·Slowloris·CC Attack·Hulk DoS)로 나뉜다.
 
 | 구분 | 내용 |
 | --- | --- |
@@ -3986,7 +3986,7 @@ This is the plain text
 
 - 기본 보안 솔루션 3종(방화벽·IDS·IPS)과 기타 솔루션(NAC·UTM·VPN) 가운데, 보안관제 직무(SK쉴더스 등)의 주력 영역은 IDS(침입탐지시스템) 구간이다.
 
-#### InLine 모드
+#### In-Line 모드
 
 <table><tr>
 <td width="20%">
@@ -4001,12 +4001,12 @@ This is the plain text
 - 패킷 차단 목적의 장비에 적용된다(e.g. `Anti-DDoS`, `Firewall`, `IPS` 등).
 - 장점: 실시간 패킷을 탐지하고 차단
 - 단점: 장비에 장애가 발생 할 경우 전체 네트워크 장애로 확산 될 위험성 (전체 네트워크 가용성에 영향을 줄 수 있음)
-    - 장애가 발생할 경우 패킷이 통과하지 못해서 네트워크 장애가 발생할 수 있다. 그래서 InLine에 설치하는 장비들은 성능이 좋아야 한다.
+    - 장애가 발생할 경우 패킷이 통과하지 못해서 네트워크 장애가 발생할 수 있다. 그래서 In-Line에 설치하는 장비들은 성능이 좋아야 한다.
 
 </td>
 </tr></table>
 
-#### Out of Path(Mirror) 모드
+#### Out-of-Path(Mirror) 모드
 
 <table><tr>
 <td width="30%">
@@ -4096,7 +4096,7 @@ This is the plain text
     - 악성코드 탐지율이 낮다.
 5. DoS / DDoS 공격 차단 불가: 웹 서비스용으로 공식 개방해 둔 포트(예: 80번)로 들어오는 SYN Flooding 같은 공격은 정상 접근처럼 보여 막지 못한다.
 
-#### 침입 탐지 시스템(Intrusion Detection System)
+#### 침입 탐지 시스템(IDS; Intrusion Detection System)
 
 - IDS 등장 배경: 1세대 방화벽만으로는 전체 공격의 절반 수준밖에 막지 못하므로, 방화벽을 뚫고 내부망에 유입된 공격자(특히 악성코드)를 찾아내 관리자에게 알리고 로그를 남기기 위해 IDS(침입탐지시스템)가 등장했다.
 - 초창기에 만들어진 방화벽은 문제가 너무 많았다.
@@ -4124,7 +4124,7 @@ This is the plain text
 
 - 특정 PC가 아니라 네트워크 구간(세그먼트: 인트라넷·DMZ·외부망 등) 단위로 1대씩 설치해 망 내 침입 시도를 탐지한다.
 - 네트워크 세그먼트 당 하나의 장비만 설치하면 되므로 설치가 용이하다.
-- 패킷 수집을 위해 mirroring 기능 이용해서 out of path방식으로 이용한다.
+- 패킷 수집을 위해 mirroring 기능 이용해서 Out-of-Path방식으로 이용한다.
     - Mirroring: 패킷을 복사한 다음 복사한 패킷을 NIDS 장비로 전달
     - 스위치의 미러링 포트를 이용하거나 TAP 장비를 통해 패킷 복사
 - 수집된 패킷은 분석을 위해 필터링과 축약과정(reduction)이 필요하다.
@@ -4159,7 +4159,7 @@ This is the plain text
 - 실시간 차단 불가의 전제조건: NIDS가 차단 기능이 전혀 없는 것이 아니라, 일반적으로 Out-of-Path 모드로 설치해 운영하기 때문에 실시간 공격을 막을 수 없다.
 - 단편화(Fragmentation), 난독화, 암호화된 악성 트래픽은 탐지가 어렵다.
 
-#### 침입 방지 시스템(Intrusion Prevention System)
+#### 침입 방지 시스템(IPS; Intrusion Prevention System)
 
 - 등장 배경: 1세대 방화벽(악성코드 탐지 약함)의 차단(blocking) 기능과 IDS(차단 기능 약함)의 탐지(detection) 기능을 결합한 고가 보안 장비이다.
 - 동작 방식: 이상행위 탐지(anomaly detection) 기반으로 알려지지 않은 공격에 대응한다.
