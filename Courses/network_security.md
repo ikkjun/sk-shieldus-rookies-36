@@ -239,7 +239,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     하지만 사이트 리뉴얼 시 일반 고객 접근을 막기 위해 웹 서버 포트를 임시로 `8000`번으로 바꾸고, 내부 담당자만 `http://www.naver.com:8000`처럼 포트를 직접 명시해 점검한다. URL에 수동으로 명시한 포트(`:8000`)가 `services` 파일의 자동 조회(`80`)보다 1순위로 우선 적용된다.<br>
     → 이 경우 http://www.naver.com/:8000 을 수동으로 입력해줘야 한다.
 
-## 2) 전송모드(Cast 모드)
+## 2) 전송모드
 
 | 전송 모드 | 송신지 : 수신지 관계 | 대상 범위 | DNS / ARP 필요 여부 |
 | --- | --- | --- | --- |
@@ -250,7 +250,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 - 캐스트 모드에서 송신자 개수는 항상 1로 보므로, 전송 모드는 송신지 주소가 아니라 수신지 주소를 기준으로 판별한다.
 - 보안관제의 핵심 업무인 패킷 분석에서는 망 내에 흐르는 패킷이 어느 전송 모드인지 즉시 구분할 수 있어야 한다.
 
-### Unicast
+### Unicast 전송모드
 
 데이터 전송은 받는 사람과 보내는 사람 주소를 모두 적어야 하는 등기우편과 같다.
 - 6개 주소 필수 원칙: `송신/수신 Port`, `송신/수신 IP`, `송신/수신 MAC` 6가지가 모두 채워지지 않으면 패킷은 송출되지 않는다.
@@ -263,7 +263,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     3. ARP: IP 주소로 수신지 MAC(`1111.2222.2222`) 획득
 - L2 헤더 순서 주의: 패킷의 전송 앞단(선두) 기준으로 L4·L3는 송신→수신 순서지만, L2(이더넷) 헤더는 `수신지 MAC`이 가장 먼저 오고 그 뒤에 `송신지 MAC`이 위치한다.
 
-### Broadcast
+### Broadcast 전송모드
 브로드캐스트 주소는 가상 주소이며, 시스템(PC·라우터·스위치·방화벽 등에 탑재된 운영체제)이나 애플리케이션 운영을 위해 OS 설치 시 자동 할당된다.
 
 | 구분 | 주소 예시 | 용도 및 특징 |
@@ -307,10 +307,6 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 
 #### 멀티캐스트 전송 예제
 
-| 수신IP | 송신IP | 송신지MAC | 수신지MAC |
-| --- | --- | --- | --- |
-| **227.154.65.50** | 200.10.10.10 | 2222.4444.6666 | **0100.5E1A.4132** |
-
 ![1797222415546](image/network_security/1797222415546.png)
 
 - 송신자는 수신IP에 멀티캐스트 그룹 주소(`227.154.65.50`), 수신지MAC에 이를 매핑한 MMAC(`0100.5E1A.4132`)을 넣어 보낸다.
@@ -346,6 +342,8 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     255.255.255.255       ff-ff-ff-ff-ff-ff     정적   ← Local Broadcast
 ```
 
+OS 버전·보안 프로그램·환경에 따라 PC에 표시되는 항목 개수는 달라질 수 있다.
+
 ### 주소 정리
 
 - 우리 컴퓨터는 세 가지 유형의 주소가 세팅되어 있다. 이는 운영체제가 설치되면서 기본적으로 설정된다.
@@ -358,8 +356,6 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     - 송신지 주소에 브로드캐스트 주소가 올 수 없다.
         - 왜냐하면 전송모드의 송신지는 항상 1개이기 때문이다.
 - Multicast IP / MAC
-    - `224.0.0.22`(IGMPv3) / `01-00-5e-00-00-16`
-    - `239.255.255.250`(Device discovery) / `01-00-5e-7f-ff-fa`
     - 기본적으로 5개의 멀티캐스트 주소가 설정된다.
     - 멀티캐스트 패킷을 수신하기 위한 용도로 설정된다.
 
@@ -410,14 +406,13 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 
 ### 게이트웨이 역할과 주소 선택 규칙
 
-
 - 기능: 망(3.0)과 망(5.0)을 연결시켜 외부망으로 나가는 출구 역할을 하는 장비이다.
 - 게이트웨이로 사용할 수 있는 장비: 라우터, 멀티레이어 스위치, 게이트웨이(e.g. `방화벽`)
 - 목적지가 외부망인 경우 게이트웨이를 사용한다.
 - 사용 시점: 목적지가 외부망일 때만 사용한다. 외부망 통신이 전혀 없는 완전한 내부망 전용 환경이라면 게이트웨이 주소를 설정하지 않아도 내부망 통신(`1.10 ↔ 1.20`)은 정상 동작한다.
 - 다중 출구 선택: 동일 망에 출구가 `192.168.1.254`와 `192.168.1.253` 두 개 있다면, Default Gateway에 입력한 주소가 외부로 나가는 출구로 선택된다.
 - 필수 일치 원칙: 게이트웨이 장비에 내부망 인터페이스(`192.168.1.254`)와 외부망 인터페이스(`192.168.3.1` 등)가 공존할 때, PC의 기본 게이트웨이에는 반드시 내 PC와 같은 Network ID를 가진 내부망 쪽 인터페이스 IP(`192.168.1.254`)를 설정해야 한다. 외부망 측 IP(`3.1` 등)를 입력하면 통신이 불가능하다.
-- cmd -> ipconfig
+- cmd -> `ipconfig`
     ```
     무선 LAN 어댑터 Wi-Fi:
     연결별 DNS 접미사. . . . :
@@ -605,6 +600,8 @@ Vlan    Mac Address       Type        Ports
 
 #### Hub
 
+![1797307993016](image/network_security/1797307993016.png)
+
 - Dummy Hub(1계층 장비): 주소 개념과 경로 DB가 전혀 없는 전기·전자 신호 중계 장비로, 유니캐스트·브로드캐스트·멀티캐스트 구분 없이 모든 패킷을 무조건 Flooding하여 오버헤드가 가장 크다. 무조건 flooding이기 때문에 주소가 필요 없다.
 - 전달 장비가 다 허브로 구성되어 있다면 어떻게 될까?
     - 데이터 전송 받으면 flooding으로 전송한다. 
@@ -705,7 +702,7 @@ PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구
         - 수MAC: next-hop(다음 라우터 또는 최종 호스트)의 MAC(ARP로 알아낸다)
 - "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, H이C/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
 - L2 스위치는 MAC 테이블을 보고 프레임을 해당 포트로 전달할 뿐 헤더를 바꾸지 않는다. 그래서 같은 네트워크 안에서는 Media Translation이 일어나지 않는다.
-    
+
 #### 외부망 통신 시 최초 목적지 MAC 결정 원리
 
 `PC-1`(`172.16.21.7 / 0000.ad12.6666`)이 외부망의 `FTP` 서버(`172.16.34.250 / 0000.ea54.5555`)로 접속할 때, 최초 프레임의 Destination MAC은 `5555`가 아니라 자신의 게이트웨이(`RouterA Fa0/1`, `172.16.21.254`)의 MAC인 `2222`가 된다.
@@ -733,6 +730,11 @@ PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구
     | Source MAC | Destination MAC | Source IP | Destination IP |
     | :---: | :--- | :---: | :---: |
     | 6666 | 5555 x(모른다) → 공백<br>게이트웨이 MAC Address를 쓴다 → 2222 | 21.7 | 34.250 |
+
+- 총 몇 개의 망으로 구성?
+    - 21.0망
+    - 25.0망
+    - 34.0
 
 #### 구간별 헤더 변화: L3(IP) 고정 vs L2(MAC) 교체
 
@@ -812,7 +814,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
     ```
     - 첫 번째 echo-request는 거리가 멀면 길을 닦아 놓는 역할을 한다. → 제한된 시간 안에 응답이 오지 않을 수 있다.
 
-#### PC0(192.168.10.10) 내부망 vs 외부망 ping 후 arp -a 비교
+##### PC0(192.168.10.10) 내부망 vs 외부망 ping 후 arp -a 비교
 
 | 실행 명령 | 대상 구분 | `ping` 결과 | `arp -a` 등록 결과 |
 | --- | --- | --- | --- |
@@ -823,6 +825,51 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 - 원거리 첫 `ping`의 타임아웃 현상: 첫 번째 패킷은 경로상 장비들의 ARP·MAC 캐시를 채우며 경로를 여는 과정에서 시간 초과(`Request timed out.`)가 발생할 수 있으며, 2번째 패킷부터는 캐시를 이용해 정상 응답한다. 1회 타임아웃만으로 통신 장애로 단정하지 않는다.
 - 실제 PC `arp -a` 해석: 동적 항목에는 항상 동일 내부망의 IP와 MAC만 기록된다. ARP 캐시에 기본 게이트웨이(예: `192.168.75.1`)의 MAC이 등록되어 있다면 외부망 통신 시도가 있었음을 확인할 수 있다.
 - 테이블 관리 주체 비교: 스위치의 `MAC Address Table`은 약 90% 이상 자동(DYNAMIC)으로 채워지지만, 라우터의 `Routing Table`은 100% 관리자가 직접 구성·관리해야 하며 오설정 시 통신 장애로 이어진다.
+
+#### HTTP 웹 서버, DNS 서버, 그리고 `hosts` 파일
+
+##### `ACL.pkt` HTTP 웹 서버와 DNS 서버 구축
+
+1. HTTP 웹 서버 설정: 광주 지사 `Server1`(`192.168.50.20`)의 `Services > HTTP`에서 `index.html` 내용을 `Hello~~~Gildong`으로 수정합니다.
+2. DNS 미구성 상태 테스트: `PC0`(`10.10`) 브라우저에서 `http://192.168.50.20`은 정상 접속되지만, `http://www.test.com`은 `Host Name Unresolved` 오류가 발생합니다.
+3. DNS 서버 구축: 대전 지사 `Server0`(`192.168.10.20`)의 `Services > DNS`를 활성화하고 A 레코드 2건을 등록합니다.
+    - `test.com` → `192.168.50.20` (`A Record`)
+    - `www.test.com` → `192.168.50.20` (`A Record`)
+4. 도메인 접속 검증:
+    - 대전 `PC0`(`10.10`)에서 `http://www.test.com` 접속 시 `Hello~~~Gildong`이 출력됩니다.
+    - 광주 `PC1`(`50.10`, DNS=`192.168.10.20`)에서 `http://test.com` 접속 시 원격 대전 DNS까지 왕복 질의하므로 첫 요청 지연 후 재시도(`Go`)에서 정상 출력됩니다.
+- 게이트웨이 vs DNS 서버 위치 제약:
+    - 게이트웨이: 반드시 내 PC와 동일한 네트워크 대역에 존재해야 합니다.
+    - DNS 서버: 내부망에 있을 필요 없이 외부망(원격지) 서버를 자유롭게 지정할 수 있습니다(단, 거리가 멀면 이름 풀이 지연 발생).
+
+##### Windows DNS 조회 도구, DNS 캐시 테이블, `hosts` 파일
+
+실제 Windows 환경에서 도메인 이름 풀이와 관련된 3가지 핵심 요소(DNS 서버, DNS 캐시 테이블, `hosts` 파일)를 확인합니다.
+
+- DNS 서버 조회 (`nslookup`):
+
+```
+> nslookup www.naver.com
+서버:    one.one.one.one
+Address: 1.1.1.1
+
+권한 없는 응답:
+이름:    www.naver.com.nheos.com
+Addresses:  223.130.192.247
+            223.130.192.248
+            223.130.200.219
+            223.130.200.236
+Aliases:  www.naver.com
+```
+
+- 통신사 가입 시 KT(`168.126.x.x`), SK 등 통신사 DNS가 제공되며, 퍼블릭 DNS(`1.1.1.1`, `8.8.8.8`)를 기본·보조로 설정해 사용할 수도 있습니다.
+- 대형 포털은 실제 서버 IP를 직접 노출하지 않고 가상 IP와 CDN·CNAME 별칭 체인을 사용하므로 조회 시점과 DNS 서버에 따라 반환 IP가 달라질 수 있습니다.
+- DNS 캐시 테이블 (`ipconfig /displaydns`):
+    - 문자 주소(FQDN)와 IP 주소의 대응 관계를 저장하는 테이블입니다. `ping www.naver.com` 실행 직후 `ipconfig /displaydns`를 조회하면 `www.naver.com` → `www.naver.com.nheos.com` → `www.naver.com.edgekey.net` → `e6030.a.akamaiedge.net`(CNAME 레코드, 유형 5) → 최종 A 레코드(`23.49.204.248`, 유형 1)와 짧은 TTL(예: 2초)을 확인할 수 있습니다.
+- `hosts` 파일 (`C:\Windows\System32\drivers\etc\hosts`):
+    - 외부 DNS 서버와 별도로 내 컴퓨터 안에서 로컬 DNS 서버 역할을 수행하는 파일입니다.
+    - `192.168.50.20 www.test.com` 형식으로 IP와 문자 주소를 1:1 수동 등록해 놓으면 `www.test.com`의 IP를 `192.168.50.20`으로 인지합니다.
+    - 보안 관점: ARP 캐시 테이블(`arp -a`), DNS 캐시 테이블(`ipconfig /displaydns`), `hosts` 파일은 네트워크 보안 공격 분석 시 핵심 점검 대상입니다.
 
 ## 4) DNS(Domain Name System)
 
@@ -835,6 +882,7 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 - 역방향 조회: IP 주소를 기반으로 문자 주소를 조회
 - DNS 클라이언트: DNS 서버에게 DNS 서비스를 제공받는 컴퓨터 (예: DNS `192.168.1.253`이 설정된 PC)
     - 메시지 용어: ARP의 Request/Reply와 달리 DNS는 DNS 클라이언트가 DNS 서버에게 보내는 질의 메시지를 **DNS Query**, DNS 서버가 DNS 클라이언트에게 보내는 응답 메시지를 **DNS Response**라고 부른다.
+
 ### DNS Cache Table
 
 - OS가 DNS 서버로부터 응답받은 FQDN과 IP 대응 관계를 저장하는 테이블이다.
@@ -3499,6 +3547,8 @@ This is the plain text
 | :---: | :---: |
 | 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화 HTTP 패킷 보호가 주용도 |
 
+- `facebook_login.pcap` 
+  - 실무에서는 HTTP 대신 TLS 패킷을 많이 보게 된다.
 
 ### SSL/TLS Protocol Stack
 
@@ -3510,14 +3560,29 @@ This is the plain text
 
 #### SSL/TLS Processing
 
+암호화 기술
+- 대칭키: 데이터 암호화 기술 → 비밀키(session key)를 만들어야 한다.
+- 비대칭키: 공개키/개인키가 있어야 한다.
+    - 서버가 인증서에 넣어준(insert한) 공개키의 목적: 클라이언트가 생성한 비밀키(세션키)를 암호화해서 서버에게 안전하게 전송하기 위한 목적이다.
+        - 이로 인해 client와 server가 똑같은 비밀키를 갖게 된다.
+        - server는 암호화할 때 사용한 키로 복호화해서 데이터를 읽는다.
 1.
 ![1797230396320](image/network_security/1797230396320.png)
 
+- 인증서 안에다 공개키를 넣어서 배포를 해주는 것이다.
+- 암호화할 때 똑같은 키를 사용해야 하는데 그냥 보내면 위험하니까 비밀키를 보낼 때 공개키로 암호화해서 보내라는 것이다. 
+
 2.
 ![1797230460927](image/network_security/1797230460927.png)
+- 세션키를 암호화해서 서버에게 전달을 한다.
+- server는 private key로 풀어보니 세션키를 갖게 되는 것이다.
+- 암호화할 때 사용하는 대칭키를 서로 동일하게 갖게 되는 것이다.
+- 서버가 개인키와 공개키를 만들어서 공개키를 넣어준 용도는 서로 똑같은 키(대칭키)를 공유해야 하는데 제3자가 보면 위험하니 **세션키를 암호화**시켜서 보내라는 것이다.
 
 3.
 ![1797230510572](image/network_security/1797230510572.png)
+- server는 대칭키(session key)를 가지고 client가 보낸 data를 해독한다.
+- 실제 데이터를 전송할 때 비밀키(세션키)를 이용한다.
 
 ## 3) 공개 키 기반 구조(Public Key Infrastructure, PKI)
 
@@ -3533,7 +3598,7 @@ This is the plain text
 
 ### ② 인증서 발급절차
 
-![1797249632712](image/network_security/1797249632712.png)
+![1797310810904](image/network_security/1797310810904.png)
 
 # 6. 사내망과 보안망 구성
 
@@ -3689,7 +3754,7 @@ This is the plain text
 - DNAT(Destination NAT, 서버 측): 수신지 IP 변환한다.
 - 공인 IP(`22.22.22.22`)가 사설 IP(`192.168.2.20`)로 변경이 되었다.
 - 일반적으로 Client에서는 snat, 서버는 dnat을 한다.
-- 관제 포인트: nslookup 등으로 조회되는 네이버 등 외부 서버의 IP는 실제 서버에 직접 부여된 IP가 아니라 NAT(보안장비) 앞단의 변환 전 공인 IP인 경우가 대부분입니다.
+- 관제 포인트: nslookup 등으로 조회되는 네이버 등 외부 서버의 IP는 실제 서버에 직접 부여된 IP가 아니라 NAT(보안장비) 앞단의 변환 전 공인 IP인 경우가 대부분이다.
 
 ### PAT(Port Address Translation)
 
@@ -4166,7 +4231,7 @@ This is the plain text
 - Remote Access VPNs: 하나의 사용자가 기업망에 접근하는 것이다.
 - 녹색 부분은 평문이고 빨간색 부분은 암호화된 것이다.
 
-#### SSL/TLS
+### SSL/TLS
 
 - 응용계층을 보호하는 프로토콜
 - 웹 브라우저에 기본적으로 탑재되어 있음
@@ -4192,7 +4257,7 @@ This is the plain text
     - 우리 사이트 위조 사이트 아니라고 말하기 위해 인증서를 보낸 것이다.
 - HTTPS는 인증서 기반의 암호화이다.
 
-##### SSL/TLS Processing(1)
+#### SSL/TLS Processing(1)
 
 - Client가 server에 접속하면 서버인증서를 전송 받는다.
 - Client는 받은 서버 인증서를 분석하여 신뢰할 수 있는 인증서 인지 검토
@@ -4201,13 +4266,15 @@ This is the plain text
 - 서버에서는 자신의 개인키로 세션키를 복호화
 - 세션키를 사용하여 대칭키 암호 방식으로 메세지를 암호화하여 클라이언트와 통신
 
-##### SSL/TLS Processing(2)
+#### SSL/TLS Processing(2)
+
+![1797310976032](image/network_security/1797310976032.png)
 
 | 순서 | 메시지 | 방향 |
 | --- | --- | --- |
-| ❶ | Client Hello | Client → Server |
-| ❷ | Server Hello | Server → Client |
-| ❸ | Certificate | Server → Client |
+| ❶ | Client Hello | Client → Server | 나 이런 알고리즘 암호화 세트 쓸 수 있어
+| ❷ | Server Hello | Server → Client | 인증서, 공개키 넣을 수 있다.
+| ❸ | Certificate | Server → Client | 너도 인증서 있다면 알려줘
 | ❹ | Server Key Exchange | Server → Client |
 | ❺ | Certificate Request | Server → Client |
 | ❻ | Server Hello Done | Server → Client |
@@ -4219,7 +4286,16 @@ This is the plain text
 | ⓬ | Change CipherSpec | Server → Client |
 | ⓭ | Finished | Server → Client |
 
-##### SSL/TLS Processing(3)
+- 점선은 선택, 실선은 필수라서 점선은 안 보일 수 있다.
+
+
+![1797310544859](image/network_security/1797310544859.png)
+- Cipher Suite를 볼 수 있다.
+
+![1797310953858](image/network_security/1797310953858.png)
+- 인증서를 확인할 수 있다.
+
+#### SSL/TLS Processing(3)
 
 1. client hello (client → server)
     - 클라이언트가 생성한 랜덤 데이터
@@ -4239,7 +4315,7 @@ This is the plain text
 7. session key를 활용한 대칭키 암호화 방식 통신 (data)
 8. 세션 종료, session key 폐기
 
-##### Cipher Suite
+#### Cipher Suite
 
 - [프로토콜][키 교환][인증]WITH[대칭 암호]_[해시]
     - (예) `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA (0xc00a)`, `TLS_DHE_RSA_WITH_AES_256_CBC_SHA (0x0039)`
@@ -4252,7 +4328,7 @@ This is the plain text
 | 대칭암호 | AES_128_CBC | 대칭 암호알고리즘, 실제 데이터 암호화 시 사용 기술 |
 | 해시 | SHA | 해시 알고리즘, 무결성 및 검증 알고리즘 |
 
-##### Key 생성의 3단계 프로세스
+#### Key 생성의 3단계 프로세스
 
 | 단계 | 내용 |
 | --- | --- |
@@ -4260,14 +4336,14 @@ This is the plain text
 | Master Secret 도출 | Pre-Master Secret, Client Random 난수, Server Random 난수 값을 PRF(Pseudo-Random Function)함수를 적용<br>48바이트 길이의 Master Secret 생성 |
 | Session Key (Key Block) 생성 | Master Secret을 용도별로 쪼개서 실제 사용할 Session Key들을 만듦<br>- 생성된 Master Secret을 다시 PRF 함수에 넣어 충분히 긴 길이의 Key Block을 생성 (이 긴 데이터를 용도에 맞게 잘라서 사용)<br>- 보통 4개 혹은 6개의 키가 나옴<br>Client Write MAC Key: 클라이언트가 메시지 무결성(인증)을 위해 쓰는 키<br>Server Write MAC Key: 서버가 메시지 무결성(인증)을 위해 쓰는 키<br>Client Write Encryption Key: 클라이언트가 데이터를 암호화할 때 쓰는 대칭키<br>Server Write Encryption Key: 서버가 데이터를 암호화할 때 쓰는 대칭키 |
 
-#### IPSec(IP Security)
+### IPSec(IP Security)
 
 - IETF(국제 인터넷 기술 위원회)에서 IP 보안을 위하여 설계한 표준
 - IP계층 보안에 대해 안정적이고 표준화된 기초를 제공
 - 종단 노드구간 또는 보안/터널 게이트웨이 구간에 IP 패킷 보안 서비스를 제공하는 네트워크 계층의 보안 프로토콜
 - IP계층에서 직접 보안 서비스를 제공함에 따라 상위 계층 프로그램의 변경이 필요하지 않음
 
-##### IPSec Transport Mode와 Tunnel Mode
+#### IPSec Transport Mode와 Tunnel Mode
 
 | 구분 | 전송 모드 (Transport Mode) | 터널 모드 (Tunnel Mode) |
 | --- | --- | --- |
@@ -4276,23 +4352,36 @@ This is the plain text
 | 암호화 범위 | 페이로드(데이터)만 암호화 | 기존 IP 헤더를 포함한 전체 암호화 |
 | 캡슐화 | IP 헤더와 데이터 사이에 ESP/AH 삽입 | 기존 패킷 전체를 ESP/AH로 감쌈 |
 
-- IPSec Transport Mode: 패킷 보호 구간 = End-Point ↔ End-Point
+**전송모드와 터널모드의 차이**
+- 전송모드: 3계층 헤더는 암호화시키지 않는다. 4계층부터 암호화를 한다. 송신지의 IP가 노출될 수 있다. 그러나 전송하는 데이터는 암호화가 되기 때문에 기밀성이 보장된다.
+- 터널모드: 3계층 헤더부터 암호화를 한다. 새로운 3계층 헤더를 생성해서 새로운 IP주소가 생성된다. 공격자들이 보는 IP는 송신지 IP가 아니라서 실제 송신지의 IP는 노출되지 않는다. 전송되는 데이터는 암호화가 된다.
 
-    | 구분 | 패킷 구조 |
-    | --- | --- |
-    | Original Packet | IP Header \| TCP/UDP/SCTP... Data |
-    | After IPSec Transport Mode (ESP) | Original IP Header \| ESP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
-    | After IPSec Transport Mode (AH) | Original IP Header \| AH Header \| TCP/UDP/SCTP... Data |
+##### IPSec Transport Mode: 
+
+패킷 보호 구간 = End-Point ↔ End-Point
+
+| 구분 | 패킷 구조 |
+| --- | --- |
+| Original Packet | IP Header \| TCP/UDP/SCTP... Data |
+| After IPSec Transport Mode (ESP) | Original IP Header \| ESP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
+| After IPSec Transport Mode (AH) | Original IP Header \| AH Header \| TCP/UDP/SCTP... Data |
+
+- 3계층 헤더는 암호화하지 않고 4계층 헤더부터 암호화 시킨다.
+- ESP Header ~ ESP Trailer 부분을 해시 시켜서 해시값을 전달
+
+##### IPSec Tunnel Mode
 
 - IPSec Tunnel Mode: 패킷 보호구간 = 보안/터널 게이트웨이 ↔ 보안/터널 게이트웨이 (End-Point ↔ 게이트웨이는 비보호구간)
 
-    | 구분 | 패킷 구조 |
-    | --- | --- |
-    | Original Packet | IP Header \| TCP/UDP/SCTP... Data |
-    | After IPSec Tunnel Mode (ESP) | New IP Header \| ESP Header \| Original IP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
-    | After IPSec Tunnel Mode (AH) | New IP Header \| AH Header \| Original IP Header \| TCP/UDP/SCTP... Data |
+| 구분 | 패킷 구조 |
+| --- | --- |
+| Original Packet | IP Header \| TCP/UDP/SCTP... Data |
+| After IPSec Tunnel Mode (ESP) | New IP Header \| ESP Header \| Original IP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
+| After IPSec Tunnel Mode (AH) | New IP Header \| AH Header \| Original IP Header \| TCP/UDP/SCTP... Data |
 
-##### ESP Integrity(HMAC) 필드 생성과 검증 과정
+- 오리지널 헤더 자체를 암호화해서 새로운 IP Header가 부착된다.
+
+#### ESP Integrity(HMAC) 필드 생성과 검증 과정
 
 | 구분 | 과정 |
 | --- | --- |
@@ -4342,3 +4431,188 @@ This is the plain text
 
 - VPN: 인터넷 구간 보안(인증, 암호화, 무결성) 담당
 - NAC: 내부망 진입 단말 상태(무결성, 정책) 검증 담당
+
+### 보안망 구성도
+
+[image]
+인트라넷 구성도 워커 존과 서버 존으로 나뉜다.
+
+[image]
+- Web Server가 가장 대표적인 Public Server 종류이다. Web Server 이외에도 Mail Server, DNS Server를 Pulic Server로 사용할 수 있다.
+- WAF 밑에 L7스위치를 사용하는 게 더 낫다.
+
+[image]
+
+### 실습
+
+- NIDS 위에다가 NIDS 프로그램 설치할 것이다.
+    - NIDS는 굳이 하드웨어가 필요하지 않다.
+    - NIDS중 가장 유명한 snort를 이용할 것이다.
+        - snort는 NIDS +  탐지기술 -> 더 발전된 형태: suricata
+        - snort는 시그니처 기반의 NIDS
+![1797314389504](image/network_security/1797314389504.png)
+
+1. 차례대로 입력
+```bash
+apt-get update
+apt-get install –y net-tools
+nano /etc/default/grub 
+     GRUB_CMDLINE_LINUX="find_pressed=/preseed.cfg auto noprompt priority=critical locale=en_US net.ifnames=0 biosdevname=0"
+grub-mkconfig -o /boot/grub/grub.cfg
+reboot
+```
+- 주석 처리<br>
+- ![1797314747663](image/network_security/1797314747663.png)
+
+![1797315093411](image/network_security/1797315093411.png)
+
+![1797315552920](image/network_security/1797315552920.png)
+
+![1797317944184](image/network_security/1797317944184.png)
+snort.conf -> 메인 파일
+
+- `cat backdoor.rules | less`<br>
+    ![1797318045954](image/network_security/1797318045954.png)
+    - 무료룰이다.
+- Detection rule의 종류
+    - 무료로 제공되는 rule: 유명한 기존 공격들에 대한 탐지룰
+    - 유료로 제공되는 rule: 최근에 생성된 공격들의 탐지룰
+    - 자체 생성되는 rule(local): 회사 정책에 의해서 생성된 탐지룰
+
+![1797318363149](image/network_security/1797318363149.png)
+- 현재는 local rules가 없다.
+
+5) Snort Rule 생성관련파일
+    - /etc/snort/rules
+        ✓ Snort가 탐지에 사용하는 rule 파일들이 저장되어 있음
+        ✓ 여러 개의 룰 파일들이 존재하며, 각 파일은 탐지하려는공격 유형 또는 프로토콜별로 분류되어있음
+    - /etc/snort/rules/local.rules
+        ✓ 새rule 추가시사용
+        ✓ 사용자가 직접 작성하는 custom rule 파일
+
+6) Snort 설정파일
+snort -T -c /etc/snort/snort.conf
+✓ Snort IDS 테스트
+✓ 옵션–T는테스트모드, 옵션–C는설정파일을지정하여 설정오류를확인
+✓ Snort successfully validated the configuration 문구가뜨면관제시문제없음을의미
+✓ 문법적오류가발생시문제발생원인확인가능
+✓ 실제 패킷캡처는하지않음
+snort -ieth0 -c /etc/snort/snort.conf
+✓ 생성된룰적용후 IDS 실행
+✓ 옵션-i은분석할네트워크인터페이스를지정
+✓ Snort를침입탐지시스템(IDS) 모드로실행하는기본적인명령
+✓ 실제네트워크트래픽을 캡처하고분석, 룰(rule)에따라실시간탐지수행
+
+7) Snort 탐지로그 확인
+snort -A console -c /etc/snort/snort.conf
+✓ 콘솔에서실시간로그확인
+✓ Snort가탐지한경고를 터미널화면에 바로출력
+✓ 로그파일대신즉시결과를확인가능
+tail -f /var/log/snort/snort.alert.fast
+✓ Snort가남긴로그파일을실시간으로출력
+✓ -f : 파일이갱신될때마다실시간으로추가내용출력
+✓ Snort가탐지한경로를실시간으로모니터링
+
+![1797318711160](image/network_security/1797318711160.png)
+- 아직 잡히는 로그가 없다.
+- kali가 meta에게 포트스캔 확인
+    - xmas공격
+        ```bash
+        ┌──(root㉿kali)-[~]
+        └─# nmap -sX 192.168.10.20
+        Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-15 02:13 -0500
+        Nmap scan report for 192.168.10.20
+        Host is up (0.0027s latency).
+        Not shown: 977 closed tcp ports (reset)
+        PORT     STATE         SERVICE
+        21/tcp   open|filtered ftp
+        22/tcp   open|filtered ssh
+        23/tcp   open|filtered telnet
+        25/tcp   open|filtered smtp
+        53/tcp   open|filtered domain
+        80/tcp   open|filtered http
+        111/tcp  open|filtered rpcbind
+        139/tcp  open|filtered netbios-ssn
+        445/tcp  open|filtered microsoft-ds
+        512/tcp  open|filtered exec
+        513/tcp  open|filtered login
+        514/tcp  open|filtered shell
+        1099/tcp open|filtered rmiregistry
+        1524/tcp open|filtered ingreslock
+        2049/tcp open|filtered nfs
+        2121/tcp open|filtered ccproxy-ftp
+        3306/tcp open|filtered mysql
+        5432/tcp open|filtered postgresql
+        5900/tcp open|filtered vnc
+        6000/tcp open|filtered X11
+        6667/tcp open|filtered irc
+        8009/tcp open|filtered ajp13
+        8180/tcp open|filtered unknown
+        MAC Address: 00:0C:29:EA:39:09 (VMware)
+
+        Nmap done: 1 IP address (1 host up) scanned in 2.04 seconds
+        ```
+        - NIDS에서 로그 확인<br>
+            ![1797318868925](image/network_security/1797318868925.png)
+            - 로그 파일 필수 항목: 시간(`12/15-16:13:16.499850`)
+    - Null Scan 공격<br>
+        ![1797319020271](image/network_security/1797319020271.png)
+        - Null Scan에서는 다른 룰이 적용되어서 잡혔다고 볼 수 있다. <br>
+        ![1797319031825](image/network_security/1797319031825.png)
+
+#### 실습 예제 1. Port Scan Attack Detection Rule
+- 명령어: `alert tcp 192.168.10.10 any-> 192.168.10.20 any (msg:\"Xmas Port Scan Detection\";flags:UPF;sid:3000003;)`
+- action: 공격이 발견됐을 때 어떻게 하겠다.
+- alert: 관리자에게 알리고 로그를 남겨라.
+- drop: 폐기
+- 헤더에는 누가 누구에게 보내는 패킷을 detection하겠다.
+  - 송신지 ip port -> 수신지 ip port
+  - 송신지 ip port <-> 수신지 ip port
+  - port 번호는 any를 넣어도 된다.
+- 10번이 20번에게 tcp 계열 데이터를 전송할 때 (...)이런 내용이 있다면 관리자에게 알려줘!
+- 시그니처: `flags:UPF`
+- 자체 룰 생성 과정
+    1. 룰 생성nano /etc/snort/local.rules<br>
+        ![1797320569899](image/network_security/1797320569899.png)
+    2. 필드를 구분할 때는 세미 콜론을 쓴다. 하나의 필드 안에서 구분할 때는 콜론을 쓴다. detection number: 3000001
+    3. rule test: `snort –T –c /etc/snort/snort.conf`<br>
+        ![1797320980646](image/network_security/1797320980646.png)
+        - 오류가 없다는 말이다.
+    4. 랜카드에 적용: `snort –i eth0 –c /etc/snort/snort.conf`
+    5. 탐지 로그 확인: tail -f /var/log/snort/snort.alert.fast<br>
+        ![1797321262917](image/network_security/1797321262917.png)
+         - Xmas Port Scan Detection Ikjun이 적용된 것을 확인할 수 있다.
+
+#### 실습 예제 2. Password Cracking Attack Detection Rule 예제
+
+- password를 알아내는 공격을 password cracking attack이라고 한다.<br>
+    ![1797321654936](image/network_security/1797321654936.png)
+- NIDS에서 `INFO TELNET login incorrect`을 확인할 수 있다.<br>
+    ![1797321711759](image/network_security/1797321711759.png)
+    - 보안담당자는 login incorrect를 보고 공격중임을 알 수 있다. 
+    - NIDS입장에서는 관리자에게 알리고 로그를 남길 수 있다.
+
+10.20은 meta가 password 잘못 입력한 사람 누구에게든 msg를 보내는 사람을 탐지해라
+- `id`: 룰의 번호를 의미한다.
+- 시그니처가 데이터(payload) 내용인 경우 `content`를 사용한다.
+- 자체 룰 생성 과정
+    1. `nano local.rules`
+    2. alert tcp 192.168.10.20 23 -> any any
+(msg: “Telnet Fail“; content:“login incorrect“; nocase; id:3000004;)
+        - nocase: 대문자든 소문자든 상관 없다.
+    3. Rule 테스트 및 오류 검사
+    4. Rule을 인터페이스에 적용
+    5. kali에서 공격
+    6. 탐지 로그 확인<br>
+        ![1797323310044](image/network_security/1797323310044.png)
+
+#### 실습 예제 3. SYN Flooding Attack Detection Rule 예제
+
+1. nano /ect/snort/local.rules 
+2. alert tcp any any -> 192.168.10.0/24 80 (msg:"TCP SYN Flooding Attack"; flags:S; threshold:type threshold, track by_src, count 2, seconds 10; sid:3000005;)
+3. 탐지 로그 확인<br>
+    ![1797324083347](image/network_security/1797324083347.png)
+
+#### 실습 예제 4. Null Scan 예제
+
+
