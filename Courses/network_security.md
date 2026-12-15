@@ -54,9 +54,9 @@
 
 기업 환경의 기본 네트워크 구성은 각 지점의 근거리 통신망(LAN)과 지점 간을 연결하는 광역 통신망(WAN)으로 나뉜다.
 
-- 좌측 LAN(서울 본사, `192.168.1.0/24`): `Gateway-1`(`Fa0/0: 192.168.1.254/24`) — `SWITCH-1` — PC `A`(`192.168.1.10`), PC `B`(`192.168.1.20`)
+- 좌측 LAN(서울 본사, `192.168.1.0/24`): `Gateway-1`(`Fa0/0: 192.168.1.254/24`) - `SWITCH-1` - PC `A`(`192.168.1.10`), PC `B`(`192.168.1.20`)
 - 중앙 WAN 구간: 통신사업자(예: KT)가 본사와 지사 게이트웨이 사이를 연결하는 구간이다. 구름 모양 기호를 무조건 공용 인터넷(Internet)으로 단정하지 않고, 본·지사 연결 WAN 구간으로 구분한다.
-- 우측 LAN(대전 지사, `192.168.5.0/24`): `Gateway-2`(`Fa0/0: 192.168.5.254/24`) — `SWITCH-2` — PC `C`(`192.168.5.10`)
+- 우측 LAN(대전 지사, `192.168.5.0/24`): `Gateway-2`(`Fa0/0: 192.168.5.254/24`) - `SWITCH-2` - PC `C`(`192.168.5.10`)
 
 ## 1) 네트워크 주소
 
@@ -144,7 +144,7 @@
                                     61.41.153.2
     Tcpip를 통한 NetBIOS. . . . : 사용
     ```
-- 7번째 비트 — U/L 비트 (Universally / Locally Administered): 첫 번째 바이트(`0000 00[0]0`)의 왼쪽에서 7번째 비트로 주소 관리 주체를 구분한다.
+- 7번째 비트 - U/L 비트 (Universally / Locally Administered): 첫 번째 바이트(`0000 00[0]0`)의 왼쪽에서 7번째 비트로 주소 관리 주체를 구분한다.
     - `0` (전역 관리, Universal / 공인 MAC): IEEE가 공식 할당한 고유 하드웨어 MAC 주소
     - `1` (지역 관리, Local / 사설 MAC): 사용자가 소프트웨어적으로 변경하거나 가상화 환경(VMware·가상 랜카드)등에서 임의로 할당해 사용하는 주소
 
@@ -826,25 +826,25 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
 - 실제 PC `arp -a` 해석: 동적 항목에는 항상 동일 내부망의 IP와 MAC만 기록된다. ARP 캐시에 기본 게이트웨이(예: `192.168.75.1`)의 MAC이 등록되어 있다면 외부망 통신 시도가 있었음을 확인할 수 있다.
 - 테이블 관리 주체 비교: 스위치의 `MAC Address Table`은 약 90% 이상 자동(DYNAMIC)으로 채워지지만, 라우터의 `Routing Table`은 100% 관리자가 직접 구성·관리해야 하며 오설정 시 통신 장애로 이어진다.
 
-#### HTTP 웹 서버, DNS 서버, 그리고 `hosts` 파일
+#### HTTP 웹 서버, DNS 서버, 그리고 `hosts` 파일
 
-##### `ACL.pkt` HTTP 웹 서버와 DNS 서버 구축
+##### `ACL.pkt` HTTP 웹 서버와 DNS 서버 구축
 
-1. HTTP 웹 서버 설정: 광주 지사 `Server1`(`192.168.50.20`)의 `Services > HTTP`에서 `index.html` 내용을 `Hello~~~Gildong`으로 수정합니다.
-2. DNS 미구성 상태 테스트: `PC0`(`10.10`) 브라우저에서 `http://192.168.50.20`은 정상 접속되지만, `http://www.test.com`은 `Host Name Unresolved` 오류가 발생합니다.
-3. DNS 서버 구축: 대전 지사 `Server0`(`192.168.10.20`)의 `Services > DNS`를 활성화하고 A 레코드 2건을 등록합니다.
-    - `test.com` → `192.168.50.20` (`A Record`)
-    - `www.test.com` → `192.168.50.20` (`A Record`)
+1. HTTP 웹 서버 설정: 광주 지사 `Server1`(`192.168.50.20`)의 `Services > HTTP`에서 `index.html` 내용을 `Hello~~~Gildong`으로 수정한다.
+2. DNS 미구성 상태 테스트: `PC0`(`10.10`) 브라우저에서 `http://192.168.50.20`은 정상 접속되지만, `http://www.test.com`은 `Host Name Unresolved` 오류가 발생한다.
+3. DNS 서버 구축: 대전 지사 `Server0`(`192.168.10.20`)의 `Services > DNS`를 활성화하고 A 레코드 2건을 등록한다.
+    - `test.com` → `192.168.50.20` (`A Record`)
+    - `www.test.com` → `192.168.50.20` (`A Record`)
 4. 도메인 접속 검증:
-    - 대전 `PC0`(`10.10`)에서 `http://www.test.com` 접속 시 `Hello~~~Gildong`이 출력됩니다.
-    - 광주 `PC1`(`50.10`, DNS=`192.168.10.20`)에서 `http://test.com` 접속 시 원격 대전 DNS까지 왕복 질의하므로 첫 요청 지연 후 재시도(`Go`)에서 정상 출력됩니다.
+    - 대전 `PC0`(`10.10`)에서 `http://www.test.com` 접속 시 `Hello~~~Gildong`이 출력된다.
+    - 광주 `PC1`(`50.10`, DNS=`192.168.10.20`)에서 `http://test.com` 접속 시 원격 대전 DNS까지 왕복 질의하므로 첫 요청 지연 후 재시도(`Go`)에서 정상 출력된다.
 - 게이트웨이 vs DNS 서버 위치 제약:
-    - 게이트웨이: 반드시 내 PC와 동일한 네트워크 대역에 존재해야 합니다.
-    - DNS 서버: 내부망에 있을 필요 없이 외부망(원격지) 서버를 자유롭게 지정할 수 있습니다(단, 거리가 멀면 이름 풀이 지연 발생).
+    - 게이트웨이: 반드시 내 PC와 동일한 네트워크 대역에 존재해야 한다.
+    - DNS 서버: 내부망에 있을 필요 없이 외부망(원격지) 서버를 자유롭게 지정할 수 있다(단, 거리가 멀면 이름 풀이 지연 발생).
 
-##### Windows DNS 조회 도구, DNS 캐시 테이블, `hosts` 파일
+##### Windows DNS 조회 도구, DNS 캐시 테이블, `hosts` 파일
 
-실제 Windows 환경에서 도메인 이름 풀이와 관련된 3가지 핵심 요소(DNS 서버, DNS 캐시 테이블, `hosts` 파일)를 확인합니다.
+실제 Windows 환경에서 도메인 이름 풀이와 관련된 3가지 핵심 요소(DNS 서버, DNS 캐시 테이블, `hosts` 파일)를 확인한다.
 
 - DNS 서버 조회 (`nslookup`):
 
@@ -862,14 +862,14 @@ Addresses:  223.130.192.247
 Aliases:  www.naver.com
 ```
 
-- 통신사 가입 시 KT(`168.126.x.x`), SK 등 통신사 DNS가 제공되며, 퍼블릭 DNS(`1.1.1.1`, `8.8.8.8`)를 기본·보조로 설정해 사용할 수도 있습니다.
-- 대형 포털은 실제 서버 IP를 직접 노출하지 않고 가상 IP와 CDN·CNAME 별칭 체인을 사용하므로 조회 시점과 DNS 서버에 따라 반환 IP가 달라질 수 있습니다.
+- 통신사 가입 시 KT(`168.126.x.x`), SK 등 통신사 DNS가 제공되며, 퍼블릭 DNS(`1.1.1.1`, `8.8.8.8`)를 기본·보조로 설정해 사용할 수도 있다.
+- 대형 포털은 실제 서버 IP를 직접 노출하지 않고 가상 IP와 CDN·CNAME 별칭 체인을 사용하므로 조회 시점과 DNS 서버에 따라 반환 IP가 달라질 수 있다.
 - DNS 캐시 테이블 (`ipconfig /displaydns`):
-    - 문자 주소(FQDN)와 IP 주소의 대응 관계를 저장하는 테이블입니다. `ping www.naver.com` 실행 직후 `ipconfig /displaydns`를 조회하면 `www.naver.com` → `www.naver.com.nheos.com` → `www.naver.com.edgekey.net` → `e6030.a.akamaiedge.net`(CNAME 레코드, 유형 5) → 최종 A 레코드(`23.49.204.248`, 유형 1)와 짧은 TTL(예: 2초)을 확인할 수 있습니다.
-- `hosts` 파일 (`C:\Windows\System32\drivers\etc\hosts`):
-    - 외부 DNS 서버와 별도로 내 컴퓨터 안에서 로컬 DNS 서버 역할을 수행하는 파일입니다.
-    - `192.168.50.20 www.test.com` 형식으로 IP와 문자 주소를 1:1 수동 등록해 놓으면 `www.test.com`의 IP를 `192.168.50.20`으로 인지합니다.
-    - 보안 관점: ARP 캐시 테이블(`arp -a`), DNS 캐시 테이블(`ipconfig /displaydns`), `hosts` 파일은 네트워크 보안 공격 분석 시 핵심 점검 대상입니다.
+    - 문자 주소(FQDN)와 IP 주소의 대응 관계를 저장하는 테이블이다. `ping www.naver.com` 실행 직후 `ipconfig /displaydns`를 조회하면 `www.naver.com` → `www.naver.com.nheos.com` → `www.naver.com.edgekey.net` → `e6030.a.akamaiedge.net`(CNAME 레코드, 유형 5) → 최종 A 레코드(`23.49.204.248`, 유형 1)와 짧은 TTL(예: 2초)을 확인할 수 있다.
+- `hosts` 파일 (`C:\Windows\System32\drivers\etc\hosts`):
+    - 외부 DNS 서버와 별도로 내 컴퓨터 안에서 로컬 DNS 서버 역할을 수행하는 파일이다.
+    - `192.168.50.20 www.test.com` 형식으로 IP와 문자 주소를 1:1 수동 등록해 놓으면 `www.test.com`의 IP를 `192.168.50.20`으로 인지한다.
+    - 보안 관점: ARP 캐시 테이블(`arp -a`), DNS 캐시 테이블(`ipconfig /displaydns`), `hosts` 파일은 네트워크 보안 공격 분석 시 핵심 점검 대상이다.
 
 ## 4) DNS(Domain Name System)
 
@@ -3020,7 +3020,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 - 사용자와 서버 간에 이미 인증이 완료되어 활성화된 '세션(연결 상태)'을 공격자가 가로채, 아이디나 비밀번호 없이 정상 사용자인 것처럼 행세하며 권한을 탈취하는 공격이다. 계층에 따라 가로채는 대상이 다르다.
 
-- 5계층(세션 계층) 세션 하이재킹: ID/PW 인증 후 발급된 인증값(쿠키 ID, Session ID — 최근에는 주로 Session ID)을 가로채는 공격이다.
+- 5계층(세션 계층) 세션 하이재킹: ID/PW 인증 후 발급된 인증값(쿠키 ID, Session ID - 최근에는 주로 Session ID)을 가로채는 공격이다.
 - 4계층(전송 계층) TCP Session Hijacking: 3-Way Handshake로 수립된 연결에서 최초 생성·추적되는 시퀀스 번호(SN, Sequence Number)를 스니핑한 뒤 클라이언트 IP로 스푸핑하여 RST로 기존 세션을 끊고 새 연결을 이어받아 ID/PW 없이 명령을 실행하는 공격이다.
     - 이 수업은 네트워크 보안 과목이므로 4계층에서 공격(TCP Session Hijacking)을 할 것이다.
 - 주요 피해 사례
@@ -3682,6 +3682,7 @@ This is the plain text
 
 - 네트워크 주소를 변환시켜주는 서비스(A 주소를 B 주소로 변환하는 기술)이다.
     - 사설↔공인뿐 아니라 사설↔사설 변환도 포함된다.
+- 흔히 사설 IP를 공인 IP로 바꾸는 패턴만 떠올리기 쉽지만, 비용 여유가 있는 기업은 내부 직원 PC에도 공인 IP를 부여한 뒤 내부 주소 은닉(보안)을 위해 공인 IP → 공인 IP로 NAT를 적용하기도 한다. 사설 ↔ 사설, 공인 ↔ 공인 모두 NAT에 해당한다.
 - 송신지 또는 수신지 IP address를 다른 주소로 변환
 - Source NAT(SNAT)와 Destination NAT(DNAT)로 구분된다.
 
@@ -3701,9 +3702,9 @@ This is the plain text
 - Private IP Address 제외하면 공인 IP이다.
 - 퀴즈 판별
     1. 10.1.1.10(사설)
-    2. 172.15.1.10(공인 — 16~31 범위 밖)
+    2. 172.15.1.10(공인 - 16~31 범위 밖)
     3. 172.30.1.10(사설)
-    4. 192.16.1.10(공인 — 168 아님)
+    4. 192.16.1.10(공인 - 168 아님)
 
 ![1797233133403](image/network_security/1797233133403.png)
 
@@ -3744,25 +3745,24 @@ This is the plain text
 ![1797233343170](image/network_security/1797233343170.png)
 ![1797233382145](image/network_security/1797233382145.png)
 
-- SNAT(Source NAT, 클라이언트 측): 송신지 IP를 변환한다.
+- SNAT(Source NAT, 클라이언트 측): 송신지 IP 주소를 변환한다.
 - 사설 IP(`192.168.1.10`)가 공인 IP(`11.11.11.11`)로 변경되었다.
 
 #### Destination NAT
 
 ![1797233388955](image/network_security/1797233388955.png)
 
-- DNAT(Destination NAT, 서버 측): 수신지 IP 변환한다.
+- DNAT(Destination NAT, 서버 측): 수신지 IP 주소를 변환한다.
 - 공인 IP(`22.22.22.22`)가 사설 IP(`192.168.2.20`)로 변경이 되었다.
 - 일반적으로 Client에서는 snat, 서버는 dnat을 한다.
 - 관제 포인트: nslookup 등으로 조회되는 네이버 등 외부 서버의 IP는 실제 서버에 직접 부여된 IP가 아니라 NAT(보안장비) 앞단의 변환 전 공인 IP인 경우가 대부분이다.
 
 ### PAT(Port Address Translation)
 
-- 나가는 패킷: SP, SIP 변환
-
 ![1797294972390](image/network_security/1797294972390.png)
 
-- 돌아오는 패킷: DP, DIP 변환
+- 등장 배경: 공유기 뒤에 내부 PC A(192.168.1.10), B(192.168.1.20), C(192.168.1.30)가 있다고 하자. 할당된 공인 IP는 30.1.120.8 하나뿐인 다대일(n:1) 환경에서 외부로 나가는 것은 가능해도 응답이 돌아왔을 때 어느 PC로 전달해야 할지 구분할 수 없는 IP 중복 문제가 발생한다.
+- 동작 원리: 송신지 IP와 송신지 포트 번호를 동시에 변환하고 라우터 변환 테이블(Translation Table)에 기록한다. 예를 들어 내부 PC B(10.6.6.62:3333)와 C(10.6.6.63:3333)가 같은 송신지 포트로 외부 웹서버(28.2.4.6:80)에 동시 요청하더라도, 라우터가 공인 IP는 동일하게 32.8.2.66으로 바꾸되 송신지 포트를 각각 8888, 9999로 다르게 변환한다. 응답 패킷이 돌아오면 변환된 포트 번호를 보고 원래 PC를 정확히 찾아 전달한다.
 
 - NAT vs PAT
     - NAT: IP만 변경
@@ -3775,18 +3775,16 @@ This is the plain text
 
 ![1797295079653](image/network_security/1797295079653.png)
 
-#### Port Forwarding
+#### Port Forwarding(포트 포워딩, 수신지 망 변환)
 
 ![1797244051579](image/network_security/1797244051579.png)
 
-- 192.168.2.10/24에서 http://200:1.1.10 접속 시
-- 서버가 구축되어 있는 회사.
-- 원래 고유한 번호(well-known port)로 세팅하지 않고 
-- L3에 주소가 있다.
+- 개념 및 목적: HTTP(80/443), FTP(20·21), RDP(3389) 같은 공식 Well-known 포트를 그대로 쓰지 않고, 보안상 내부 실제 서버 포트를 2000·2001·2002 등 임의의 비표준 포트로 숨겨 운영하는 서버 망에서 사용한다.
+    - 웹 서버는 굳이 HTTP(80), FTP(21)로 세팅할 필요가 없다. 이 서버가 어떤 서비스 제공하는지 알릴 필요 없고, 다양한 포트로 설정할 수 있다.
+- 동작 원리: 앞단 공유기나 L3·L4 스위치에 포트 포워딩 테이블을 구성해 수신지 IP와 수신지 포트 번호를 동시에 변환한다. 외부 클라이언트(192.168.2.10, 송신 포트 50030)가 200.1.1.10:80으로 접속하면 장비가 테이블을 참조해 내부 웹서버 192.168.1.10:2000으로 변환해 전달한다(200.1.1.10:21 → 192.168.1.20:2001, 200.1.1.10:3389 → 192.168.1.30:2002).
+    - 중계 장비 L3, L4 스위치와 공유기는 포트 포워딩 기능이 있다.
 - 수신지 포트와 수신지 ip를 실제 ip로 주소를 변경한 다음 실제 주소로 변경하는 방법이다.
-- 웹 서버는 굳이 HTTP(80), FTP(21)로 세팅할 필요가 없다. 이 서버가 어떤 서비스 제공하는지 알릴 필요 없고, 다양한 포트로 설정할 수 있다.
 - 포트 포워딩 작업은 수신지 망에서 진행이 되고, 수신지 IP와 수신지 Port번호를 변경하는 작업이다.
-- 중계 장비 L3, L4 스위치와 공유기는 포트 포워딩 기능이 있다.
 - 서버 쪽에서는 Port Forwarding, 클라이언트 쪽에서는 PAT를 실행한다.
 - 실무에서는 Port도 같이 변경하는 경우가 많다.
 - PAT와 Port Forwarding은 NAT을 기반으로 해서 나온 기술이다.
@@ -3796,6 +3794,14 @@ This is the plain text
 ### 기업망에서의 NAT
 
 ![1797244166872](image/network_security/1797244166872.png)
+
+### NAT vs PAT vs Port Forwarding
+
+| 구분 | 주요 적용 위치 | 변환 대상 | 핵심 목적 |
+| --- | --- | --- | --- |
+| SNAT / DNAT | 송신지 망 / 수신지 망 | 송신지 IP 또는 수신지 IP만 변환 | 주소 변환 및 내부 IP 은닉 |
+| PAT | 송신지 망 (n:1 환경) | 송신지 IP + 송신지 Port 동시 변환 | 공인 IP 1개를 다수 내부 PC가 공유 시 응답 구분 |
+| Port Forwarding | 수신지 망 (서버 운영 측) | 수신지 IP + 수신지 Port 동시 변환 | 외부에는 공식 포트만 노출, 내부 실제 포트 은닉 |
 
 ## 2) 사내망 구성 이해
 
@@ -3952,21 +3958,33 @@ This is the plain text
 
 - 방화벽을 기준으로 세 구역으로 구분한다.<br>
     ![1797296354262](image/network_security/1797296354262.png)
+    - 라우터 소유 및 스위치 구분: 물리적인 경계 라우터는 통신사 장비가 아니라 우리 회사의 마지막 단 장비이다. 라우터 기준 회사 내부 쪽 스위치를 LAN 스위치(LAN SW), 라우터 바깥 통신사업자(ISP) 쪽 스위치를 WAN 스위치(WAN SW)라고 구분한다.
+    - 방화벽 설치 위치: 방화벽이 우리 회사 자체 장비라면 라우터 안쪽(내부 구간)에 배치하며, 자체 방화벽을 둘 여력이 없어 통신사나 장비사가 제공하는 방화벽 서비스를 이용하는 경우라면 라우터 바깥쪽(ISP 구간)을 사용한다.
 
 - 방화벽을 기준으로 최대 4구역으로 구분할 수 있다.<br>
     ![1797296452728](image/network_security/1797296452728.png)
+    1. Internet(Untrust Zone): 방화벽 → 라우터 → 통신사업자(KT·LGU+·SKB)로 이어지는 신뢰할 수 없는 외부 구간.
+    2. Intranet(Private / Trust Zone): 방화벽 안쪽 직원 PC와 내부 전용 서버가 위치한 신뢰 구간으로, 외부에서 직접 접근하지 못하도록 통제·차단한다.
+    3. DMZ(Public / Service Zone, 비무장지대): 외부망과 내부망 사이의 중간 지대로, 내부·외부 사용자 모두 접근해야 하는 대외 공개 서버(웹서버 등)를 배치한다. 공개 웹서버를 Intranet에 두면 내부망이 직접 노출되므로 반드시 DMZ로 분리한다.
+    4. Extranet(대외망): 협력사(Co-Company) 등 타사와 서비스 연동이 필요할 때 방화벽에 랜카드를 추가 장착해 전용선이나 VPN 등으로 연동하는 구간이다.
 
 - DMZ는 상황에 따라 여러 개가 만들어질 수 있다.<br>
     ![1797296493530](image/network_security/1797296493530.png)
-
+    - DMZ 다중 구성(DMZ 1·DMZ 2 등): 웹 서비스는 보통 3-Tier 구조(웹 서버 + WAS + DB)로 구성되어 고객 중요 데이터가 포함되므로, 공격자가 Intranet 대신 DMZ 웹서버만 노려 침투하는 경우가 많다. DMZ를 웹 구간과 DB 구간 등으로 다중 분리하면 공격자가 내부 망 구조를 파악하기 어렵게 만들 수 있다.
+    - 
 ### 보안 장비 설치 모드
 
 ![1797296520243](image/network_security/1797296520243.png)
 
-- In-Line 모드
-    - 모든 패킷이 IPS와 방화벽을 통과할 수 박에 없다. 이는 InLine모드로 설치되어 있다고 한다.
-- Out-of Path(Mirroring) 모드
-    - 패킷이 지나가는 경로 NIDS가 설치되어 있다면 Out of Path(Mirror) 모드로 설치되어 있다고 한다.
+| 비교 항목 | In-Line 모드 | Out-of-Path (Mirror) 모드 |
+| --- | --- | --- |
+| 배치 구조 | 물리적 전송 경로 선상에 직렬로 직접 배치(모든 트래픽이 IPS와 방화벽을 통과할 수 밖에 없다.) | 실제 전송 경로 옆(밖)에 병렬 배치, TAP·스위치 포트 미러링으로 복제 패킷 수신(패킷이 지나가는 경로 옆에 NIDS가 설치되어 있다.) |
+| 적용 장비 | Anti-DDoS, 방화벽(Firewall), IPS (차단 목적) | NIDS, Anti-APT, Network Forensic (탐지·분석 목적) |
+| 장점 | 공격 패킷을 실시간 탐지하고 즉각 차단 가능 | 장비 장애가 나도 원본 네트워크 가용성에 무영향(초고성능 불필요) |
+| 단점 | 장애·성능 저하 시 전체 네트워크 마비(가용성 저하) 위험, 고가 | 복제 패킷 분석 사이 원본은 이미 서버에 도달하므로 실시간 차단 불가 |
+| 핵심 보완 | 보안 회로 고장 시 스위치처럼 통과시키는 Bypass(우회) 이중 회로 필수 | 스위치 관제 확장 3가지: 포트 미러링, TAP(전용 복사 장비), 허빙 아웃 |
+
+- 기본 보안 솔루션 3종(방화벽·IDS·IPS)과 기타 솔루션(NAC·UTM·VPN) 가운데, 보안관제 직무(SK쉴더스 등)의 주력 영역은 IDS(침입탐지시스템) 구간이다.
 
 #### InLine 모드
 
@@ -4018,19 +4036,23 @@ This is the plain text
 
 #### 방화벽(Firewall)
 
-- 방화벽: 접근을 통제(제어)하는 시스템이다.
+- 학습 전제: 현대 방화벽은 차세대(NGFW)까지 고도화되었지만, IDS와 IPS가 탄생한 역사적 배경을 이해하기 위해 초창기 1세대 방화벽 기준으로 원리와 한계를 먼저 짚는다.
     - 1세대: 방화벽은 들어오는 패킷들의 3, 4계층 헤더 정보(ip와 port 번호)를 기반으로 접근 제어룰을 만든다.
+- 핵심 기능 - 접근 제어(Access Control): 단순 차단기가 아니라 허용(Permit/Allow)과 차단(Deny/Drop)을 결정하는 접근 통제 시스템이다.
+    - 문지기·명단 비유: 입구에 선 문지기가 수강생 명단(접근 제어 룰)을 보고 통과 여부를 가리는 원리이다.
+    - 화장실 비유(양방향 제어): 외부 → 내부뿐만 아니라 내부 → 외부(수업 중 화장실 출입 통제)까지 방화벽을 통과하는 6가지 모든 방향(외부 ↔ 내부, 외부 ↔ DMZ, 내부 ↔ DMZ)에 룰을 적용할 수 있다.
+- Rule Set(룰셋)과 3·4계층 헤더 기반 제어:
+    - 방화벽 운영자는 접근 제어 룰의 집합체인 룰셋을 작성한다.
+    - 문지기의 3가지 질문은 패킷 헤더에 대응한다: 어디서 왔는지(송신지 IP), 어디로 가는지(수신지 IP), 무슨 서비스를 받으려는지(수신지 포트 번호). 여기에 사용자 ID(인증)와 시간대 조건을 더해 Permit/Deny를 결정한다.
+    - 1세대 방화벽은 3계층(IP)과 4계층(포트) 헤더 정보를 기준으로 제어하므로, 사내 카카오톡·P2P 차단 시 해당 서비스의 서버 IP 대역과 포트 목록(예: 소리바다·구루구루·파일구리 포트, 카카오톡 TCP 80·8080·5223·5228·9282·10000~10010 및 서버 IP 대역)을 파악해 룰셋에 반영해야 한다.
 
 | 기능 | 내용 |
 | --- | --- |
-| 접근 제어<br>(Access Control) | 미리 정의된 보안 규칙(Security Policy; 접근 제어룰, 보안 룰)에 따라 패킷을 통과시킬지(Allow), 버릴지(Drop/Deny) 결정한다. 외부사용자를 접근할 뿐만 아니라 내부 사용자가 외부로 갈지 결정을 할 수 있다. 방화벽을 통과하는 모든 트래픽에 대해 접근 제어룰을 만들 수 있다. |
+| **접근 제어**<br>(Access Control) | 미리 정의된 보안 규칙(Security Policy; 접근 제어룰, 보안 룰)에 따라 패킷을 통과시킬지(Allow), 버릴지(Drop/Deny) 결정한다. 외부사용자를 접근할 뿐만 아니라 내부 사용자가 외부로 갈지 결정을 할 수 있다. 방화벽을 통과하는 모든 트래픽에 대해 접근 제어룰을 만들 수 있다. |
 | 상태 유지 검사<br>(Stateful Inspection) | 세션(Session)의 상태를 기억<br>내부에서 외부로 나간 요청에 대한 '응답 패킷'은 별도의 규칙 없이도 자동으로 통과 |
-| 주소 변환<br>(NAT: Network Address Translation) | 사설 IP 주소를 공인 IP 주소로 변환<br>내부 서버의 실제 IP 주소를 알 수 없게 만듦 |
+| **주소 변환**<br>(NAT: Network Address Translation) | 사설 IP 주소를 공인 IP 주소로 변환<br>내부 서버의 실제 IP 주소를 알 수 없게 만듦 |
 | 로깅 및 감사<br>(Logging & Auditing) | 네트워크 트래픽 패턴 분석 및 침해 사고 발생 시 추적 자료로 사용 |
-| 차세대 방화벽 기능<br>(NGFW: Next-Generation Firewall) | 애플리케이션 제어: 포트 번호가 아닌 실제 앱(예: 카카오톡, 유튜브, 페이스북) 단위로 차단<br>사용자 인증: IP가 아닌 '누구'인지(AD 연동 등)에 따른 제어<br>IPS 통합: 악성 코드나 공격 패턴을 실시간으로 탐지하고 차단 |
-
-- 방화벽의 주요기능은 접근제어 기능과 주소 변환(NAT)기능이다.
-    - 접근 제어의 가장 중요한 기능은 접근 제어이다.
+| 차세대 방화벽 기능<br>(NGFW: Next-Generation Firewall) | 단순 포트·도메인 차단을 넘어 애플리케이션·콘텐츠 단위 제어(예: 유튜브 도메인 전체 차단이 아니라 특정 콘텐츠만 선별 제어, 카카오톡·메신저·사용자 AD 인증 연동 제어)를 지원한다. <br>사용자 인증: IP가 아닌 '누구'인지(AD 연동 등)에 따른 제어<br>1세대 방화벽과 달리 IPS급 기능을 통합하여 악성 코드나 공격 패턴을 실시간으로 탐지하고 차단한다. |
 
 ##### 방화벽(Firewall) 정책 설정(rule set) 예제 표
 
@@ -4061,24 +4083,27 @@ This is the plain text
 
 ![1797298891927](image/network_security/1797298891927.png)
 
+- 이중화 보안망에서의 FLB: 대기업은 ISP 회선(예: LG·KT)과 라우터·방화벽을 이중화하며, 방화벽이 2대 이상 배치되면 부하 분산을 위해 방화벽 앞뒤에 L4 스위치를 두어 FLB(Firewall Load Balancing)를 수행한다.
+- 방화벽 기타 기본 기능: 접근 제어와 함께 주소 변환(NAT) 기능이 기본 탑재되어 실무에서 방화벽을 NAT 장비로 겸용하는 경우가 많으며, VPN 기능은 벤더 라이선스 추가 시 활성화하는 선택 사양으로 제공된다.
+
 ##### (1세대) 방화벽(Firewall) 한계
 
-- 내부 네트워크에 존재하는 악의적인 공격을 막을 수 없다.
-    - intranet 내부에서 usb 꽂아서 하는 공격을 막을 수 없다.
-- 방화벽을 경유하지 않는 공격을 막을 수 없다. → human error(라우팅 정책 오류)
-- 방화벽에 방어 규칙에 포함되지 않는 공격을 막을 수 없다. → human error(접근 제어룰 오류)
-- 데이터(payload)에 실려 있는 악성코드나 바이러스를 막을 수 없다.
+1. 방어 규칙에 포함되지 않은 공격 차단 불가(휴먼 오류): 사람이 룰을 작성하므로 누락된 대상은 그대로 통과한다.
+2. 방화벽을 경유하지 않는 공격 차단 불가(휴먼 오류): 케이블 배선 실수나 라우팅 정책 설정 오류로 트래픽이 방화벽을 우회해 유입될 수 있다(실제 군부대 우회 유입 사례).
+3. 내부 네트워크의 악의적 공격·유출 차단 불가: 내부 직원이 기밀이 담긴 노트북을 들고 퇴근하거나 문서 출력·USB 복사 등으로 반출하면 방화벽을 거치지 않으므로 막을 수 없다 → 이메일 첨부파일 통제 등을 포함한 별도 DLP(기업 정보유출방지 솔루션) 도입이 필요하다.
+4. 페이로드(데이터)에 담긴 악성코드·바이러스 차단 불가(가장 치명적 한계): 1세대 방화벽은 3·4계층 헤더만 검사하므로 데이터 영역에 숨어 들어오는 악성코드를 잡아내지 못한다.
     - 메일에 첨부된 악성 코드를 막을 수 없다.
     - 악성코드 탐지율이 낮다.
-- 열린 포트를 통한 DoS와 DDoS 공격을 막을 수 없다.
+5. DoS / DDoS 공격 차단 불가: 웹 서비스용으로 공식 개방해 둔 포트(예: 80번)로 들어오는 SYN Flooding 같은 공격은 정상 접근처럼 보여 막지 못한다.
 
 #### 침입 탐지 시스템(Intrusion Detection System)
 
+- IDS 등장 배경: 1세대 방화벽만으로는 전체 공격의 절반 수준밖에 막지 못하므로, 방화벽을 뚫고 내부망에 유입된 공격자(특히 악성코드)를 찾아내 관리자에게 알리고 로그를 남기기 위해 IDS(침입탐지시스템)가 등장했다.
 - 초창기에 만들어진 방화벽은 문제가 너무 많았다.
     - 방화벽이 절대적인 방어 수단은 아니었다.
 - ids는 방화벽이 놓친 악성 코드 공격을 찾아내는 장비이다.
 - 공격을 탐지하고 관리자에게 공격 알림을 통해 공격에 대처할 수 있게 해 주는 보안 시스템
-- 전달하는 패킷의 내용이나 로그를 분석하여 공격 여부를 탐지
+- 전달하는 패킷의 내용이나 로그를 분석하여 공격 여부를 탐지한다.
     - 악성코드 탐지 가능(악성 코드 탐지율이 높다.)
 - HIDS(Host-based IDS)와 NIDS(Network-based IDS)로 분류
     - 공격자를 탐지하는 시스템이다.
@@ -4087,71 +4112,66 @@ This is the plain text
 
 ##### HIDS(Host-based IDS)
 
-- 서버에 직접 설치됨에 따라 네트워크 환경과 무관
-- **호스트의 자원 사용 실태, 로그 등을 분석하여 침입 여부(이상 징후) 탐지**
+- 특정 서버(호스트)에 프로그램을 직접 설치해 **호스트의 자원 사용 실태, 로그 등을 분석하여 침입 여부(이상 징후) 탐지**한다.
 - 무결성 체크 기능이 주요 기능
     - 무결성 점검에 의해 침입여부 식별
-    - 최초 설치 시 초기 데이타베이스에 중요 파일들에 대한 해시값 저장
-    - 주기적으로 중요 파일의 해시값 변조 유무를 검사/탐지/분석하여 결과 보고
+    - 최초 설치 시 초기 데이타베이스에 중요 파일들에 대한 해시값을 저장한다.
+    - 주기적으로 중요 파일의 해시값 변조 유무를 검사/탐지/분석하여 결과를 보고한다.
+- 무결성 체크 원리: 기준 시점(예: 12/15)에 주요 폴더의 파일 해시값을 저장해 두고, 다음 날(12/16) 다시 계산한 해시값과 비교해 값이 다르면 변조(침입)로 탐지한다.
 - 오픈 소스 IDS: Tripwire(트립와이어)
 
 ##### NIDS(Network-based IDS)
 
-- 네트워크 상(DMZ, intranet)에서 일어나는 침입 시도(이상 징후)를 탐지한다.
-- 네트워크 세그먼트 당 하나의 장비만 설치하면 되므로 설치 용이하다.
+- 특정 PC가 아니라 네트워크 구간(세그먼트: 인트라넷·DMZ·외부망 등) 단위로 1대씩 설치해 망 내 침입 시도를 탐지한다.
+- 네트워크 세그먼트 당 하나의 장비만 설치하면 되므로 설치가 용이하다.
 - 패킷 수집을 위해 mirroring 기능 이용해서 out of path방식으로 이용한다.
     - Mirroring: 패킷을 복사한 다음 복사한 패킷을 NIDS 장비로 전달
     - 스위치의 미러링 포트를 이용하거나 TAP 장비를 통해 패킷 복사
-- 수집된 패킷은 분석을 위해 필터링과 축약과정(reduction)이 필요
-    - 필터링은 불요한 정보를 제거하는 과정으로 지정된 수준의 데이터만 수집
-    - 축약은 통계적/수학적 기법을 적용하여 반복되는 데이터를 줄이는 과정
-- 오픈 소스 NIDS: Snort
-    - 탐지 룰을 만든다.
-        - 와이어샤크를 통해 공격 패킷의 시그니처를 알아야 한다. 시그니처를 기반으로 탐지룰을 생성해야 한다.
+- 수집된 패킷은 분석을 위해 필터링과 축약과정(reduction)이 필요하다.
+    - 필터링은 불요한 정보를 제거하는 과정으로 지정된 수준의 데이터만 수집한다.
+    - 축약은 통계적/수학적 기법을 적용하여 반복되는 데이터를 줄이는 과정이다.
+- 기본적으로 Out-of-Path 모드(스위치 포트 미러링 또는 TAP)로 운영하며, 탐지 시 보안관제팀이 침해대응팀(CERT)에 전달해 통제·대응한다.
+- 참고: NIDS에도 차단 기능(Drop)이 기본 탑재되어 있어 In-Line으로 배치하면 차단 설정 자체가 가능하지만, 차단 기능이 약하고 성능 부담이 크므로 실무에서는 탐지(알림·로그 생성)에 집중한다.
+- 시그니처(Signature) 기반 탐지 룰 생성 원리:
+    - 비유: 수업 중 정상 수강생(필기·실습)과 비정상 수강생(마우스 클릭 게임·수면)이 섞여 있을 때, 조교에게 특정 행위('잠', '클릭')를 룰로 주고 일치하는 학생을 찾아내는 것과 같다. 또한 연쇄살인 현장의 리본처럼 공격 패킷에는 1~3바이트 크기의 고유 시그니처가 남는다.
+    - 실무 관제 프로세스: 매일 오후 1시에 사내망이 느려진다면 12:00~1:30 구간 패킷을 장기간 수집한 뒤, Wireshark로 특이 패킷의 고유 시그니처(예: ★, △)를 도출해 탐지 룰로 등록한다. 이후 동일 공격 패킷이 처음 유입되는 순간 즉시 로그 기록과 관리자 알림을 받을 수 있다.
 
 ##### IDS 탐지 방법
 
 | | 오용탐지(Misuse Detection) | 이상탐지(Anomaly Detection) |
 |---|---|---|
-| **특징** | - **시그니처 기반의 탐지**<br>- 알려진 공격법이나 보안 정책에 위반하는 행동에 대한 패턴 탐지<br>- 공격 분석 결과를 바탕으로 패턴 설정<br>- 패턴(시그니처)과 비교하여 일치하는 경우 불법 침입으로 간주 | - **행동 기반의 탐지**<br>- 정상범위(normal)을 벗어나는 데이터를 탐지하는 방법<br>- 정량적인 분석, 통계적 분석을 사용<br>- 형태 관찰, 프로파일 생성, 프로파일 기반으로 이상여부를 확인<br>- I/O 사용량, 로그인 횟수, 패킷양 등 |
+| **특징** | - **시그니처 기반의 탐지** | - **행동 기반의 탐지** |
+| **동작 원리** | - 알려진 공격법이나 보안 정책에 위반하는 행동에 대한 패턴 탐지<br>- 공격 분석 결과를 바탕으로 패턴 설정<br>- 패턴(시그니처)과 비교하여 일치하는 경우 불법 침입으로 간주 | - 정상범위(normal)을 벗어나는 데이터를 탐지하는 방법<br>- 정량적인 분석, 통계적 분석을 사용<br>- 형태 관찰, 프로파일 생성, 프로파일 기반으로 이상여부를 확인<br>- I/O 사용량, 로그인 횟수, 패킷양 등 |
+| **'잠' 비유** | '잠'을 시그니처로 등록하면 잠깐 졸아도 무조건 공격자로 탐지 | 8시간 중 6~7시간 자는지 vs 30분씩 3번 자는지 양·시간으로 판단 |
 | **장점** | - (기존 공격에 대해) 오탐률(false positive)이 낮음<br>- 트로이 목마, 백도어 공격 탐지 가능 | - 미탐률(false negative)이 낮음<br>- 인공지능 알고리즘 사용으로 스스로 판단하여 수작업의 패턴 업데이트 불필요<br>- 알려지지 않는 새로운 공격 탐지 가능 |
 | **단점** | - (신규 공격에 대해) 미탐률(false negative)이 높음<br>- 새로운 공격 탐지를 위해 지속적인 공격 패턴 갱신 필요<br>- 패턴에 없는 새로운 공격에 대해서는 탐지 불가능 | - (통계만 가지고 작업을 하다보니) 오탐률(false positive)이 높음<br>- 정상과 비정상 구분을 위한 임계치 설정이 어려움 |
+| **주 적용 장비** | 전통적 NIDS(Snort 등) 중심 | IPS에서 적극 활용 |
 
-- 잠이라는 패턴을 보고 오용탐지는 무조건 오용 탐지라고 하는 반면, 이상 탐지는 양이나 시간을 보고 결정한다.
-- 실무에서는 두 방법을 적절히 조합해서 사용한다.
-- 제로데이 공격(Zero-day attack): 신규 프로그램에 대한 패치가 나오기 전에 진행되는 공격
+- 실무에서는 두 방법을 적절히 조합해서 운영한다.
+- Zero-day Attack: 신규 프로그램의 보안 패치가 나오기 전, 공격 패턴도 공개되지 않은 상태에서 감행되는 공격으로 오용탐지에서는 탐지 룰이 없어 미탐률이 높아진다.
 
 ##### 침입 탐지 시스템 한계
 
-- 오탐지(false positive)와 미탐지(false negative) 문제 발생
+- 오탐지(False Positive: 정상인데 공격으로 오인)와 미탐지(False Negative: 공격인데 놓침)가 공존하므로 두 탐지 방식을 적절히 배합해야 한다.
     - 공격에 대한 패턴을 모르다면 분석과 탐지가 어려움
     - 유명한 기존 공격들에 대해서는 만들어 놓은 탐지룰이 많을 것이다.
     - 하지만 신규 공격에 대해서는 탐지룰이 없다. 이로 인해 신규 공격을 탐지하지 못해 미탐률이 높다.
-- out of path 모드로 설치한 경우 실시간 공격을 막을 수 없다.
-    - 대부분 out of path 모드로 설치되어 있다.
-- 단편화(fragmentation), 난독화, 암호화와 같은 기술은 감지하지 어렵다.
+- 실시간 차단 불가의 전제조건: NIDS가 차단 기능이 전혀 없는 것이 아니라, 일반적으로 Out-of-Path 모드로 설치해 운영하기 때문에 실시간 공격을 막을 수 없다.
+- 단편화(Fragmentation), 난독화, 암호화된 악성 트래픽은 탐지가 어렵다.
 
 #### 침입 방지 시스템(Intrusion Prevention System)
 
-- 침입탐지시스템의 악성코드 탐지(detection) 기능과 방화벽의 악성코드 차단(blocking) 기능이 결합되어 있다.
-    - IDS + Firewall
-- 이상 행위 탐지(anomaly detection)를 통해 알려지지 않은 공격 패턴에 대응한다.
+- 등장 배경: 1세대 방화벽(악성코드 탐지 약함)의 차단(blocking) 기능과 IDS(차단 기능 약함)의 탐지(detection) 기능을 결합한 고가 보안 장비이다.
+- 동작 방식: 이상행위 탐지(anomaly detection) 기반으로 알려지지 않은 공격에 대응한다.
     - 전통적인 NIDS는 오용 탐지 기법을 사용한다.
-- 공격에 대한 사전 방지를 조치하는 것으로 in-line 방식으로 설치 및 운영한다.
+- 사전 예방을 위해 In-Line 모드로 설치하는 능동형 보안 솔루션이다
+    - IDS = 탐지 후 사후에 조치를 취하는 기술
+    - IPS = 예방적이고 사전에 조치를 취하는 기술
+- 문지기 vs 사복경찰 비유: 방화벽이 관리자가 만든 룰대로만 거르는 문지기(정적 차단)라면, IPS는 룰을 일일이 넣지 않아도 망 내 수상한 패킷을 스스로 판단해 즉시 신분검색·차단하는 사복경찰(능동 차단)이다.
 - 실시간 패킷에 대한 침입 차단, 인터넷 웜, 악성 코드 및 해킹에 기인한 유해 트래픽 차단한다.
     - 방화벽보다 Advanced된 기능이다.
-- 능동형 보안 솔루션
-    - IDS: 탐지 후 사후에 조치를 취하는 기술
-    - IPS: 예방적이고 사전에 조치를 취하는 기술
-- IPD가 방화벽 앞이나 뒤에 설치되어 다단계 필터 역할을 수행할 수 있다.
-    - Firewall은 접근제어룰을 관리자가 만든다. NIDS는 탐지룰을 관리자가 만든다. IPS는 접근 제어룰을 만들 필요가 없고 탐지룰을 만들지 않아도 탐지를 할 수 있다.
-    - 방화벽은 정적인 탐지라면 IPS는 능동적인 탐지를 수행한다.
 
 ![1797301921975](image/network_security/1797301921975.png)
-
-- 보안 장비의 핵심은 다량의 패킷을 받아도 문제 없는 프로세스를 만드는 것이다. 
-- 보안 장비는 모든 기능을 다 올려도 거뜬히 처리할 수 있는 것이 보안 회사들의 목표이다.
-- fortinet: 보안 장비를 만드는 회사
 
 ##### 침입 차단 시스템 필터들
 
@@ -4167,13 +4187,19 @@ This is the plain text
 | 6 | L7 필터: TCP /IP 단편화, 웹 우회 공격 등 L7 프로토콜 디코딩을 통한 필터 |
 | 7 | 데이터 콘텐츠 내용을 기준으로 필터링 여부 결정 |
 
+- 다단계 필터링과 7단계 필터: 방화벽 앞뒤에 IPS를 배치해서 1·2차 필터를 구성하는 다단계 필터 역할을 수행할 수 있다.
+- IPS가 차단을 맡고 기존 방화벽은 NAT 전용으로 활용할 수 있다. 
+- IPS는 방화벽 필터 → 트래픽·QoS → 프로토콜 무결성 → 시그니처 이상 감시 → DoS/DDoS 스캔 → L7 디코딩 → 데이터 콘텐츠 필터링 등 최대 7단계 검사를 수행한다. 모든 필터를 켜면 In-Line 구간에서 병목이 발생할 수 있어, 제조사(예: Fortinet)의 핵심 경쟁력은 전용 CPU·프로세서 성능에 있다.
+    - 보안 장비는 모든 기능을 다 올려도 거뜬히 처리할 수 있는 것이 보안 회사들의 목표이다.
+
 ![1797304577152](image/network_security/1797304577152.png)
 
-### Web Application Firewall(WAF)
+### Web Application Firewall(WAF, 웹 방화벽)
 
 - 웹 컨텐츠(HTTP/HTTPS)를 분석하여 공격을 탐지 및 차단하는 기능을 가진 방화벽이다.
     - OWASP Top 10의 웹 공격에 사용되는 요청 파라미터 패턴을 분석한다.
     - 웹 공격만 전용적으로 차단하는 방화벽이다.
+- 일반 방화벽은 웹 서비스를 위해 80·443 포트를 열어두므로 웹 해킹에 취약하다. WAF는 일반 방화벽 뒤, 웹 서버 앞단(Client → 방화벽 → WAF → Web Server → WAS → DB)에 배치되어 HTTP/HTTPS 웹 콘텐츠를 분석하고 웹 공격만 전용으로 차단한다.
 
 ![1797303246564](image/network_security/1797303246564.png)
 
@@ -4181,30 +4207,23 @@ This is the plain text
 
 - NAC 기반 구성도<br>
     ![1797303231246](image/network_security/1797303231246.png)
-- 점검항목
-    - ❶ 정상적인 장치/사용자 인증 확인
-    - ❷ 안티바이러스 설치 여부 점검
-    - ❸ 보안패치 설치 여부 점검
-- 직원 노트북의 serial number와 mac address를 비교해서 우리가 발급한 노트북과 동일한지 확인한다. ip는 변경될 수 있다.
 
-### UTM(Universal Threat Management)
+- 사내망을 아무리 요새화해도 재택근무자·외부 직원 단말이 감염된 채 접속하면 내부망이 뚫린다. NAC은 외부 단말이 인트라넷 접속 시 처음 만나 ① 회사 지급 장비 여부(고정값인 MAC 주소·시리얼 번호) 및 직원 인증, ② 안티바이러스 설치 여부, ③ OS 보안 패치 설치 여부를 점검해 통과(YES) 시에만 내부 서버 접근을 허용하고, 미준수(NO) 시 차단 후 재설치를 유도한다.
 
-- 통합 보안 장비
+### UTM(Universal Threat Management, 통합보안 장비)
+
 - 다양한 보안 기능을 하나의 장비로 통합하여 제공하는 보안 솔루션
 - 네트워크는 간단해져서 투자 비용은 줄고 관리는 쉬워짐
 - 중소 규모의 네트워크를 중심으로 많이 적용되고 있는 장비
-- 복잡한 여러 장비로 구축(방화벽, IPS / IDS, VPN, URL Filters, Antivirus) vs UTM 단일 장비로 구축
+- 방화벽·IDS/IPS·VPN·URL 필터링·안티바이러스 등을 한 장비에 통합해 웹 화면의 탭(Tab) 형태로 관리한다. 비용과 관리 부담이 적어 중소기업·초중고교 등 소규모 망에 적합하지만, Throughput(처리율) 한계로 대량 트래픽이 오가는 대기업에는 부적합하다.
 
 ![1797304478509](image/network_security/1797304478509.png)
 
-### VPN(Virtual Private Network)
+### VPN(Virtual Private Network, 가상 사설망)
 
-- 인터넷과 같은 공중망을 이용하여 마치 사설망을 사용하듯 네트워크를 안전하게 연결하기 위한 통신 터널을 만들어 데이터를 안전하게 전송하는 시스템
-    - 가짜의 사설망은 공용망이라는 의미이다. 개인망처럼 안전하게 사용하게 해주는 망이다. 
-    - 데이터를 전송하기 위해 사용하는 망은 공용망인데, 개인망처럼 느껴지게 해준다는 망이다.
-- 망 구분
-    - 공용망(public network)
-    - 개인망(private network)
+네트워크는 공용망(Public Network, 인터넷)과 개인망(Private Network, 사설망)으로 나뉜다. 과거 본사-지사 연결에 쓰던 전용회선은 안전하지만 비용이 매우 비싸고, 일반 인터넷망은 저렴하지만 스니핑 등 기밀성 위험이 크다. VPN은 인터넷과 같은 공중망을 이용하여 마치 사설망을 사용하듯 네트워크를 안전하게 연결하기 위한 통신 터널을 만들어 데이터를 안전하게 전송하는 시스템이다.
+  - 가짜의 사설망은 공용망이라는 의미이다. 개인망처럼 안전하게 사용하게 해주는 망이다. 
+  - 데이터를 전송하기 위해 사용하는 망은 공용망인데, 개인망처럼 느껴지게 해준다는 망이다.
 
 ![1797303188891](image/network_security/1797303188891.png)
 
@@ -4225,99 +4244,78 @@ This is the plain text
 ![1797304412707](image/network_security/1797304412707.png)
 
 - VPN = 캡슐화 기술 = 터널 기술
-- Remote Access VPNs: Clientless SSL VPN(SSL/TLS), Full-Tunnel Client-Based SSL VPN(SSL/TLS/DTLS), Full-Tunnel Client-Based IPsec VPN(IPsec)
-- Site-to-Site VPNs: Remote Site ↔ Enterprise Network(IPsec)
-- Site-to-Site VPNs: 그룹대 그룹으로 전송하는 방법
-- Remote Access VPNs: 하나의 사용자가 기업망에 접근하는 것이다.
+- 실무 배치 및 구성 유형: 전용 장비도 있으나 실무에서는 주로 방화벽(예: Cisco ASA)에 VPN 기능을 올려 사용하며, 소규모 회사는 라우터의 VPN 기능을 활용한다.
+    - Site-to-Site VPN(망 대 망, n:n): 본사 ↔ 지사 간 연결에 주로 IPSec 사용.
+    - Remote Access VPN(개인 대 그룹, 1:n): 재택·외근자가 본사 접속 시 사용. IPSec은 안전하지만 협상 과정이 무거워 최근에는 가벼운 SSL/TLS 기반 SSL VPN 에이전트를 노트북에 설치해 주로 사용한다. 에이전트를 켜면 단말 실제 IP(예: 192.168.1.10) 대신 Virtual IP가 할당되어 인터넷 구간(암호화 구간)을 통과한다(내부 구간은 평문).
 - 녹색 부분은 평문이고 빨간색 부분은 암호화된 것이다.
 
 ### SSL/TLS
 
 - 응용계층을 보호하는 프로토콜
 - 웹 브라우저에 기본적으로 탑재되어 있음
-- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 함
 - TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성
 - SSL/TLS 프로토콜이라는 용어 사용
+- SSL과 TLS의 관계 및 계층: SSL 1.0 → 2.0 → 3.0을 거쳐 SSL 3.1이 TLS 1.0으로 개명되었다(SSL 3.1 = TLS 1.0, SSL의 자녀가 TLS). 원래 SSL은 5계층(세션 계층) 프로토콜이었으나 TLS로 발전하며 4계층(전송 계층)까지 커버하게 되어 4.5계층으로 보기도 하며, 계층상으로는 5계층으로 정리한다.
 
 | SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
 | --- | --- |
 | 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화<br>HTTP 패킷 보호가 주용도 |
 
-- SSL/TLS Protocol stack
+#### SSL/TLS Protocol stack
 
-    | 계층 | 구성 |
-    | --- | --- |
-    | Application Layer | HTTP, FTP, NNTP, XMPP, ... |
-    | SSL/TLS - Handshake Layer | Handshake, Change CipherSpec, Alert |
-    | SSL/TLS - Record Layer | Record |
-    | Transport Layer | TCP/IP |
+![1797339968460](image/network_security/1797339968460.png)
+
+![1797339995514](image/network_security/1797339995514.png)
 
 ![1797228239054](image/network_security/1797228239054.png)
+
 - 인증서 안에는 공개 키와 사용하는 해시 알고리즘이 들어있다.
     - 우리 사이트 위조 사이트 아니라고 말하기 위해 인증서를 보낸 것이다.
 - HTTPS는 인증서 기반의 암호화이다.
 
 #### SSL/TLS Processing(1)
 
-- Client가 server에 접속하면 서버인증서를 전송 받는다.
-- Client는 받은 서버 인증서를 분석하여 신뢰할 수 있는 인증서 인지 검토
-- 서버의 공개 키를 추출
-- Client가 세션키로 사용할 임의의 메시지는 서버의 공개키로 암호화하여 서버에 전송
-- 서버에서는 자신의 개인키로 세션키를 복호화
-- 세션키를 사용하여 대칭키 암호 방식으로 메세지를 암호화하여 클라이언트와 통신
+- 대칭키 + 비대칭키 역할 분담(핵심 원리):
+    - 실제 데이터 암호화는 속도가 빠른 대칭키(비밀키 / 세션키)로 수행한다.
+    - 서버가 인증서 안에 넣어 전달하는 공개키(비대칭키)의 진짜 목적은 실제 데이터 암호화가 아니라, 클라이언트가 생성한 세션키(대칭키)를 안전하게 암호화해 서버로 전달하는 것이다.
+
+- 3단계 흐름(크롬 https://www.naver.com 인증서 세부 정보의 주체 공개 키 확인 시연)
+    1. 서버가 공개키·개인키 쌍을 생성해 두고, 클라이언트 접속 시 인증서 안에 공개키를 담아 전달한다.<br>
+    ![1797340253248](image/network_security/1797340253248.png)
+    2. 클라이언트(OS·브라우저)가 대칭키인 세션키를 생성한 뒤, 서버 인증서의 공개키로 세션키를 암호화해 전송한다.<br>
+    ![1797340329347](image/network_security/1797340329347.png)
+    3. 서버가 오직 자신만 가진 개인키로 이를 복호화해 양측이 동일한 세션키를 공유하고, 이후 실제 데이터 통신은 모두 이 세션키(대칭키)로 암·복호화한다.<br>
+    ![1797340378350](image/network_security/1797340378350.png)
 
 #### SSL/TLS Processing(2)
 
-![1797310976032](image/network_security/1797310976032.png)
-
-| 순서 | 메시지 | 방향 |
-| --- | --- | --- |
-| ❶ | Client Hello | Client → Server | 나 이런 알고리즘 암호화 세트 쓸 수 있어
-| ❷ | Server Hello | Server → Client | 인증서, 공개키 넣을 수 있다.
-| ❸ | Certificate | Server → Client | 너도 인증서 있다면 알려줘
-| ❹ | Server Key Exchange | Server → Client |
-| ❺ | Certificate Request | Server → Client |
-| ❻ | Server Hello Done | Server → Client |
-| ❼ | Certificate | Client → Server |
-| ❽ | Client Key Exchange | Client → Server |
-| ❾ | Certificate Verify | Client → Server |
-| ❿ | Change CipherSpec | Client → Server |
-| ⓫ | Finished | Client → Server |
-| ⓬ | Change CipherSpec | Server → Client |
-| ⓭ | Finished | Server → Client |
+![1797340516880](image/network_security/1797340516880.png)
 
 - 점선은 선택, 실선은 필수라서 점선은 안 보일 수 있다.
 
+❶: 나 이런 알고리즘 암호화 세트 쓸 수 있어<br>
+❷: 인증서, 공개키 넣을 수 있다.<br>
+❸: 너도 인증서 있다면 알려줘
 
+##### SSL/TLS Handshake 절차 및 Wireshark(facebook_login.pcap) 대조 분석
+
+- Client 172.16.0.122(포트 54595) ↔ Server 69.63.180.173(포트 443).
+- Frame 1~3(TCP): SSL/TLS는 TCP 기반이므로 먼저 TCP 3-Way Handshake(SYN → SYN, ACK → ACK)를 완료한다.<br>
+    ![1797340834323](image/network_security/1797340834323.png)
+- Frame 4(Client Hello): 클라이언트가 자신이 지원하는 보안 알고리즘 조합 목록인 Cipher Suite(실습 패킷에서는 35개)를 서버에 제시한다.<br>
 ![1797310544859](image/network_security/1797310544859.png)
-- Cipher Suite를 볼 수 있다.
-
+- Frame 5(Server Hello, Certificate, Server Hello Done): 서버가 클라이언트 목록 35개 중 최적의 1개(실습 패킷: TLS_RSA_WITH_RC4_128_MD5)를 골라 협상(Negotiation)을 확정하고, subjectPublicKeyInfo에 서버 공개키가 담긴 인증서(Certificate)를 전송한다. 일반 웹 접속에서는 선택 항목인 Certificate Request(클라이언트 인증서 요청)가 생략된다.<br>
 ![1797310953858](image/network_security/1797310953858.png)
-- 인증서를 확인할 수 있다.
+- Frame 7(Client Key Exchange, Change Cipher Spec, Encrypted Handshake Message): 클라이언트가 세션키를 서버 공개키로 암호화해 전송하고 암호화 전환을 통보한다.
+- Frame 8~11: 서버의 Change Cipher Spec / Finished 이후, 암호화된 Application Data로 실제 데이터를 송수신한다.
 
 #### SSL/TLS Processing(3)
 
-1. client hello (client → server)
-    - 클라이언트가 생성한 랜덤 데이터
-    - 사용 가능한 암호화 방식 후보들
-2. server hello (server → client)
-    - 서버가 생성한 랜덤 데이터
-    - 서버가 선택한 클라이언트 암호화 방식
-    - 인증서
-3. 인증서 확인, pre master secret 암호화 (client)
-    - 인증서가 CA에 의해서 발급된 것인지 확인(전자서명 활용)
-    - 랜덤 데이터 1,2를 조합해서 pre master secret 키 생성(대칭키로 활용 예정)
-4. pre master secret (client → server)
-    - 인증서 안에 들어있는 공개키를 이용하여 pre master secret 값을 암호화하여 서버로 전송
-5. pre master secret 복호화 (server)
-    - 서버는 자신의 비공개 키로 복호화
-6. master secret 및 session key(대칭키) 생성 (client, server)
-7. session key를 활용한 대칭키 암호화 방식 통신 (data)
-8. 세션 종료, session key 폐기
+![1797340714937](image/network_security/1797340714937.png)
 
 #### Cipher Suite
 
-- [프로토콜][키 교환][인증]WITH[대칭 암호]_[해시]
+- [프로토콜]*[키교환]*[인증]*WITH*[대칭암호]_[해시]
     - (예) `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA (0xc00a)`, `TLS_DHE_RSA_WITH_AES_256_CBC_SHA (0x0039)`
 
 | 구성 | 예 | 설명 |
@@ -4338,50 +4336,39 @@ This is the plain text
 
 ### IPSec(IP Security)
 
-- IETF(국제 인터넷 기술 위원회)에서 IP 보안을 위하여 설계한 표준
-- IP계층 보안에 대해 안정적이고 표준화된 기초를 제공
-- 종단 노드구간 또는 보안/터널 게이트웨이 구간에 IP 패킷 보안 서비스를 제공하는 네트워크 계층의 보안 프로토콜
-- IP계층에서 직접 보안 서비스를 제공함에 따라 상위 계층 프로그램의 변경이 필요하지 않음
+- IETF(국제 인터넷 기술 위원회)에서 IP 보안을 위하여 설계한 표준이다.
+- IP계층 보안에 대해 안정적이고 표준화된 기초를 제공한다.
+- 종단 노드구간 또는 보안/터널 게이트웨이 구간에 IP 패킷 보안 서비스를 제공하는 네트워크 계층의 보안 프로토콜이다.
+- IP계층에서 직접 보안 서비스를 제공함에 따라 상위 계층 프로그램의 변경이 필요하지 않다.
 
 #### IPSec Transport Mode와 Tunnel Mode
 
 | 구분 | 전송 모드 (Transport Mode) | 터널 모드 (Tunnel Mode) |
 | --- | --- | --- |
 | 주요 용도 | Host-to-Host (PC 간 직접 통신)<br>종단 장치(End-point)가 암호화 수행 | Site-to-Site (VPN 장비 간 통신)<br>VPN 게이트웨이(방화벽, 라우터)가 암호화 수행 |
+| 패킷 구조 | Original IP Header + ESP Header + Encrypted(TCP/UDP+Data) + ESP Trailer + ESP Integrity(HMAC) | New IP Header + ESP Header + Encrypted(Original IP Header+TCP/UDP+Data) + ESP Trailer + ESP Integrity(HMAC) |
 | IP 헤더 | 기존 IP 헤더를 그대로 사용 | 새로운 IP 헤더(New IP Header) 추가 |
-| 암호화 범위 | 페이로드(데이터)만 암호화 | 기존 IP 헤더를 포함한 전체 암호화 |
+| 암호화 범위 | 3계층 헤더 미암호화, 4계층부터 암호화<br>페이로드(데이터)만 암호화 | 3계층 헤더(Original IP; 기존 IP 헤더)까지 통째로 암호화 |
 | 캡슐화 | IP 헤더와 데이터 사이에 ESP/AH 삽입 | 기존 패킷 전체를 ESP/AH로 감쌈 |
+| IP 노출 여부 | 실제 송·수신지 IP 노출 | 새 3계층 헤더(New IP, 예: 1.1.1.1) 부착 → 실제 IP(예: 192.168.1.10) 미노출 |
+| 기밀성·무결성 | 데이터 암호화(기밀성) + ESP Header~Trailer 해시값 HMAC 검증(무결성) | 데이터+IP 헤더 은닉(기밀성) + HMAC 검증(무결성), 도착지 VPN에서 역캡슐화 |
 
-**전송모드와 터널모드의 차이**
-- 전송모드: 3계층 헤더는 암호화시키지 않는다. 4계층부터 암호화를 한다. 송신지의 IP가 노출될 수 있다. 그러나 전송하는 데이터는 암호화가 되기 때문에 기밀성이 보장된다.
-- 터널모드: 3계층 헤더부터 암호화를 한다. 새로운 3계층 헤더를 생성해서 새로운 IP주소가 생성된다. 공격자들이 보는 IP는 송신지 IP가 아니라서 실제 송신지의 IP는 노출되지 않는다. 전송되는 데이터는 암호화가 된다.
+##### IPSec Transport Mode
 
-##### IPSec Transport Mode: 
-
-패킷 보호 구간 = End-Point ↔ End-Point
-
-| 구분 | 패킷 구조 |
-| --- | --- |
-| Original Packet | IP Header \| TCP/UDP/SCTP... Data |
-| After IPSec Transport Mode (ESP) | Original IP Header \| ESP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
-| After IPSec Transport Mode (AH) | Original IP Header \| AH Header \| TCP/UDP/SCTP... Data |
+![1797341376359](image/network_security/1797341376359.png)
 
 - 3계층 헤더는 암호화하지 않고 4계층 헤더부터 암호화 시킨다.
 - ESP Header ~ ESP Trailer 부분을 해시 시켜서 해시값을 전달
 
 ##### IPSec Tunnel Mode
 
-- IPSec Tunnel Mode: 패킷 보호구간 = 보안/터널 게이트웨이 ↔ 보안/터널 게이트웨이 (End-Point ↔ 게이트웨이는 비보호구간)
-
-| 구분 | 패킷 구조 |
-| --- | --- |
-| Original Packet | IP Header \| TCP/UDP/SCTP... Data |
-| After IPSec Tunnel Mode (ESP) | New IP Header \| ESP Header \| Original IP Header \| Encrypted TCP/UDP/SCTP... Data \| ESP Trailer \| ESP Integrity (HMAC) |
-| After IPSec Tunnel Mode (AH) | New IP Header \| AH Header \| Original IP Header \| TCP/UDP/SCTP... Data |
+![1797341504316](image/network_security/1797341504316.png)
 
 - 오리지널 헤더 자체를 암호화해서 새로운 IP Header가 부착된다.
 
 #### ESP Integrity(HMAC) 필드 생성과 검증 과정
+
+![1797341542972](image/network_security/1797341542972.png)
 
 | 구분 | 과정 |
 | --- | --- |
@@ -4423,165 +4410,179 @@ This is the plain text
 
 #### 본사 VPN과 NAC 연동 구조
 
-| 단계 | 내용 |
-| --- | --- |
-| 1단계: 인터넷 구간 통과 및 VPN 게이트웨이 검증/할당 | 원격 사용자 PC → 인터넷 구간(암호화 터널) → 본사 VPN 게이트웨이<br>❶ 사용자 인증 & 패킷 무결성 검사: ID/PWD·OTP 인증, 패킷 변조 확인<br>❷ 복호화(역캡슐화) 및 VPN 전용 가상 IP 할당: 가상 LAN 카드에 내부망 IP 부여 |
-| 2단계: 본사 내부망 진입 및 NAC 단말 무결성 검증 | 복호화된 사내망 패킷 전달 → 본사 NAC 센서 / 정책 서버<br>❸ 할당된 가상 IP 대역 감지 & 단말 보안 상태 점검: 백신 설치 및 최신화 상태 확인, 필수 OS 보안 패치 검사, 기업 보안 정책 준수 여부 진단 |
-| 3단계: 검증 결과에 따른 최종 접근 제어 | 검증 통과(보안 정책 준수) → 사내 내부 업무망 / 핵심 서버: 정상 업무 트래픽 허용, 업무 시스템 및 사내 데이터 접근 허가<br>미준수 / 취약 단말 감지 → 격리 및 치료망(Quarantine VLAN): 접근 차단 및 백신 업데이트/패치 조치, 업무망 접근 차단, 필수 보안 패치 및 백신 강제 업데이트 진행 후 재검증 |
+![1797341771158](image/network_security/1797341771158.png)
+
+- 왜 VPN이 앞이고 NAC이 뒤인가?
+    - 재택근무자 PC가 암호화 터널로 본사에 접속할 때, 암호화된 상태에서는 NAC이 패킷과 단말 내부 상태를 검사할 수 없으므로 반드시 VPN 게이트웨이를 먼저 거친다.
+
+1. 1단계(본사 VPN 게이트웨이): 사용자 인증 및 HMAC 무결성 검사 후 암호화(캡슐화)를 풀어 평문으로 변환하고 가상 사설 IP(Virtual LAN IP)를 할당한다(인터넷 구간 보안 담당).
+2. 2단계(본사 NAC 센서·정책 서버): 평문화된 상태에서 단말의 백신 설치·업데이트, OS 보안 패치, 단말 무결성을 점검한다(내부망 진입 단말 상태 검증 담당).
+3. 3단계(최종 접근 제어): 정책 준수(YES) 시 ERP·그룹웨어·파일 서버 등 사내 핵심 업무망 접근을 허용하고, 미준수(NO) 시 격리·치료망(Quarantine VLAN)으로 유도해 백신·패치 조치 후 재접속·재검증한다.
 
 - VPN: 인터넷 구간 보안(인증, 암호화, 무결성) 담당
 - NAC: 내부망 진입 단말 상태(무결성, 정책) 검증 담당
 
 ### 보안망 구성도
 
-[image]
-인트라넷 구성도 워커 존과 서버 존으로 나뉜다.
+![1797341955681](image/network_security/1797341955681.png)
 
-[image]
-- Web Server가 가장 대표적인 Public Server 종류이다. Web Server 이외에도 Mail Server, DNS Server를 Pulic Server로 사용할 수 있다.
-- WAF 밑에 L7스위치를 사용하는 게 더 낫다.
+Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위치한 Worker Zone(WebProxy → Switch)과 내부 직원 전용 서버·DB가 위치한 Server Zone(IPS → 내부 서버·DB)으로 분리한다. 워커존 직원이 서버존에 접근할 때도 내부 방화벽 인증을 거쳐야 한다.
 
-[image]
+![1797341999173](image/network_security/1797341999173.png)
 
-### 실습
+- DMZ Zone 퍼블릭 서버와 특화 보안 장비:
+    - 대표 퍼블릭 서버 3종: Web Server, Email Server(과거 네이버 메일 등 홍보·대외 서비스용), DNS Server(구글 8.8.8.8·KT 등 대외 제공).
+    - 서버별 특화 보안 배치: 웹 서버 앞단에는 WAF + L4 로드밸런서를 두거나, 최근에는 로드밸런싱과 웹 방화벽 기능을 모두 제공하는 L7 스위치로 통합 배치하는 편이 유리한다. 이메일 서버 앞단에는 스팸 차단 시스템을 배치하며, NIDS는 필요한 모든 구간에 설치할 수 있다.
 
-- NIDS 위에다가 NIDS 프로그램 설치할 것이다.
+![1797345067190](image/network_security/1797345067190.png)
+
+내부 우회 침투 시나리오(은행 지점 단말 사례): 본사 데이터센터(IDC, Server Zone)는 보안 검수 1등급 수준으로 방어가 철저해 직접 침투가 어렵다. 공격자는 상대적으로 보안이 약한 Worker Zone(예: 은행 지역 지점 단말기) 취약점에 1차 안착한 뒤 직원 ID/PW를 탈취해 내부 라인을 타고 본사 서버존으로 침투한다. 특히 AI 등장 이후 단말기 취약점 탐색이 쉬워지면서 이런 경로의 공격이 증가하고 있다.
+
+![1797345182859](image/network_security/1797345182859.png)
+
+- 대규모 기업망 구성: 인터넷 존(라우터 → L4 FLB → 다중 방화벽 → L4 → IPS/VPN), DMZ 존(IPS → 방화벽 → WAF 3중 필터링), 인트라넷 존(워커존 + 업무서버 존 + DB/SAN 스토리지 존)으로 다중화·세분화된다.
+- 보안관제(통합서버존) 영역: 전 구간의 네트워크 장비·보안 장비·서버로부터 로그와 패킷을 실시간 수집해 통합로그관리시스템 기반으로 이상징후를 분석한다.
+    - NMS: 라우터·스위치·방화벽·IPS·VPN 등 네트워크 및 보안 장비의 로그·패킷 분석.
+    - SMS: 웹·업무·DB 서버 및 OS에서 올라오는 로그·패킷 분석.
+    - 직무별 역할 구분
+        - 인프라 담당자(네트워크 망 구축)
+        - 서버 담당자(서버 구축·운영)
+        - 보안 담당자(보안 장비 구축·정비)
+        - 보안관제 담당자(관제 영역에서 로그·패킷 분석 및 이상징후 탐지, CERT팀과 침해 대응 협업).
+
+![1797345364476](image/network_security/1797345364476.png)
+5번째 PBL 과제 안내: 이중화된 기업망 구성도를 보고 인터넷 존 / DMZ 존 / 인트라넷 존 영역을 직접 구분하는 과제가 부여된다.
+
+### Snort(NIDS) 실습
+
+#### 실습 환경 토폴로지 및 NFV·Snort vs Suricata 개념
+
+- 실습 토폴로지(중앙 HUB 연결, VMware 4대 VM 실행):
+    - Gateway: 192.168.10.2/24
+    - Kali(공격자): 192.168.10.10/24 (계정 kali / kali)
+    - Metasploitable2(타겟 서버): 192.168.10.20/24
+    - Client(Windows): 192.168.10.30/24
+    - NIDS(Ubuntu 24.04, 호스트명 ikjun): 192.168.10.100/24 (계정 ikjun / 1234)
+- NFV(Network Functions Virtualization, H/W·S/W 분리): 원래 NIDS는 전용 하드웨어 장비이지만, 최근에는 H/W와 S/W를 분리하는 NFV 개념으로 일반 Ubuntu 서버(H/W) 위에 NIDS 프로그램(S/W)을 설치해 활용한다.
     - NIDS는 굳이 하드웨어가 필요하지 않다.
-    - NIDS중 가장 유명한 snort를 이용할 것이다.
-        - snort는 NIDS +  탐지기술 -> 더 발전된 형태: suricata
-        - snort는 시그니처 기반의 NIDS
-![1797314389504](image/network_security/1797314389504.png)
+- Snort vs Suricata: Snort는 대표적인 오픈소스 시그니처 기반 NIDS이다. 현업에서는 최신 엔진인 Suricata를 많이 쓰지만 Snort의 탐지 룰 문법을 그대로 계승하므로 Snort로 기본기를 익힌다. 단, Snort는 오래된 엔진이라 최신 리눅스 랜카드명인 ens33에서 패킷 수집이 원활하지 않을 수 있어 eth0으로 변경해 사용한다(Suricata는 변경 불필요).
 
-1. 차례대로 입력
-```bash
-apt-get update
-apt-get install –y net-tools
-nano /etc/default/grub 
-     GRUB_CMDLINE_LINUX="find_pressed=/preseed.cfg auto noprompt priority=critical locale=en_US net.ifnames=0 biosdevname=0"
-grub-mkconfig -o /boot/grub/grub.cfg
-reboot
-```
-- 주석 처리<br>
-- ![1797314747663](image/network_security/1797314747663.png)
+#### NIDS 랜카드명 변경(ens33 → eth0) 및 고정 IP 재설정 트러블슈팅
 
-![1797315093411](image/network_security/1797315093411.png)
+1. 관리자 전환 및 net-tools 설치(NIDS 터미널):
+    
+    ```bash
+    sudo su - root
+    apt update
+    apt install -y net-tools
+    ifconfig
+    ```
+    
+    - 기존 인터페이스명이 ens33(192.168.10.100)임을 확인한다.
+2. GRUB 부트 설정 수정(`/etc/default/grub`, GitHub LAN card Trans 파일 참고):
+    
+    ```bash
+    nano /etc/default/grub
+    ```
+    
+    - 리눅스 설정 변경 시 기존 줄을 지우지 말고 앞에 #으로 주석 처리한 뒤 아래에 새 설정을 추가한다.
 
-![1797315552920](image/network_security/1797315552920.png)
+    ![1797314747663](image/network_security/1797314747663.png)
+    ```
+    #GRUB_CMDLINE_LINUX=""
+    GRUB_CMDLINE_LINUX="find_pressed=/preseed.cfg auto noprompt priority=critical locale=en_US net.ifnames=0 biosdevname=0"
+    ```
+   - 핵심 옵션: `net.ifnames=0`(전통적 eth0/eth1 네이밍 유지), `biosdevname=0`(BIOS 자동 장치명 비활성화).
+   - nano 저장 및 종료: Ctrl+O → Enter → Ctrl+X.
+3. GRUB 반영 및 재부팅:
+    
+    ```bash
+    grub-mkconfig -o /boot/grub/grub.cfg
+    reboot
+    ```
+    
+    - 출력 끝에 done 확인 후 재부팅한다.
+4. 재부팅 후 고정 IP 재설정 및 트러블슈팅:
+    - 재부팅 후 `ifconfig`로 eth0 변경을 확인하면, 인터페이스명 변경으로 기존 IPv4 설정이 초기화되어 Connection failed 알림이 뜬다.
+    - GUI Settings → Network → Wired 톱니바퀴 → IPv4 → Manual 선택 후 Address 192.168.10.100, Netmask 255.255.255.0, Gateway 192.168.10.2, DNS 192.168.10.2 입력 → Apply 클릭.
+    - 주의(실습 트러블슈팅): Apply 직후 `ifconfig`에 IP가 보이지 않는다면 Network 화면에서 Wired 토글 스위치가 꺼져 있는 상태이다. Wired 토글을 켜서 주황색 ON(Connected) 상태로 활성화한 뒤 `ifconfig`로 eth0의 192.168.10.100 적용을 최종 확인한다.
 
-![1797317944184](image/network_security/1797317944184.png)
-snort.conf -> 메인 파일
+#### Snort 설치·구동 확인 및 디렉터리 구조·룰 3분류
 
-- `cat backdoor.rules | less`<br>
-    ![1797318045954](image/network_security/1797318045954.png)
-    - 무료룰이다.
-- Detection rule의 종류
-    - 무료로 제공되는 rule: 유명한 기존 공격들에 대한 탐지룰
-    - 유료로 제공되는 rule: 최근에 생성된 공격들의 탐지룰
-    - 자체 생성되는 rule(local): 회사 정책에 의해서 생성된 탐지룰
+1. Snort 설치 및 검증(반드시 root 권한으로 실행):
+    
+    ```bash
+    apt install -y snort
+    snort -V
+    systemctl status snort
+    ```
+    
+    - 설치 도중 TUI 입력 창(Address range for the local network)에서 기본값(192.168.0.0/16)을 지우고 실습 대역인 192.168.10.0/24를 입력한다.
+    - `snort -V`(대문자 V)로 Version 2.9.20 GRE 설치 확인, `systemctl status snort`로 active (running) 상태를 확인한다.
+2. 핵심 디렉터리 및 파일 탐색(`/etc/snort`, `/etc/snort/rules`):
+    - snort.conf: Snort 전체 동작을 제어하는 중앙(메인) 환경설정 파일(9단계 설정, HOME_NET/EXTERNAL_NET 변수 및 RULE_PATH 포함).
+    - `/etc/snort/rules`: 공격·프로토콜별 탐지 룰 파일(backdoor.rules, dos.rules, ftp.rules, scan.rules, local.rules 등) 위치. #으로 시작하는 줄은 주석이며 alert로 시작하는 줄이 실제 룰이다.
+    ![1797317944184](image/network_security/1797317944184.png)
+3. Detection Rule(탐지 룰) 3가지 분류:
+    - 무료 룰: 오래되고 유명한 기존 공격에 대해 기본 제공되는 룰(`/etc/snort/rules/*.rules`).
+    - `cat backdoor.rules | less`<br>
+        ![1797318045954](image/network_security/1797318045954.png)
+    - 유료 룰: 최근 등장한 신규 공격을 탐지하기 위해 기업이 구매·적용하는 룰.
+    - 자체 생성 룰(local): 회사 정책에 맞춰 직접 작성하는 룰(`/etc/snort/rules/local.rules`, 초기 상태는 주석만 존재).<br>
+    ![1797318363149](image/network_security/1797318363149.png)
+        - 현재는 local rules가 없다.
 
-![1797318363149](image/network_security/1797318363149.png)
-- 현재는 local rules가 없다.
+#### 무료 룰 탐지 실험(Xmas vs Null Scan) 및 로그 확인 방식
 
-5) Snort Rule 생성관련파일
-    - /etc/snort/rules
-        ✓ Snort가 탐지에 사용하는 rule 파일들이 저장되어 있음
-        ✓ 여러 개의 룰 파일들이 존재하며, 각 파일은 탐지하려는공격 유형 또는 프로토콜별로 분류되어있음
-    - /etc/snort/rules/local.rules
-        ✓ 새rule 추가시사용
-        ✓ 사용자가 직접 작성하는 custom rule 파일
+- Snort 탐지 결과 확인 방식 2가지<br>
+    ① 관리자 콘솔 실시간 알림(`snort -A console -c /etc/snort/snort.conf`)<br>
+    ② 로그 파일 실시간 확인(`tail -f /var/log/snort/snort.alert.fast` - 수업 기본 방식). 로그에는 발생 시간, 탐지 메시지, 공격자 IP:Port → 대상 IP:Port가 필수 기록된다.
+- 기존 무료 룰 비교 실험(NIDS에서 `systemctl restart snort` 후 `tail -f /var/log/snort/snort.alert.fast` 대기):
+    - Kali에서 Xmas Scan 실행(`nmap -sX 192.168.10.20`): 내장 무료 룰([1:1228:7] SCAN nmap XMAS)로 다수 포트가 즉시 탐지된다.
+    - Kali에서 Null Scan 실행(`nmap -sN 192.168.10.20`): Null Scan 전용 무료 룰이 없어 일반 TCP 스캔 룰([1:628:7] SCAN nmap TCP)로 극소수만 잡힌다 → 이처럼 기본 룰에 없는 공격을 잡기 위해 자체 로컬 룰 작성이 필요하다.
 
-6) Snort 설정파일
-snort -T -c /etc/snort/snort.conf
-✓ Snort IDS 테스트
-✓ 옵션–T는테스트모드, 옵션–C는설정파일을지정하여 설정오류를확인
-✓ Snort successfully validated the configuration 문구가뜨면관제시문제없음을의미
-✓ 문법적오류가발생시문제발생원인확인가능
-✓ 실제 패킷캡처는하지않음
-snort -ieth0 -c /etc/snort/snort.conf
-✓ 생성된룰적용후 IDS 실행
-✓ 옵션-i은분석할네트워크인터페이스를지정
-✓ Snort를침입탐지시스템(IDS) 모드로실행하는기본적인명령
-✓ 실제네트워크트래픽을 캡처하고분석, 룰(rule)에따라실시간탐지수행
+#### Snort 룰 문법 구조 및 적용 4단계 파이프라인
 
-7) Snort 탐지로그 확인
-snort -A console -c /etc/snort/snort.conf
-✓ 콘솔에서실시간로그확인
-✓ Snort가탐지한경고를 터미널화면에 바로출력
-✓ 로그파일대신즉시결과를확인가능
-tail -f /var/log/snort/snort.alert.fast
-✓ Snort가남긴로그파일을실시간으로출력
-✓ -f : 파일이갱신될때마다실시간으로추가내용출력
-✓ Snort가탐지한경로를실시간으로모니터링
+- 룰 헤더(Header): [Action] [Protocol] [Src IP] [Src Port] [Direction] [Dst IP] [Dst Port]
+    - Action: 공격이 발견됐을 때 어떻게 하겠다.
+        - alert(관리자 알림 + 로그 기록, 대표 액션)
+        - drop(패킷 폐기).
+    - Protocol: tcp, udp 등 검사할 프로토콜 지정.
+    - IP / Port: 알 수 없거나 전체를 볼 때 any 사용.
+    - Direction: 단방향은 ->, 양방향 모니터링은 <> 사용.
+        - 송신지 ip port <-> 수신지 ip port
+        - 송신지 ip port -> 수신지 ip port
+- 룰 옵션(Option, 괄호 내부 작성 규칙):
+    - 하나의 필드 안에서 필드명과 값은 콜론(:)으로, 필드와 필드 사이는 세미콜론(;)으로 구분한다.
+    - `msg:"...";`: 로그에 출력될 공격 설명(기존 내장 룰과 구분하기 위해 본인 영문 ID 병기 권장).
+    - 핵심 시그니처: 헤더 기반(`flags:UPF;` 등) 또는 페이로드 데이터 기반(`content:"login incorrect"; nocase;` - nocase는 대소문자 무시).
+    - sid: 로컬 룰 고유 번호는 관례적으로 300만(3000000) 이상을 부여한다.
+- 허브(HUB)망 기반 NIDS 탐지 원리(도형 비유): VMware 실습망이 허브 구조이므로 NIDS에 ★ 탐지 룰을 적용해 두면, Kali가 Metasploitable2로 ○·□·△·★ 패킷을 보낼 때 허브가 NIDS 랜카드(eth0)로 동일 패킷을 복사 전달하고, NIDS가 ★을 매칭해 즉시 로그를 기록한다.
+- 로컬 룰 작성·검증·적용 4단계(경로·옵션 주의점 포함):
+    1. 룰 작성: `nano /etc/snort/rules/local.rules` (주의: rules 디렉터리 포함 확인) → Ctrl+O, Enter, Ctrl+X 저장.
+    2. 문법 검사: `snort -T -c /etc/snort/snort.conf` → 패킷 캡처 없이 오타·문법만 검사하여 Snort successfully validated the configuration! 확인.
+    3. 인터페이스 적용: `snort -i eth0 -c /etc/snort/snort.conf` → 주의: 반드시 소문자 -i를 사용해야 한다(대문자 -I 입력 시 Can't set DAQ BPF filter to 'eth0' 구문 오류 발생). 정상 구동 시 Commencing packet processing 출력.
+    4. 공격 실행 및 로그 확인: Kali에서 공격 실행 후 NIDS 별도 터미널의 `tail -f /var/log/snort/snort.alert.fast`에서 작성한 메시지와 sid 탐지 확인.<br>
+    ![1797318868925](image/network_security/1797318868925.png)
+    - 로그 파일 필수 항목: 시간(`12/15-16:13:16.499850`)
+    
+#### 실습 예제 1. Stealth Xmas Port Scan 탐지(헤더 기반 시그니처, 공격자 → 서버 방향)
 
-![1797318711160](image/network_security/1797318711160.png)
-- 아직 잡히는 로그가 없다.
-- kali가 meta에게 포트스캔 확인
-    - xmas공격
-        ```bash
-        ┌──(root㉿kali)-[~]
-        └─# nmap -sX 192.168.10.20
-        Starting Nmap 7.99 ( https://nmap.org ) at 2026-12-15 02:13 -0500
-        Nmap scan report for 192.168.10.20
-        Host is up (0.0027s latency).
-        Not shown: 977 closed tcp ports (reset)
-        PORT     STATE         SERVICE
-        21/tcp   open|filtered ftp
-        22/tcp   open|filtered ssh
-        23/tcp   open|filtered telnet
-        25/tcp   open|filtered smtp
-        53/tcp   open|filtered domain
-        80/tcp   open|filtered http
-        111/tcp  open|filtered rpcbind
-        139/tcp  open|filtered netbios-ssn
-        445/tcp  open|filtered microsoft-ds
-        512/tcp  open|filtered exec
-        513/tcp  open|filtered login
-        514/tcp  open|filtered shell
-        1099/tcp open|filtered rmiregistry
-        1524/tcp open|filtered ingreslock
-        2049/tcp open|filtered nfs
-        2121/tcp open|filtered ccproxy-ftp
-        3306/tcp open|filtered mysql
-        5432/tcp open|filtered postgresql
-        5900/tcp open|filtered vnc
-        6000/tcp open|filtered X11
-        6667/tcp open|filtered irc
-        8009/tcp open|filtered ajp13
-        8180/tcp open|filtered unknown
-        MAC Address: 00:0C:29:EA:39:09 (VMware)
-
-        Nmap done: 1 IP address (1 host up) scanned in 2.04 seconds
-        ```
-        - NIDS에서 로그 확인<br>
-            ![1797318868925](image/network_security/1797318868925.png)
-            - 로그 파일 필수 항목: 시간(`12/15-16:13:16.499850`)
-    - Null Scan 공격<br>
-        ![1797319020271](image/network_security/1797319020271.png)
-        - Null Scan에서는 다른 룰이 적용되어서 잡혔다고 볼 수 있다. <br>
-        ![1797319031825](image/network_security/1797319031825.png)
-
-#### 실습 예제 1. Port Scan Attack Detection Rule
-- 명령어: `alert tcp 192.168.10.10 any-> 192.168.10.20 any (msg:\"Xmas Port Scan Detection\";flags:UPF;sid:3000003;)`
-- action: 공격이 발견됐을 때 어떻게 하겠다.
-- alert: 관리자에게 알리고 로그를 남겨라.
-- drop: 폐기
-- 헤더에는 누가 누구에게 보내는 패킷을 detection하겠다.
-  - 송신지 ip port -> 수신지 ip port
-  - 송신지 ip port <-> 수신지 ip port
-  - port 번호는 any를 넣어도 된다.
-- 10번이 20번에게 tcp 계열 데이터를 전송할 때 (...)이런 내용이 있다면 관리자에게 알려줘!
-- 시그니처: `flags:UPF`
-- 자체 룰 생성 과정
-    1. 룰 생성nano /etc/snort/local.rules<br>
-        ![1797320569899](image/network_security/1797320569899.png)
-    2. 필드를 구분할 때는 세미 콜론을 쓴다. 하나의 필드 안에서 구분할 때는 콜론을 쓴다. detection number: 3000001
-    3. rule test: `snort –T –c /etc/snort/snort.conf`<br>
-        ![1797320980646](image/network_security/1797320980646.png)
-        - 오류가 없다는 말이다.
-    4. 랜카드에 적용: `snort –i eth0 –c /etc/snort/snort.conf`
-    5. 탐지 로그 확인: tail -f /var/log/snort/snort.alert.fast<br>
-        ![1797321262917](image/network_security/1797321262917.png)
-         - Xmas Port Scan Detection Ikjun이 적용된 것을 확인할 수 있다.
+- 시그니처: TCP 헤더 플래그 중 URG, PSH, FIN이 모두 1(`flags:UPF;`).
+- `/etc/snort/rules/local.rules` 입력 원문:
+    
+    ```
+    alert tcp 192.168.10.10 any -> 192.168.10.20 any (msg:"XMas Port SCAN Ikjun";flags:UPF;sid:3000001;)
+    ```
+    ![1797320569899](image/network_security/1797320569899.png)
+    
+- rule test: `snort –T –c /etc/snort/snort.conf`<br>
+- 랜카드에 적용: `snort –i eth0 –c /etc/snort/snort.conf`
+- 공격 실행(Kali): `nmap -sX 192.168.10.20`
+    ![1797320980646](image/network_security/1797320980646.png)
+    - 오류가 없다는 말이다.
+- 탐지 결과(snort.alert.fast): 기존 내장 룰([1:1228:7] SCAN nmap XMAS)과 로컬 룰([1:3000001:0] Xmas Port Scan Detection Ikjun)이 동시 탐지됨을 확인한다.<br>
+    ![1797321262917](image/network_security/1797321262917.png)
 
 #### 실습 예제 2. Password Cracking Attack Detection Rule 예제
 
@@ -4591,28 +4592,34 @@ tail -f /var/log/snort/snort.alert.fast
     ![1797321711759](image/network_security/1797321711759.png)
     - 보안담당자는 login incorrect를 보고 공격중임을 알 수 있다. 
     - NIDS입장에서는 관리자에게 알리고 로그를 남길 수 있다.
-
-10.20은 meta가 password 잘못 입력한 사람 누구에게든 msg를 보내는 사람을 탐지해라
-- `id`: 룰의 번호를 의미한다.
-- 시그니처가 데이터(payload) 내용인 경우 `content`를 사용한다.
-- 자체 룰 생성 과정
-    1. `nano local.rules`
-    2. alert tcp 192.168.10.20 23 -> any any
-(msg: “Telnet Fail“; content:“login incorrect“; nocase; id:3000004;)
-        - nocase: 대문자든 소문자든 상관 없다.
-    3. Rule 테스트 및 오류 검사
-    4. Rule을 인터페이스에 적용
-    5. kali에서 공격
-    6. 탐지 로그 확인<br>
-        ![1797323310044](image/network_security/1797323310044.png)
+- 시그니처 도출: Kali에서 `telnet 192.168.10.20` 접속 후 msfadmin 계정에 틀린 비밀번호를 3회 입력하면 서버(192.168.10.20:23)가 매번 Login incorrect 응답을 반환하고 3회 실패 시 연결을 종료한다. 따라서 트래픽 방향은 서버 23번 포트에서 외부 모든 IP·포트(`192.168.10.20 23 -> any any`)로 설정한다.
+- `/etc/snort/rules/local.rules` 2번째 줄 추가 원문(기존 실행 중이던 Snort는 Ctrl+Z로 중지 후 -T 재검증 및 -i eth0 재적용):
+    
+    ```
+    alert tcp 192.168.10.20 23 -> any any (msg:"Telnet Password Cracking By Ikjun";content:"login incorrect";nocase;sid:3000002;)
+    ```
+    
+- 탐지 결과(snort.alert.fast): [1:3000002:0] Telnet Password Cracking By Ikjun과 기존 내장 룰([1:718:9] INFO TELNET login incorrect)이 함께 기록됨을 확인한다.
+    ![1797323310044](image/network_security/1797323310044.png)
 
 #### 실습 예제 3. SYN Flooding Attack Detection Rule 예제
 
 1. nano /ect/snort/local.rules 
-2. alert tcp any any -> 192.168.10.0/24 80 (msg:"TCP SYN Flooding Attack"; flags:S; threshold:type threshold, track by_src, count 2, seconds 10; sid:3000005;)
-3. 탐지 로그 확인<br>
+- 참고 룰 예제<br>
+    ```alert tcp any any -> 192.168.10.0/24 80 (msg:"TCP SYN Flooding Attack"; flags:S; threshold:type threshold, track by_src, count 2, seconds 10; sid:3000005;)```
+- 공격 명령(Kali): `hping3 --rand-source 192.168.10.20 -p 80 -S --flood`
+- 탐지 결과<br>
     ![1797324083347](image/network_security/1797324083347.png)
 
 #### 실습 예제 4. Null Scan 예제
 
+#### snort.conf 변수 구조
 
+- snort.conf 네트워크 변수(HOME_NET, EXTERNAL_NET):
+    - 무료 배포 룰(scan.rules 등)은 회사마다 내부망·외부망 IP 대역이 다르기 때문에 특정 IP를 고정하지 않고 `$EXTERNAL_NET any -> $HOME_NET any`처럼 변수를 사용한다.
+    - 각 회사는 `/etc/snort/snort.conf`의 9단계 설정 중 `ipvar HOME_NET`(예: 192.168.10.0/24)과 `ipvar EXTERNAL_NET`, 포트 변수, `var RULE_PATH /etc/snort/rules`만 자사 환경에 맞게 지정하면 모든 룰이 일괄 적용된다.
+
+### 7일 과정 마무리·현업 관제 구조
+
+- 7일 학습 연결 고리: 트래픽 흐름·네트워크 장비 이해 → TCP/IP 프로토콜 분석·Wireshark 스니핑 → 네트워크 공격 시그니처 실습 → 사내망·보안망 및 보안 솔루션 구성 → Snort NIDS 구축과 탐지 룰 작성까지 하나의 세트로 연결된다.
+- 현업 적용: Snort 룰은 네트워크 공격뿐 아니라 향후 학습할 애플리케이션 공격 탐지까지 확장 가능하며, 현업에서는 Snort가 백그라운드 IDS 엔진 역할을 맡고 관제 담당자는 그 위에 연동된 별도 모니터링 UI 툴에서 업무를 수행한다.
