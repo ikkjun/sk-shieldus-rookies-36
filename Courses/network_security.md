@@ -4598,7 +4598,7 @@ Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위�
     ```
     alert tcp 192.168.10.20 23 -> any any (msg:"Telnet Password Cracking By Ikjun";content:"login incorrect";nocase;sid:3000002;)
     ```
-    
+
 - 탐지 결과(snort.alert.fast): [1:3000002:0] Telnet Password Cracking By Ikjun과 기존 내장 룰([1:718:9] INFO TELNET login incorrect)이 함께 기록됨을 확인한다.
     ![1797323310044](image/network_security/1797323310044.png)
 
