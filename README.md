@@ -14,7 +14,8 @@
 | :--- | :--- | :---: | :---: | :--- |
 | 💻 **Programming** | [**생성형 AI 활용을 위한 파이썬**](./Courses/python_basic.md) | `2026.11.05 ~ 11.11` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `Python Syntax` `Data Types` `Functions` `Class` |
 | 🧠 **ML / DL** | [**생성형 AI 활용을 위한 머신러닝/딥러닝**](./Courses/ml_dl.md) | `2026.11.12 ~ 11.25` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `웹 크롤링` `데이터 전처리` |
-| 🛡️ **Network Security** | [**네트워크 보안**](./Courses/network_security.md) | `2026.12.07 ~` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `네트워크 주소` `전송모드` `ARP` `DNS` `트래픽 흐름` |
+| 🛡️ **Network Security** | [**네트워크 보안**](./Courses/network_security.md) | `2026.12.07 ~ 2026.12.15` | ![Completed](https://img.shields.io/badge/Completed-2EA44F?style=flat-square) | `네트워크 주소` `전송모드` `ARP` `DNS` `트래픽 흐름` |
+| 🔐 **Application Security** | [**애플리케이션 보안**](./Courses/application_security.md) | `2026.12.16 ~` | ![Processing](https://img.shields.io/badge/Processing-F59E0B?style=flat-square) | `OSINT` `OWASP` |
 
 ---
 
