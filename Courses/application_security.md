@@ -396,6 +396,764 @@ https://isms-p.or.kr/cert/aply/selectCertTrgtDetail.do
 | 구분 | 정의 |
 | --- | --- |
 | 정보(Information) | 다양한 출처에서 수집된 데이터·사실 그 자체 |
-| 인텔리전스(Intelligence) | 특정 목적을 위해 수집되고, 분석·해석되어 맥락과 의미를 갖게 된 정보 |
+| 인텔리전스(Intelligence) | 특정 목적을 위해 수집되고, 분석·해석되어 **맥락**과 **의미**를 갖게 된 정보 |
 - 예시: 유출된 이메일 리스트 자체 = 단순 **정보**
 - 예시: 그 이메일이 과거 어느 서비스에서 유출됐고, 현재 사내에서 사용 중이라 위험하다는 분석 = **인텔리전스**
+
+## **2. 왜 OSINT를 하는가 - 무엇을 얻을 수 있는가**
+
+### **2.1 주요 정보 출처**
+
+| 유형 | 대표 서비스 | 얻을 수 있는 것 |
+| --- | --- | --- |
+| 검색엔진 | Google, Bing, Yahoo, DuckDuckGo | 공개된 웹 콘텐츠 전반 |
+| 인프라 검색 도구 | Shodan, Censys, FOFA | 노출된 웹캠·서버·IoT 기기 |
+| 도메인/IP 분석 플랫폼 | Criminal IP, VirusTotal, Whois, SecurityTrails | 도메인·IP 평판, 인프라 정보 |
+| 소셜 미디어·포럼 | X(구 Twitter), Facebook, Reddit, LinkedIn | 조직 구성원, 조직 구조, 근무지 정보 |
+| 데이터 유출 정보 | HaveIBeenPwned, Dehashed, Pastebin, BreachForums | 이메일·비밀번호 유출 여부 |
+| 코드 저장소 | GitHub, GitLab, Bitbucket | API Key, 설정 파일, 내부 문서 유출 여부 |
+
+### **2.2 공격자 vs 방어자 관점**
+
+---
+
+- 공개적으로 접근 가능한 출처는 담당자(방어자)와 범죄자(공격자) 모두 동일하게 접근 가능
+- 즉 OSINT는 **공격자에게는 정찰 수단**, **방어자에게는 위협 감지 수단**이 됨
+
+**1) 방어자(Defensive) 관점**
+
+- Shodan으로 자사의 인터넷 노출 장비 확인 → 불필요한 포트 차단, 기본 인증 제거
+- GHDB(Google Hacking Database)로 자사 도메인 관련 노출 문서·**로그 파일**·**DB 백업 여부** 검색
+- 다크웹·데이터 덤프 사이트(Dehashed, BreachForums 등)에서 직원 계정·고객정보 유출 여부 탐지
+- 소셜미디어 모니터링으로 임직원 정보 노출 여부 확인 (예: LinkedIn 정보 기반 피싱 대응)
+
+**2) 공격자(Offensive) 관점**
+
+- 도메인/서브도메인 정보 수집: DNS, WHOIS, crt.sh
+- Archive.org로 삭제된 문서·페이지 복구
+- Shodan 검색으로 노출 서비스 탐색, 이메일·IP·공유 호스팅 정보 스크래핑
+- GHDB로 로그 파일·DB 백업·설정 파일 등 민감 자료 검색
+
+| 항목 | 공격자(Offensive) | 방어자(Defensive) |
+| --- | --- | --- |
+| 목적 | 공격 대상 정보 수집, 취약점 정찰 | 자산 노출 탐지 및 선제 대응 |
+| 도구 | Shodan, GHDB, 데이터 덤프, 스크래핑 | Shodan, Google Dorks, 다크웹 모니터링 |
+| 수집 예 | 이메일, IP, DB, 소셜 활동 | 노출된 문서, 계정 유출, 공개 자산 |
+
+![1797410127460](image/application_security/1797410127460.png)
+
+## **3. 얻은 정보를 어떻게 해석하는가**
+
+### **3.1 실제 피해로 이어진 사례들**
+
+---
+
+- OSINT 소스가 관리 소홀로 그대로 노출되거나, 공개 정보가 성급하게 해석됐을 때 실제 피해로 이어진 사례들
+
+#### **① Strava 히트맵 — 군사기지 위치 노출 (2018)**
+
+---
+
+**사건 개요**
+
+- 2017년 11월, 피트니스 앱 Strava(스트라바)가 사용자들의 운동 경로 데이터를 모아 만든 "글로벌 히트맵"을 공개
+- 아프가니스탄·시리아·니제르 등 인적이 드문 지역에서도 군인들이 조깅한 GPS 경로가 그대로 지도에 표시됨
+
+**확산 경로**
+
+- 2018년 1월, 호주국립대 국제안보학 전공 학생 Nathan Ruser(네이선 루서)가 히트맵에서 아프간 주둔 미군 기지로 추정되는 패턴을 발견해 트위터에 공유
+- 이후 각국 언론이 프랑스·이탈리아 해외 기지, CIA 관련 시설 등을 추가로 특정하며 보도 확산
+
+**실제 정체(결과)**
+
+- 추측이 아니라 **실제로 확인된 노출** — 미 국방부 등 각국 군이 장병의 GPS 기기 사용 정책을 검토했고, Strava CEO James Quarles(제임스 쿼럴스)는 사용자 커뮤니티에 보낸 서한에서 군·정부 관계자와 협력해 민감한 데이터 문제를 해결하겠다고 밝힘
+- Strava는 사용자들에게 프라이버시 설정을 확인하도록 안내하고, 이후 히트맵 공개 방식을 조정
+- 이건 **공개 데이터 자체가 관리 소홀로 민감정보를 그대로 담고 있었던 경우** — OSINT 소스 쪽의 OPSEC(작전보안) 실패
+
+#### **② VKontakte(브콘탁테) 지오태그 — 러시아군 숙소 타격 (우크라이나 전쟁, 2022)**
+
+---
+
+**사건 개요**
+
+- 2022년 말, 러시아 측 인물이 GRU(러시아군 총참모부 정보총국) 소속 10th Spetsnaz Brigade(제10 특수임무여단, 스페츠나츠) 대원들과 함께 헤르손주 Sahy(사히) 지역의 Grand Prix(그랑프리) 컨트리클럽(병력 숙소로 사용 중)에서 찍은 사진·영상을 VKontakte(브콘탁테)에 게시
+- 지오태그(위치 메타데이터)가 켜진 채로 게시되어 정확한 위치가 그대로 노출됨
+
+**확산 경로**
+
+- 오픈소스 조사자들이 이 게시물들의 지오태그를 분석해 병력이 실제로 머무르는 위치(컨트리클럽)를 특정
+- 군사 분석가 Rob Lee(롭 리)는 "자신이 어디 있는지 알아낼 수 있는 쉬운 단서를 VK 페이지에 공개적으로 올렸다"고 평가
+
+**실제 정체(결과)**
+
+- 이후 우크라이나군이 해당 컨트리클럽을 타격한 것으로 보도됨 — 러시아 군사 블로거들이 이 게시물을 원인으로 지목하며 병사들의 OPSEC 실수를 비판
+- 이런 "보도된 내용"과 "확인된 사실"을 구분하는 것 자체가 정보를 인텔리전스로 만드는 검증 과정
+- 병사 개인의 SNS 게시물 하나가 부대 전체의 OPSEC(작전보안)을 무너뜨릴 수 있음을 보여주는 사례
+
+#### **③ 미국 전략사령부 트윗 사례**
+
+---
+
+**사건 개요**
+
+- 2021년 3월, 미국 전략사령부(USSTRATCOM) 공식 트위터 계정에 아래와 같은 문자열이 게시됨
+    - `;l;;gmlxzssaw`
+- 트윗은 얼마 지나지 않아 삭제됐지만, 게시 10분 만에 리트윗 약 9천 건·좋아요 약 1만 2천 건을 기록하며 캡처가 빠르게 퍼짐
+
+![1797396042737](image/application_security/1797396042737.png)
+
+**커뮤니티 반응**
+
+- "암호 메시지 아니냐", "핵 발사 코드 유출 아니냐" 등 추측이 SNS를 중심으로 급속히 확산
+- 다양한 역추적·디코딩 시도가 이어짐
+
+**실제 정체**
+
+- 한 기자가 전략사령부에 정보공개청구(FOIA, Freedom of Information Act)를 해서 경위가 밝혀짐 - 계정을 관리하던 담당자가 **재택근무 중 자리를 비운 사이, 어린 자녀가 키보드를 눌러서 발생한 오입력**
+- 전략사령부는 계정 해킹 등 보안 침해가 아니라고 밝히며 해프닝으로 종결
+
+**OSINT 관점에서의 교훈**
+
+| 구분 | 내용 |
+| --- | --- |
+| 정보 수집 | 트윗 원문, 게시 시각, 공식 계정 여부, 삭제 전 캡처 확보 |
+| 인텔리전스 판단 실패 | 검증 없이 의미를 부여 → 과잉 해석 |
+| 교훈 | "정보 그 자체는 가치가 없다. **해석**과 **검증**이 있어야 인텔리전스가 된다" |
+
+## **4. OSINT 프로세스**
+
+- 정확히 정해진 표준 절차는 없으며, 조직·목적에 따라 요구사항에 맞춰 구성하는 것이 일반적
+- 아래는 OWASP에서 소개하는 대표적인 5단계 흐름
+
+![1797410155333](image/application_security/1797410155333.png)
+
+**1) Identifying the source (소스 식별) — 정보를 찾을 곳 정하기**
+
+- 어떤 정보가 필요한지 먼저 정한다 (예: 이메일? 서버 정보? 도메인?)
+- 그 정보를 어디서 얻을 수 있을지 찾는다
+    - 예: 도메인은 `whois`, 서버는 `Shodan`, 유출 정보는 `HaveIBeenPwned`
+- **시나리오**: *"example.com이 어떤 서버를 사용 중인지, 그리고 직원 이메일은 어떻게 구성되는지 알고 싶다"*
+    - 노출 서버 확인은 `Shodan`, `Censys` 등
+    - 직원 이메일 확인은 `Hunter`(hunter.io), `Google`, `LinkedIn` 등
+
+**2) Harvesting (수확) — 정보 수집하기**
+
+- 1단계에서 정한 소스(`Google`, `Shodan`, `Twitter` 등)에서 실제 데이터를 수집하는 단계
+- **수동 수집**: 사람이 직접 `Google`에 검색어를 입력하거나 `Shodan` 웹에서 쿼리를 날려 확인하는 방식
+- **자동 수집**: `Subfinder`, `theHarvester` 같은 도구로 여러 소스를 한 번에 자동 조회해 데이터를 모으는 방식 — 사람이 일일이 검색하는 수고를 줄여줌
+- **시나리오**: 1단계에서 정한 소스를 실제로 수집
+    - `Subfinder` 자동 실행 → `dev.example.com`,  `admin.example.com`,  `test.example.com`,  `blog.example.com`  등 서브도메인 목록 확보
+    - `theHarvester -d example.com -b censys,hunter -s` 실행
+        - `-b censys,hunter`: `-b` 옵션에 지정한 소스에서 서브도메인·이메일을 "찾는" 단계 → `Censys`(노출 서버) · `Hunter`(직원 이메일) 소스를 조회해 직원 이메일 약 20개, 관련 서버 후보 확보
+        - `-s`(`--shodan`): `-b`로 이미 찾아낸 호스트들의 IP를 Shodan에 다시 넣어 포트·배너 정보를 "보강 조회"하는 별도 옵션
+        
+        💡 `censys`, `hunter`, `-s`(Shodan)는 각 서비스의 API 키를 등록해야 결과가 나옴 - 키 없이 실습할 때는 `-b crtsh,hackertarget`처럼 무료 소스를 사용
+        
+    - `Google`에 직접 검색어 입력 (예: `site:example.com` 검색으로 공개 문서·페이지 확인)
+    - `LinkedIn`에서 `example.com` 회사 페이지·직원을 직접 검색해 조직 구조·직함 파악
+
+**3) Data Processing (데이터 처리) — 수집한 정보 정리하기**
+
+- 획득한 데이터를 처리해 의미 있는 정보를 추려내는 단계
+- 단순히 긁어온 데이터는 양만 많고 복잡해서 그 자체로는 쓸모없는 경우가 많아 불필요한 것을 제외하고 핵심만 남김
+- **시나리오**: 2단계에서 모은 서브도메인 4개를 하나씩 검토
+    - `test.example.com` → 접속해보니 응답이 없음(dead) → 우선순위 낮춤 (단, CNAME이 이미 삭제된 외부 서비스를 가리키고 있다면 서브도메인 탈취 후보로 따로 기록)
+    - `blog.example.com` → IP를 조회해보니 실제 서버(origin) IP가 아니라 Cloudflare 같은 CDN의 IP만 나옴 → Shodan으로 찾아봐도 "Cloudflare 서버"라는 정보만 나올 뿐 `blog.example.com` 자체의 OS·소프트웨어 버전은 알 수 없음 → 이번 분석 대상에서는 제외 (원본 IP를 역으로 찾아내는 건 별도 기법의 영역)
+    - `dev.example.com`, `admin.example.com` → 살아있고 정보 확인도 가능
+    - 이메일 목록도 중복을 제거해 15개로 정리
+
+**4) Analysis (분석) — 분석하기**
+
+- 여러 출처에서 얻은 데이터를 조합해 의미 있는 인사이트를 도출
+- 타겟에 대한 연결관계, 타임라인, 위험도 등을 판단하는 단계
+- **시나리오**: 3단계에서 남긴 데이터 조합
+    - `dev.example.com`을 Shodan으로 다시 확인 → 오래된 Apache 버전, 22·8080 포트 열림
+    - `dev.example.com`과 `admin.example.com`이 같은 IP 대역에 있음을 확인
+    - 정리된 이메일 15개가 모두 `이름.성@example.com` 패턴으로 통일된 것을 확인
+- **분석 결과(판단)**
+    - `dev.example.com`은 오래된 Apache에 22·8080 포트가 열려 있어 보안 수준이 낮은 진입점일 가능성이 높음
+    - `admin.example.com`과 같은 IP 대역에 있으므로, `dev`가 침투되면 `admin`까지 접근할 수 있는 경로가 될 수 있음
+    - 이메일이 `이름.성@example.com` 패턴으로 통일돼 있어, LinkedIn에서 찾은 다른 직원의 이메일 주소도 추정할 수 있음
+
+**5) Reporting (보고) — 정리해서 보고하기**
+
+- 지금까지 수집·분석한 내용을 요약 정리
+- 타겟 조직·상사에게 보고하거나, 다음 침투 테스트 단계로 넘어갈 때 반드시 필요한 산출물
+- **시나리오**: 4단계 인사이트를 보고서로 정리
+    - "`dev.example.com`을 우선 점검 대상으로 제안"
+    - 확보한 이메일 패턴을 활용한 피싱 시나리오도 함께 검토 가능 (사회공학 점검이 계약 범위에 포함된 경우)
+    - → 이 보고서가 다음 단계(취약점 스캐닝·수동 점검)의 입력값으로 전달됨
+
+💡 OSINT 보고서에는 각 정보의 **출처와 수집 일시**를 함께 기록 - 공개 정보는 계속 바뀌기 때문에, 언제 어디서 확인한 정보인지가 남아 있어야 나중에 검증할 수 있음
+
+## **5. 서브도메인 정보 수집**
+
+### **5.1 도메인과 서브도메인**
+
+---
+
+- **도메인(Domain)**
+    - 숫자로 이루어진 IP 주소를 사람이 기억하기 쉽게 바꾼 주소
+    - 예: `203.0.113.10` → `example.com`
+- **서브도메인(Subdomain)**
+    - 도메인 앞에 추가되는 확장 주소, 웹 서비스·기능을 분리할 때 사용
+    - `www.example.com` → 메인 웹사이트
+    - `blog.example.com` → 블로그 서비스
+    - `admin.example.com` → 관리자 페이지
+    - `dev.example.com` → 개발용 서버
+    - 도메인은 등록대행사에 돈을 내고 사야 하지만, 서브도메인은 이미 가진 도메인의 DNS 설정에 레코드 한 줄만 추가하면 만들어짐 (서브도메인마다 따로 등록비를 내지 않음) → 그래서 필요할 때마다 쉽게 만들고, 쉽게 잊힘
+
+※ 도메인은 오른쪽부터 단계가 올라감
+
+```
+   blog   .   example   .   com
+    ↑            ↑           ↑
+서브도메인    2차 도메인   최상위 도메인(TLD)
+```
+
+### **5.2 서브도메인의 중요성**
+
+---
+
+- 잘 알려진 메인 도메인은 보안 점검이 잘 되어 있을 가능성이 높지만, **사내에서도 미처 파악하지 못한 서브도메인**이 존재할 수 있음
+- 서브도메인마다 다른 서버, 다른 팀(외주 포함)이 운영하는 경우가 많아 보안 수준이 제각각 → 보안 사각지대가 되기 쉬워 공격자의 주요 표적이 됨
+    - 테스트 서버(`test.example.com`) — 업데이트 중단, 취약한 소프트웨어 방치
+    - 관리자 페이지(`admin.example.com`) — 약한 인증, 접근 제어 미흡
+    - 개발 서버(`dev.example.com`) — API 키 노출, 인증 우회 가능성
+- 공격자보다 먼저 서브도메인을 찾아내고 점검하는 것이 중요
+
+💡 버그바운티에서도 취약점은 메인 도메인보다 서브도메인에서 많이 나옴 - 단, 프로그램 범위가 *.example.com(서브도메인 전체)인지 특정 도메인만인지 먼저 확인
+
+## **6. 도메인 기초 개념 - WHOIS·DNS 레코드**
+
+### **WHOIS**
+
+- 도메인 등록자·등록기관·등록일/만료일·네임서버 등 도메인 등록 정보를 조회하는 서비스. 실무에서 가장 기본적으로 쓰는 명령어
+
+```
+whois google.com
+```
+
+![1797397683952](image/application_security/1797397683952.png)
+
+| 필드 | 의미 | 왜 보는가 |
+| --- | --- | --- |
+| `Creation Date` | 도메인 최초 등록일 | 오래된 도메인일수록 오래 운영된 정상 서비스일 가능성이 높음. 반대로 유명 서비스 이름을 흉내 낸 도메인이 **등록된 지 며칠 안 됐다면** 피싱 사이트를 의심 |
+| `Registry Expiry Date` | 도메인 만료일 | 만료일이 지나도록 갱신하지 않으면 도메인이 풀려서 **누구나 새로 등록**할 수 있게 됨 → 공격자가 가져가면 그 주소로 오던 메일(비밀번호 재설정 메일 등)과 방문자를 그대로 가로챌 수 있음. 만료가 임박한 도메인은 이런 위험이 있는지 확인 |
+| `Registrar` | 도메인 등록대행사 (MarkMonitor, 가비아 등) | 공식 도메인과 의심 도메인의 등록대행사를 비교하는 단서 - 공식 도메인과 등록대행사가 다르고 등록일까지 최근이면 피싱 도메인을 의심할 근거가 됨. 참고로 대기업은 MarkMonitor·CSC처럼 기업 도메인을 전문으로 관리하는 업체를 쓰는 경우가 많음 |
+| `Name Server` | 이 도메인의 DNS를 관리하는 서버 | 어느 업체의 DNS를 쓰는지 알 수 있음 - `NS1.GOOGLE.COM`처럼 자기 회사 이름이면 직접 운영, Cloudflare 네임서버면 웹사이트도 Cloudflare 뒤에 있어서 **실제 서버 IP가 바로 보이지 않을 가능성**이 높음 |
+| `Domain Status` | 도메인에 걸린 잠금 상태 (EPP 상태 코드) | 도메인을 주인 몰래 다른 곳으로 옮기거나 지우지 못하게 거는 **잠금 설정**이 걸려 있는지 확인 - 잠금 종류(`client~` / `server~`)에 따라 보호 수준이 다름 |
+| (등록자 정보 없음) | 등록자 이름·연락처 등 | 2018년 유럽 개인정보보호법(GDPR) 시행 이후 **대부분 마스킹 처리되어 나오지 않음** - 그래서 요즘은 WHOIS로 "누가" 등록했는지 알아내기 어렵고, 위의 날짜·등록대행사·네임서버 정보가 더 쓸모 있음 |
+
+**Domain Status - 도메인 잠금 쉽게 이해하기**
+
+- 도메인을 빼앗기면(도메인 하이재킹) 그 주소로 가는 **웹사이트와 메일을 공격자가 모두 가져감** - 방문자를 피싱 사이트로 보내거나, 그 도메인으로 오는 비밀번호 재설정 메일을 받을 수 있음
+    - 실제 사례: 2021년 프로그래밍 언어 Perl의 공식 사이트 perl.com - 공격자가 등록대행사를 속여 도메인 정보를 바꾸고, 다른 나라 등록대행사로 옮긴 뒤 악성코드 관련 서버로 연결하고 매물로까지 내놓음
+- 이를 막기 위한 잠금은 두 종류가 있음
+    | 잠금 | 비유 | 거는 곳 | 특징 |
+    | --- | --- | --- | --- |
+    | `client~` (예: `clientTransferProhibited`) | 집 현관 도어락 | 등록대행사 (가비아, GoDaddy 등) | 대부분의 도메인에 기본으로 걸려 있음. 하지만 등록대행사 계정을 빼앗기거나 대행사 직원이 속으면 공격자가 풀 수 있음 (perl.com 사례) |
+    | `server~` (예: `serverTransferProhibited`) | 은행 금고 - 본인 확인 절차를 거쳐야 열림 | 상위 관리 기관인 레지스트리 (.com은 Verisign) | 풀려면 레지스트리의 별도 본인 확인을 거쳐야 하므로, 등록대행사 계정을 빼앗겨도 바로 옮길 수 없음. 별도 비용이 들어 주로 대기업이 사용 |
+    - `client~` 잠금만 있으면 일반적인 수준, `server~` 잠금까지 있으면 도메인 탈취까지 대비한 조직 (google.com이 이런 경우)
+    - **주의**: 잠금은 도메인을 "갖고 있는 동안" 빼앗기지 않게 막는 장치 - 주인이 갱신을 안 해서 **만료되는 것은 막지 못함** (만료 위험은 위 표의 `Registry Expiry Date`로 확인)
+
+### **DNS 레코드**
+
+- 도메인 이름과 실제 서버 정보를 연결하는 시스템
+- 아래 표는 Amass·Subfinder 결과에도 그대로 등장하는 타입들이라 결과를 읽으려면 필요
+
+| 레코드 타입 | 의미 | 확인 가능한 정보 | 예시 |
+| --- | --- | --- | --- |
+| A / AAAA | 도메인 → 서버 IP 주소 (A는 IPv4, AAAA는 IPv6) | 서버 IP를 알면 Shodan 등으로 그 서버의 열린 포트·소프트웨어를 추가로 조회할 수 있음. 단, CDN(Cloudflare·Akamai 등)을 쓰면 **CDN의 IP가 나와서** 실제 서버 정보는 알 수 없음 | google-proxy-66-102-6-182.google.com (FQDN) --> a_record --> 66.102.6.182 (IPAddress) |
+| MX | 메일 서버 정보 - 이 도메인의 메일을 받는 서버 | 어떤 메일 서비스를 쓰는지 알 수 있음 - `aspmx.l.google.com`이면 구글 워크스페이스, `~.mail.protection.outlook.com`이면 Microsoft 365 → 직원 계정이 구글 계정인지 MS 계정인지 추정 | google.com (FQDN) --> mx_record --> smtp.google.com (FQDN) |
+| CNAME | 다른 도메인의 별명으로 연결 | 서브도메인이 어떤 외부 서비스에 연결돼 있는지 알 수 있음 (예: `~.github.io`, `~.cloudfront.net`). 여러 서브도메인이 같은 대상을 가리키면 같은 서버를 함께 쓴다는 뜻 | adssettings.google.com (FQDN) --> cname_record --> www3.l.google.com (FQDN) |
+| NS | 네임서버 정보 - 이 도메인의 DNS를 관리하는 네임서버 | WHOIS의 `Name Server`와 같은 정보 - DNS를 직접 운영하는지, Route53·Cloudflare 같은 외부 서비스를 쓰는지 |
+| TXT | 도메인에 붙여 두는 텍스트 메모 | 메일 보안 설정(SPF·DMARC)과, 외부 서비스에 "이 도메인 주인이 맞다"고 인증한 값이 들어 있음 - 인증값(`google-site-verification=`, `MS=` 등)을 보면 **그 회사가 쓰는 외부 서비스**를 추정할 수 있음 |
+
+## **7. Subfinder — 패시브 서브도메인 수집 도구**
+
+- **ProjectDiscovery**에서 개발한 패시브 서브도메인 수집 특화 도구
+    - **패시브(Passive)**: 대상 서버에 직접 요청을 보내지 않고, 이미 공개된 정보를 기반으로 수집
+    - **액티브(Active)**: 대상 서버에 DNS 요청·브루트포싱 등을 직접 수행하며 수집
+- 매우 빠르고, **API 키 없이도 기본적인 공개 소스를 통해 서브도메인 수집 가능**
+- `~/.config/subfinder/provider-config.yaml`에 API 키 등록 시 Shodan, Censys 등 추가 소스 활용 가능
+
+```
+sudo apt install subfinder
+subfinder -d google.com
+```
+
+- [github subfinder](https://github.com/projectdiscovery/subfinder)
+- [google bughunter](https://bughunters.google.com/about/rules/google-friends/6625378258649088/google-and-alphabet-vulnerability-reward-program-vrp-rules)
+
+→ google.com은 구글 버그바운티(VRP) 범위에 포함되어 있어 실습 예시로 사용
+
+## **8. [Amass](https://github.com/owasp-amass/amass) — 액티브 수집 및 인프라 매핑 도구**
+
+---
+
+- **OWASP** 산하 오픈소스 서브도메인 수집·인프라 매핑 도구 (Flagship 프로젝트)
+    - Passive + Active 수집 모두 지원 - **기본 실행은 패시브 위주**이고, 액티브 동작은 옵션 필요
+        - `-active`: 존 트랜스퍼(zone transfer), 인증서 수집 등 대상에 직접 요청하는 방법 사용
+        - `-brute`: 단어 목록으로 서브도메인 이름을 대입해 보는 브루트포싱 실행
+- 서브도메인뿐 아니라 연결된 **IP 주소 → 그 IP가 속한 네트워크 블록(Netblock) → 이를 관리하는 조직(ASN)**까지 연관 분석
+- 내부적으로 그래프 데이터 저장·시각화 기능 제공
+- 실무에서는 **Subfinder로 1차 수집 후, Amass로 정밀 수집**하는 흐름이 일반적
+
+```
+amass enum -d google.com -o result.txt
+
+grep -oE '[a-zA-Z0-9.-]+\.google\.com' result.txt | sort -u 
+# 서브도메인 이름만 중복 없이 보기
+```
+
+| 관계 | 예시 | 의미 |
+| --- | --- | --- |
+| `ns_record` | `google.com --> ns1.google.com` | 이 도메인의 DNS를 관리하는 네임서버 |
+| `mx_record` | `google.com --> smtp.google.com` | 이 도메인의 메일을 받는 서버 |
+| `a_record` / `aaaa_record` | `adservice.google.com --> 142.251.24.154` | 서브도메인이 실제로 가리키는 서버 IP (IPv4/IPv6) |
+| `cname_record` | `images.google.com --> images.l.google.com` | 서브도메인이 다른 도메인의 별명으로 연결됨 - 여러 서브도메인이 같은 대상을 가리키면 같은 서버(백엔드)를 함께 쓴다는 뜻 |
+| `contains` | `172.217.209.0/24 --> 172.217.209.101` | 이 IP가 이 IP 대역(Netblock)에 속한다는 뜻 - 아파트 단지(대역) 안의 한 호수(IP)라고 보면 됨 |
+| `announces` | `15169(ASN) --> 172.217.209.0/24` | 이 ASN이 이 대역을 BGP(인터넷에서 IP 대역의 경로를 알리는 프로토콜)로 "우리가 운영한다"고 인터넷에 공지(announce)하고 있다는 뜻 → 이 대역을 **어느 ASN(번호)이 운영하는지** 알 수 있음 (조직 이름은 아래 `managed_by`에서 확인) |
+| `managed_by` | `15169(ASN) --> GOOGLE LLC` | 그 ASN 번호 자체를 어느 조직이 등록·관리하는지 - RIR(대륙별 IP 주소·ASN 관리 기관, 예: 북미 ARIN, 아시아·태평양 APNIC)에 등록된 소유자 정보 |
+```bash
+172.217.209.101 (IP)
+   ↓ contains     : 이 IP는 172.217.209.0/24 대역에 속함
+172.217.209.0/24 (대역)
+   ↓ announces    : 이 대역은 15169번 ASN이 운영함
+15169 (ASN)
+   ↓ managed_by   : 15169번은 GOOGLE LLC 것
+GOOGLE LLC (조직)
+```
+
+## 9. [Netcraft 서비스](https://searchdns.netcraft.com/)
+
+- Netcraft는 영국 런던에 본사를 둔 보안 회사로, 피싱·사기 사이트를 탐지하고 차단하는 서비스가 주력
+- 사이버 범죄 대응(피싱·사기 사이트 탐지·차단), 웹 애플리케이션 보안 테스트, 자동화된 침투 테스트를 포함한 다양한 인터넷 보안 서비스를 제공
+- **DNS 정보를 검색할 수 있는 무료 온라인 웹 서비스**도 함께 제공
+    - Netcraft는 DNS 정보뿐만 아니라 웹사이트의 운영체제, 웹 서버 소프트웨어 버전, 서브도메인 정보, SSL 인증서 정보, Netcraft가 해당 사이트를 최초로 확인한 시점, 최근 재부팅 이후 가동 시간(Uptime) 등 다양한 정보를 제공하는 무료 온라인 웹 서비스를 제공
+
+### ① 서브도메인 목록
+
+| Site | First seen | Netblock | OS |
+| --- | --- | --- | --- |
+| www.naver.com | 1997.10 | Akamai International, BV | Linux |
+| search.naver.com | 1999.08 | NAVER Cloud Corp. | Linux |
+| blog.naver.com | 2003.12 | Akamai International, BV | Linux |
+
+![1797399500239](image/application_security/1797399500239.png)
+- 목록 > Site Report
+- 실제 사용하는 IP는 감추고 있다.
+- 네트워크 솔루션: Akamai, CloudFlare
+    - [CloudeFlare Bot Management](https://www.cloudflare.com/products/bot-management/)
+
+
+### ② 상세 사이트 리포트
+
+| 항목 | 확인된 값 | 의미 |
+| --- | --- | --- |
+| `IPv4 address` / `Hosting company` | `23.39.41.16` / Akamai Technologies (NL) | `www.naver.com`은 **Akamai CDN 뒤에 있고, 이 IP는 실제 서버(오리진)가 아님** → 이 IP를 점검하면 네이버가 아니라 Akamai를 점검하는 셈 |
+| `IPv4 autonomous systems` | `AS16625` (Akamai) | 이 IP 대역을 운영하는 곳이 Akamai(AS16625)라는 뜻 → **네이버 소유 IP가 아님** |
+| `Reverse DNS` | `a23-39-41-16.deploy.static.akamaitechnologies.com` | Reverse DNS는 IP로 이름을 거꾸로 찾는 것 - 돌아온 호스트명 자체가 "Akamai가 관리하는 서버"임을 알려줌 |
+| `Domain registrar` | `gabia.com` | 국내 등록대행사 — WHOIS의 `Registrar` 필드와 동일 개념 |
+| `DNS admin` | `webmaster@naver.com` | **실제 담당자 이메일이 그대로 노출** - OSINT에서 바로 활용 가능한 연락처 |
+| `DNS Security Extensions` | Enabled | DNSSEC 적용됨 - DNS 응답에 전자 서명을 붙여 **위조된 DNS 응답(DNS 스푸핑)을 가려낼 수 있게 한 설정** |
+| `IP delegation` | IANA → ARIN(미국) → Akamai Technologies → Akamai International, BV(네덜란드) | IP 주소가 **누구에게서 누구에게 나눠졌는지** 보여주는 할당 계층 - 전 세계 IP를 관리하는 IANA → 대륙별 관리 기관(RIR, 여기선 북미 ARIN) → Akamai 순. 한국 사이트인데 미국 ARIN 소속 IP인 이유는 IP의 주인이 네이버가 아니라 미국 회사 Akamai이기 때문 |
+| SPF / DMARC | 이 호스트엔 없음 | SPF/DMARC는 보통 메일을 실제로 보내는 루트 도메인 기준으로 설정하는 것이라, www 서브도메인에 없다고 naver.com 전체가 취약하다고 단정하면 과장 → 확인하려면 `naver.com`으로 다시 조회 |
+| 보안 헤더 | `X-Frame-Options: Deny`, `Strict-Transport-Security`, `Referrer-Policy` | 클릭재킹 방어(X-Frame-Options), HTTPS 강제(HSTS), 다른 사이트로 이동할 때 현재 주소를 얼마나 넘길지 제한(Referrer-Policy) - 이런 헤더가 **없으면** 웹 취약점 점검에서 확인할 대상이 됨 |
+| 기술 스택 | JavaScript, HTML5, UTF-8, Gzip, Google Webmaster Tools | Wappalyzer로 확인하는 것과 같은 정보를 여기서도 확인 가능 |
+
+## 10. 다양한 정보 수집
+
+### [urlscan.io](https://urlscan.io/) – 웹 요청 및 리소스 추적
+
+---
+
+- 일반 사용자가 접속한 것처럼 웹사이트를 자동 분석하는 무료 서비스
+- **스크립트, 리다이렉션, 외부 리소스, iframe, JS 요청 등**을 시각적으로 추적
+- 피싱 사이트 탐지, 로드되는 외부 서버 분석, 악성 URL 확인 등에 유용
+- Search Scan > www.naver.com > Lookup
+
+### [Internet Archive](https://archive.org/) (Wayback Machine) – 과거 웹 페이지 추적
+
+---
+
+- 웹사이트의 **과거 상태**를 스냅샷 형식으로 저장한 비영리 프로젝트
+- 서버가 종료됐거나 변경된 페이지도 확인 가능 - 삭제된 관리자 페이지·내부 문서 흔적 추적에 유용
+- 도메인 등록 이전 기록도 확인 가능 (예: 이전 운영자 추적)
+- www.naver.com 검색
+- **Q.** 보안 관점에서 옛날 사이트를 왜 들어갈까?
+  **A.** 개인정보보호법 때문에 그렇다. 법이 없었어서 경품에 당첨되면 당첨된 사람의 이름, 주소, 전화가 마스킹 처리되지 않고 그냥 올라왔다. 
+
+### Wappalyzer – 웹 기술 스택 식별
+
+---
+
+- 특정 웹사이트가 사용하는 **프레임워크, CMS, 서버, JS 라이브러리** 등을 식별
+- 기술 스택 파악을 통해 **취약점 추정**, 버전 기반 공격 벡터 추정 가능
+- Chrome/Firefox 확장 프로그램으로 제공
+    - [Chrome 확장](https://chromewebstore.google.com/detail/wappalyzer-technology-pro/gppongmhjkpfnbhagpmjfkannfbllamg?pli=1)
+    - [Firefox 확장](https://addons.mozilla.org/en-US/firefox/addon/wappalyzer/)
+        - kali-linux에 확장 추가<br>
+            ![1797400520550](image/application_security/1797400520550.png)
+            - metasploitable에서 확인<br>
+                ![1797400589536](image/application_security/1797400589536.png)
+                - 100% 정확하다고 할 수는 없다. 점검을 한다면 버전 정보에 맞는 CVE를 확인할 수 있다.(한국에서는 `KVE`가 있다.)
+            - bee-box에서 확인<br>
+                ![1797400795774](image/application_security/1797400795774.png)
+## **11. 연습  문제**
+
+***.apple.com 도메인의 서브 도메인 10개를 찾아보자**
+
+- Subfinder, Amass, Netcraft 중 자유롭게 선택해 실습
+    ```bash
+    ┌──(kali㉿kali)-[~]
+    └─$ grep -oE '[a-zA-Z0-9.-]+\.apple\.com' result.txt | sort -u
+    92m17-22-245-151.applebot.apple.com
+    92ma1303.phobos.apple.com
+    92ma1416.phobos.apple.com
+    92ma517.phobos.apple.com
+    92ma690.phobos.apple.com
+    92ma78.phobos.apple.com
+    92maamtinternal.apple.com
+    92mabcweb-server.apple.com
+    92mabs.apple.com
+    92macam.apple.com
+    92macam-prz.apple.com
+    92maccess.apple.com
+    92maccountdatatransfer.apple.com
+    92maccount-stage.apple.com
+    92macdownload.apple.com
+    92mac-gs.apple.com
+    92ma.ns.apple.com
+    92mappleconnect.apple.com
+    92mappleid.apple.com
+    92mb.ns.apple.com
+    92mcarry-hawk-ci-ausw2a.smoot.apple.com
+    92mcarry-owl-aeuw1a.smoot.apple.com
+    92mc.ns.apple.com
+    92md.ns.apple.com
+    92mgr-api-video-asae1a.smoot.apple.com
+    92mgr-carry-api-music-r-aeun1b.smoot.apple.com
+    92mgspe76-ssl.ls.apple.com
+    92mitunes-ssl.itunes.apple.com
+    92mls.apple.com
+    92mmmap-dev.apple.com
+    92mmx-in.g.apple.com
+    92mmx-in-hfd.apple.com
+    92mmx-in-ma.apple.com
+    92mmx-in-rn.apple.com
+    92mmx-in-sg.apple.com
+    92mmx-in-vib.apple.com
+    92mpartner.accessmanager.apple.com
+    92mrelay.apple.com
+    92mweb-mmap-xe05.apple.com
+    92mwww.access.apple.com
+    92mwww.apple.com
+    ```
+- 찾은 서브도메인 중 관리자 페이지·개발 서버로 추정되는 것이 있는지 확인
+    - `92mmmap-dev.apple.com`
+- [Apple Security Bounty](https://security.apple.com/bounty/)
+- 네임서버(일반적인 방식: NS1, NS2)
+    apple: `apple.com (FQDN) --> node --> c.ns.apple.com (FQDN)`
+
+## 정리
+
+- 정보와 인텔리전스
+- OSINT 프로세스(체계회는 아니다.)
+- 서브 도메인 정보 수집
+    - 이유? 관리하지 않는 서브 도메인을 통해 공격을 할 수 있기 때문이다.
+- 서브 도메인 주소를 수집할 수 있는 도구들: Subfinder, Amass, Netcraft
+
+# 🔍 정보 수집(OSINT) 2
+
+## **1. 구글 해킹이란**
+
+- 구글 검색과 구글이 제공하는 다양한 검색 연산자를 활용해 **일반적으로 노출되면 안 되는 정보**를 찾는 기법
+    - 예: 관리자 페이지, 비공개 문서, 내부 서버 주소, 오류 로그 등
+- 본래는 정보수집(Information Gathering)의 정상적인 한 방법이지만, 이를 악의적으로 활용하는 사례가 늘며 "**구글 해킹(Google Hacking)**"이라는 용어가 자리 잡음
+
+📌 구글은 크롤링한 페이지를 색인(Index)해 검색 결과에 보여줌 - 원본을 삭제해도 구글이 다시 크롤링하기 전까지는 색인·스니펫(검색 결과 요약문)이 한동안 남을 수 있고, Wayback Machine(archive.org) 같은 웹 아카이브에는 사실상 영구 보존될 수 있음. 이런 조각들을 모으면 의도치 않게 취약점이나 민감 정보가 드러날 수 있음
+
+💡 참고: 예전에는 구글 "캐시(저장된 페이지)"로 삭제된 페이지 원문까지 볼 수 있었지만, 2024년 1월 검색 결과의 캐시 링크가 제거되고 2024년 9월 `cache:` 연산자도 완전히 동작을 멈춤 - 삭제·변경된 페이지의 과거 모습은 Wayback Machine(`https://web.archive.org/web/*/대상URL`)에서 직접 조회
+
+**Dork란?**
+
+- 구글 해킹에서 쓰는, 특정 검색 연산자 조합으로 만든 검색어 자체를 가리키는 업계 용어
+- 정식으로는 **Google Dork** 또는 **Google Dork Query**라고 부름
+
+**어원**
+
+- 원래 "dork"는 영어로 "어리숙한 사람/멍청이"라는 뜻의 속어
+- 2002년 12월 보안 연구자 Johnny Long이 취약한 시스템을 찾아내는 구글 검색어를 모으면서 "googleDorks"라는 이름을 붙인 것이 시작
+    - 원래 뜻은 **"구글 검색으로 드러난 어리숙한 사람"** - 즉 민감한 정보를 허술하게 노출해 구글에 걸린 관리자를 가리키는 말이었음. 지금은 그런 노출을 찾아내는 **검색어 자체**를 Dork라고 부름
+
+참고 자료) 구글 검색을 이용한 해킹 방어
+
+## **2. 구글 해킹 사례**
+
+**① 2017년 - [공무원 개인정보·관리자 페이지 대거 노출](https://www.boannews.com/news/articleView.html?idxno=53701)**
+
+- 2017년 3월, 보안뉴스 보도에 따르면 보안 컨설턴트가 구글에서 "[사이트명] 관리자 페이지"를 검색하자 실제 관리자 페이지가 검색 결과로 나왔고, 일부는 이미 로그인되어 있거나 로그인 세션이 유지된 상태로 열려 관리자 권한과 회원 개인정보에까지 접근할 수 있었음
+- 정부 유관기관·지자체 GIS 구축업체 등의 관리자 페이지가 다수 노출됐으며, 한 유관기관 관리자 페이지에서는 **어린이집 관리자 약 4만 9천 명의 개인정보**가 그대로 조회 가능했던 것으로 확인됨
+
+**② 2019년 - [LG전자 결제 시스템, 구글 검색으로 결제정보 노출](https://www.boannews.com/news/articleView.html?idxno=76120)**
+
+- 보안연구기관(SIR)이 LG카드·LG페이 결제 시스템에서 **구매자 이름, 카드번호, 결제 금액**이 구글 검색으로 그대로 노출되는 것을 발견
+- 원인은 결제 처리 중 발생하는 디버그 응답 페이지가 접근 제어 없이 구글에 그대로 색인된 것 - `lgd_receiver`, `lgd_buyer` 같은 파라미터명으로 검색하면 관련 페이지가 나오는 구조
+- 디렉터리 목록 조회(Directory Listing)를 막는 Apache/IIS 서버 설정 미흡도 원인으로 지적됨
+
+**2025년 - [구글 검색으로 노출된 교인 개인정보](https://www.boannews.com/news/articleView.html?idxno=135726)**
+
+- 특정 교회 이름으로 구글 검색 시 교인등록증명서·봉사활동확인서·침례증서·교인확인서 등의 문서 파일이 그대로 검색 결과에 노출됨
+- 노출된 문서 안에는 이름, 성별, 주소, 생년월일, 학교명·학번, 직분 등 민감한 개인정보가 포함돼 있었음
+- 원인은 문서를 웹에 올린 뒤 접근 권한 설정 없이 장기간 방치한 것
+
+## **3. 주요 검색 연산자**
+
+| **연산자** | **설명** | **언제 사용하나? (실무 활용 상황)** |
+| --- | --- | --- |
+| inurl | URL 경로에 특정 문자열이 포함된 페이지를 검색 | - 관리자 페이지가 admin, login, dashboard 등으로 끝나는지 확인할 때 - 특정 디렉토리(/backup, /private) 노출 여부 확인할 때 |
+| intitle | 웹 페이지의 제목(title 태그)에 특정 단어가 포함된 페이지를 검색 | - 디렉터리 인덱싱 페이지("Index of /...")가 노출됐는지 확인할 때 - 페이지명에 "로그인", "관리자" 등의 키워드가 포함된 페이지 식별<br>- 검색 결과를 보기만하고 들어가면 안 된다. |
+| filetype (= ext) | 특정 파일 확장자를 가진 문서만 검색 | - .log, .sql, .xls(x), .env, .pdf 등 민감 파일 노출 여부 확인 - "filetype:xlsx 비밀번호" 처럼 키워드와 함께 사용 - `ext:`로 써도 동일하게 동작 |
+| site | 특정 도메인 또는 하위 도메인에서만 검색 | - site:go.kr처럼 국가기관 대상으로 한정 검색할 때 - 특정 조직(예: site:example.com)에서만 파일 노출 여부 확인할 때<br>- `site:*.example.com -site:www.example.com` 처럼 www를 제외한 서브도메인 탐색 |
+| intext | 페이지 본문에서 특정 단어나 구문이 포함된 경우 검색 | - "password" 또는 "confidential" 같은 민감 키워드 포함 여부 확인 - 파일이 아니라 일반 페이지의 본문 노출 여부 탐지 |
+| allinurl | URL에 여러 단어가 모두 포함된 페이지 검색 | - allinurl:admin login 같이 로그인 페이지 식별 시 더 정밀한 필터링 |
+| allintitle | 제목에 여러 키워드가 모두 포함된 페이지 검색 | - "로그인", "관리자"를 모두 포함한 페이지 찾을 때 사용 |
+| " (따옴표) | 정확히 일치하는 문구만 검색 | - "admin login"처럼 **구체적 구문**으로 민감 정보 추적 시 유용<br>- 단어 하나를 따옴표로 감싸면 그 단어가 **반드시 포함**된 결과만 표시 (예전 `+` 연산자의 역할) |
+| - (하이픈) | 특정 단어나 구문을 검색 결과에서 제외 | - **`-site:github.com`** 같이 불필요한 도메인 제거할 때 <br>- **`password -"change your password"`** 처럼 의도치 않은 일반문 제외<br>-"아이폰 -갤럭시"를 검색하면 아이폰에 대한 검색 결과에서 갤럭시와 관련된 결과는 표시되지 않음 |
+| * (와일드카드) | **따옴표 구문 안에서** 일부를 모든 단어로 대체해 검색 | - "password * admin"처럼 다양한 문장 패턴을 동시에 찾고 싶을 때 (따옴표 없이 쓰면 와일드카드 효과가 거의 없음)<br>- "apple * iphone"를 검색하면 "apple Korea iphone"나 "apple Store iphone" 등과 같은 다양한 검색 결과가 표시 |
+| OR ( \| ) | 둘 중 하나라도 포함된 결과 검색 (반드시 대문자 OR) | - `inurl:login.php OR inurl:login.asp` 처럼 확장자·경로 후보를 한 번에 탐색<br>- 괄호와 함께 써서 `site:example.com (filetype:sql OR filetype:bak)` 처럼 조합 |
+| before / after | 특정 날짜 이전/이후에 게시·갱신된 결과만 검색 (YYYY-MM-DD) | - `site:example.com filetype:pdf after:2025-01-01` 처럼 최근 노출된 문서만 추리기<br>- 신규 CVE 공개일 이후 노출된 대상만 확인할 때 |
+
+💡 **all~ 계열 연산자(allinurl, allintitle, allintext) 주의:** 연산자 뒤에 오는 모든 단어를 대상으로 삼기 때문에, 다른 연산자와 섞으면 의도대로 동작하지 않을 수 있음 - 조합 검색이 필요하면 `intitle:로그인 intitle:관리자`처럼 개별 연산자를 반복하는 쪽이 안전
+
+#### 디렉터리 인덱싱(리스팅) 취약점
+
+- 웹 서버가 디렉터리 내 파일 목록을 그대로 출력하는 취약점
+- 브라우저를 통해 특정 디렉터리 내 파일 리스트가 노출되어 애플리케이션의 구조가 외부에 공개될 수 있으며, 민감한 정보가 포함된 설정 파일 등이 노출될 경우 보안상 심각한 위험을 초래할 수 있음
+
+## **4. 찾은 결과를 어떻게 해석하는가**
+
+연산자를 조합해 검색했을 때 나온 결과가 실무적으로 어떤 의미를 갖는지 정리하면 아래와 같다.
+
+⚠️ **실습 시 주의:** 실습은 검색 결과 목록을 확인하는 데까지만 함. 결과 링크를 열어 타인의 노출된 파일이나 관리자 페이지에 접근하거나 파일을 내려받는 행위는 **금지**
+
+- 정당한 접근 권한 없이 접근하면 정보통신망법 제48조 제1항(정보통신망 침입 금지) 위반에 해당할 수 있음
+
+| # | 분류 | 실습 주제 | 검색어 예시 | 결과가 의미하는 것 | 다음에 무엇을 점검하나 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 파일 노출 | 민감 정보 노출 검색 | `site:example.com intitle:"index of" db_password.txt` | 웹 디렉터리에 DB 비밀번호 파일이 인덱싱되어 그대로 노출 | 디렉터리 리스팅 허용 범위 확인, 같은 디렉터리의 다른 설정 파일 노출 여부 |
+| 2 | 파일 노출 | 엑셀 파일 내 비밀번호 검색 | `site:example.com (filetype:xls OR filetype:xlsx) password` | 엑셀 문서에 "password" 문자열 포함 - 자격증명 유출 가능성 (구버전 xls만 보면 최근 문서를 놓치므로 xlsx도 함께 탐색) | 문서에 포함된 계정이 실제 서비스 계정인지(계약 범위 내에서만 확인), 업로드 경로의 접근 통제 |
+| 3 | 파일 노출 | 기밀 PDF 검색 | `site:example.com filetype:pdf confidential` | 기밀 표시된 PDF 문서가 회사 도메인에서 그대로 검색 | 문서가 올라간 경로(게시판·자료실)의 권한 설정, 같은 경로의 다른 내부 문서 |
+| 4 | 파일 노출 | 백업 파일 검색 | `site:example.com (inurl:backup OR filetype:bak)` | 백업 디렉터리·백업 파일이 노출되어 원본 데이터 통째 유출 위험 | 소스코드 백업(.zip, .tar.gz, .bak)이면 하드코딩된 키·DB 접속 정보, 숨은 엔드포인트 확인 |
+| 5 | 파일 노출 | SQL 덤프 파일 노출 | `site:example.com filetype:sql password` | DB 덤프(.sql) 파일이 그대로 검색돼 계정 테이블·비밀번호 해시까지 통째로 유출될 위험 | 테이블 구조로 서비스 내부 구조 파악, 비밀번호 해시 알고리즘(평문·MD5 등) 확인 |
+| 6 | 파일 노출 | 로그 파일 민감 정보 노출 | `site:example.com filetype:log intext:admin` | 로그 파일에 관리자 관련 정보가 그대로 노출 | 로그에 세션 ID·토큰·결제 정보가 남는지 확인 |
+| 7 | 파일 노출 | 게시판 첨부파일 개인정보 노출 | `site:example.com inurl:upload (filetype:xlsx OR filetype:hwp)` | 게시판·자료실 첨부파일로 명단·증명서 등 개인정보 문서가 노출 | 첨부파일 다운로드 URL의 파일 번호를 바꿔 다른 파일이 받아지는지(IDOR), 비공개 글 첨부파일 접근 여부 |
+| 8 | 설정·소스 노출 | .git 디렉터리 노출 | `site:example.com intitle:"index of" ".git"` | 버전 관리 디렉터리가 웹 루트에 그대로 배포됨 - 전체 소스코드 복원 가능 | git-dumper 등으로 소스 복원 → 하드코딩된 키, 커밋 이력에 남은 비밀번호, 숨은 관리 기능 확인 |
+| 9 | 설정·소스 노출 | 환경 설정 파일(.env) 노출 | `site:example.com filetype:env "DB_PASSWORD"` | DB·클라우드·외부 API 자격증명이 담긴 설정 파일 노출 | 노출된 키의 종류 확인(DB, AWS, 결제 PG 등) 후 즉시 고객사에 보고 - 키 유효성 검증은 계약 범위 안에서만 |
+| 10 | 설정·소스 노출 | phpinfo 페이지 노출 | `site:example.com intitle:"phpinfo()" "PHP Version"` | PHP 버전, 서버 절대 경로, 설정값, 환경 변수가 노출 | PHP·모듈 버전의 알려진 취약점, `allow_url_include` 등 위험 설정, 환경 변수 속 자격증명 |
+| 11 | 에러·기술 식별 | SQL 오류 메시지 노출 | `site:example.com intext:"You have an error in your SQL syntax"` | MySQL 오류 메시지 노출 - SQL Injection 가능성 시사 | 에러가 발생한 URL의 파라미터를 대상으로 SQL Injection 점검 |
+| 12 | 에러·기술 식별 | Spring Boot 기본 에러 페이지 노출 | `site:example.com intext:"Whitelabel Error Page"` | Spring Boot 기반 서비스임이 드러나고, 기본 에러 페이지를 그대로 쓰는 등 설정이 허술할 가능성 | `/actuator`, `/actuator/env`, `/actuator/heapdump` 등 관리용 엔드포인트 노출 여부 |
+| 13 | 공격 표면 | 관리자 페이지 노출 | `site:example.com (inurl:admin OR inurl:manager) inurl:login` | 관리자 로그인 페이지 자체가 외부에 노출 | 로그인 뒤 내부 페이지 URL에 직접 접근(강제 브라우징), 기본 계정, 로그인 시도 횟수 제한 |
+| 14 | 공격 표면 | 개발·스테이징 서버 노출 | `site:*.example.com (inurl:dev OR inurl:stg OR inurl:test) -site:www.example.com` | 운영 서버와 별도로 개발·테스트 서버가 외부에 열려 있음 | 운영보다 보안 설정이 느슨한지(디버그 모드, 기본 계정, 인증 미적용), 운영과 같은 DB를 쓰는지 |
+| 15 | 공격 표면 | API 문서(Swagger) 노출 | `site:example.com (inurl:swagger-ui OR inurl:api-docs)` | API 엔드포인트·파라미터 목록이 통째로 공개됨 | 문서의 엔드포인트별 인증 누락, 다른 사용자 ID로 바꿔 요청하는 IDOR/BOLA, 문서에만 있고 화면엔 없는 관리용 API |
+| 16 | 공격 표면 | 파라미터가 있는 URL 수집 | `site:example.com inurl:".php?id="` | 사용자 입력이 서버로 전달되는 지점 목록 확보 | 수집한 파라미터를 대상으로 SQL Injection, XSS, IDOR 점검 |
+| 17 | 외부 서비스 | 협업툴 공개 링크 노출 | `site:notion.site "회사명"` / `site:docs.google.com "회사명"` | 사내 문서(온보딩 자료, 서버 접속 정보, 회의록)가 "링크가 있는 모든 사용자" 공개로 색인됨 | 문서 속 내부 URL·계정 정보 확인 → 고객사 소유 도메인이 아니므로 **점검 범위 밖일 수 있음** - 직접 접근하지 말고 고객사에 공유 후 범위 협의 |
+
+## **5. Google Hacking Database ([GHDB](https://www.exploit-db.com/google-hacking-database))**
+
+- **[Exploit-DB](https://www.exploit-db.com/)**(운영: OffSec)에서 운영하는 구글 해킹 연산자(Dork) 모음집
+- 2002년 Johnny Long이 "googleDorks"라는 이름으로 수집을 시작해 2004년 GHDB로 정식 출범시켰고, 2010년 11월 Offensive Security(현 OffSec)에 이관해 현재까지 운영
+- 실제 발견된 취약점·정보 노출 사례를 기반으로 14개 카테고리(Footholds, Files Containing Passwords, Sensitive Directories, Vulnerable Servers, Error Messages, Pages Containing Login Portals, Various Online Devices 등)별로 수천 건의 Dork 예시 제공
+- 구글용 Dork가 대부분이지만, Bing 등 다른 검색엔진용이나 GitHub 같은 온라인 저장소용 검색어도 일부 수록되어 있음
+
+## **6. [robots.txt](https://searchadvisor.naver.com/guide/seo-basic-robots)**
+
+- **Robots Exclusion Protocol**(로봇 배제 프로토콜)
+    - 검색엔진 크롤러의 웹사이트 접근을 제어하는 표준 규약
+- 웹사이트 루트 디렉터리에 `robots.txt`라는 이름으로 존재하며, 크롤러가 접근하지 말아야 할 경로를 명시
+
+```
+User-agent: *
+Disallow: /admin/
+Disallow: /private/
+
+# www.naver.com/robots.txt 결과
+User-agent: *
+Disallow: /
+Allow : /$
+Allow : /.well-known/privacy-sandbox-attestations.json
+```
+
+→ 모든 크롤러에 대해 `/admin/`, `/private/` 경로 접근을 차단하겠다는 선언
+
+**보안 관점에서의 위험성**
+
+- robots.txt는 보안 파일이 아니라 정보 파일 - 브라우저나 `curl`, `wget` 등으로 누구나 열람 가능
+- 검색엔진(정상적인 크롤러)은 이 지시를 따르지만, 공격자는 그대로 무시하고 접근 가능
+- 오히려 "이 경로에 뭔가 숨길 게 있다"는 힌트를 공격자에게 제공하는 역효과
+- **Disallow는 "크롤링 금지"이지 "검색 노출 금지"가 아님** - 다른 사이트에서 해당 URL로 링크가 걸려 있으면, 구글은 내용을 읽지 않고도 URL 자체를 검색 결과에 표시할 수 있음 (설명 없이 URL만 노출)
+- 공격자들은 공격 정보 수집 목적으로 사용한다. 서버쪽에서 관리자쪽으로 접근하려는 사람들을 접근 통제해야 한다.
+    - 관리자 페이지, 개인 정보 페이지와 같이 검색로봇 방문을 허용하면 안 되는 웹 페이지는 수집 비허용으로 설정해주세요. 아래 예제는 네이버 검색 서비스용 검색로봇에게 /private-image, /private-video 등은 수집하면 안 된다고 알려줍니다.
+        ```
+        User-agent: Yeti
+        Disallow: /private*/
+        ```
+
+**보안 권장 사항**
+
+- robots.txt에 민감 경로를 절대 명시하지 않음
+- 접근 차단이 필요하면 robots.txt가 아니라 **서버 설정·인증 처리로 해결**
+- 이미 노출된 결과는 Google Search Console의 삭제 요청으로 검색 결과에서 내리고, 원본 파일은 삭제·접근 차단
+- 테스트/개발 경로는 아예 외부 접근을 차단하거나 별도 서버로 분리
+
+## **7. Dork 작성 실습**
+
+📌 실습 규칙: 이 장의 문제는 **Dork를 작성하고 결과를 해석하는 것까지만** 수행하고, 실제 기관·기업 대상으로 검색을 실행하거나 결과 링크를 열지 않음. 
+
+- 문제에 나오는 `example.com`, `acmeshop.example`은 실존하지 않는 예약 도메인
+
+| 번호 | 문제 | 검색 |
+| --- | --- | --- |
+| 1 | `example.com` 도메인에서 `.sql` 확장자 파일 모두 검색 | site:example.com filetype:sql |
+| 2 | 제목에 `"index of"`, URL에 `"backup"`이 포함된 페이지 검색 | intitle:"index of" inurl:backup |
+| 3 | `example.com` 도메인 내 `confidential` 포함, 제목에 `"public"`은 없는 `.pdf` 검색 | site:example.com confidential -intitle:"public" ext:pdf
+| 4 | Apache Tomcat 서버에서 디렉터리 리스팅이 노출된 페이지 검색 | intitle:"index of" intext:"Apache Tomcat" |
+| 5 | `.xls`·`.xlsx` 문서 중 `@gmail.com`이 포함된 문서 검색 | (filetype:xls OR filetype:xlsx) "@gmail.com" |
+| 6 | `example.com` 도메인에서 2025년 1월 1일 이후 게시·갱신된 `.pdf` 문서 검색 | site:example.com filetype:pdf after:2025-01-01 |
+
+- inurl은 될 때도 있고 안 될때도 있다.
+
+## **8. 비박스(bWAPP) 사례 퀴즈**
+
+1. bWAPP 서비스의 robots.txt 파일에 접근하여 정보 수집
+   - kali-linux > bWAPP으로 이동
+   - http://192.168.189.130/bWAPP/robots.txt
+        ```
+        User-agent: GoodBot
+        Disallow:
+
+        User-agent: BadBot
+        Disallow: /
+
+        User-agent: *
+        Disallow: /admin/
+        Disallow: /documents/
+        Disallow: /images/
+        Disallow: /passwords/
+        ```
+1. 노출된 정보로 어떤 취약점이 도출되는지 직접 판단
+    - /admin/<br>
+        ![1797406126231](image/application_security/1797406126231.png)
+        - 취약하다.<br>
+        OWASP 10 A01:2025-Broken-Access Control: 취약한 접근 통제(인증 관련 문제)
+    - /documents/<br>
+        ![1797406166247](image/application_security/1797406166247.png)
+        - Index page를 가지고 있고, 밑에 `Apache/2.2.8 (Ubuntu) DAV/2 mod_fastcgi/2.4.6 PHP/5.2.4-2ubuntu5 with Suhosin-Patch mod_ssl/2.2.8 OpenSSL/0.9.8g Server at 192.168.189.130 Port 80` 이와 같은 정보가 누출되고 있을 때 1차적으로는 취약하다고 판단한다. 하지만 개발자가 의도적으로 만든 경우에는 양호하다고 판단한다.
+    - /images/<br>
+        ![1797406192798](image/application_security/1797406192798.png)
+        - `Apache/2.2.8 (Ubuntu) DAV/2 mod_fastcgi/2.4.6 PHP/5.2.4-2ubuntu5 with Suhosin-Patch mod_ssl/2.2.8 OpenSSL/0.9.8g Server at 192.168.189.130 Port 80` 이런 정보가 노출되고 index형태로 이미지를 볼 수 있으므로 1차적으로는 취약하다고 판단한다.
+    - /passwords/<br>
+        ![1797407183920](image/application_security/1797407183920.png)
+        - `web.config.bak`, `wp-config.bak` 파일 다운로드
+        - 터미널 > `cd ~` > `cd Downloads` > `ls -l` 
+            - `mousepad web.config.bak`
+            - `mousepad wp-config.bak`(WordPress)
+
+# 🔍 정보 수집(OSINT) 3
+
+## **1. [Shodan](https://www.shodan.io/)이란**
+
+- **Shodan.io**는 구글처럼 웹 페이지 콘텐츠를 수집하는 게 아니라, **인터넷에 연결된 장비·시스템의 메타데이터(배너 정보)**를 수집하는 특수한 검색엔진
+- 배너 정보를 통해 **서버, CCTV, NAS, 라우터, ICS(산업제어시스템), 웹캠, IoT 장비** 등의 정보를 확인 가능
+- 정보보안 담당자는 이를 통해 **노출 장비 확인, 취약점 점검, 자산 식별** 등을 수행
+
+Shodan
+
+**참고) [Academic Upgrade](https://help.shodan.io/the-basics/academic-upgrade)**
+
+- `.edu`, `.ac.uk` 같은 학술 이메일로 가입하면 Shodan이 무료로 계정을 업그레이드해주는 프로그램
+
+## **2. 왜 Shodan을 쓰는가**
+
+- 쇼단은 웹 콘텐츠를 색인화하는 구글과 달리, 인터넷에 연결된 서버·장비의 열린 포트에 직접 접속해 배너 정보를 수집하고 색인화함
+- 사용자는 쇼단 웹 인터페이스를 통해 이 색인된 데이터를 검색해, 특정 장비의 정보와 그 장비가 지원하는 서비스를 확인할 수 있음
+
+![1797410044338](image/application_security/1797410044338.png)
+
+### 2.1 Shodan과 구글의 동작 방식 비교
+
+| 단계 | Shodan | Google |
+| --- | --- | --- |
+| 1. 사용자 입력 | 장비·서비스·포트·취약점 등 조건으로 검색 | 키워드 중심 웹 콘텐츠 검색 |
+| 2. 데이터 수집 | 인터넷 전역 포트를 스캔해 배너 정보(서비스 메타데이터) 수집 | Googlebot이 웹사이트 HTML 콘텐츠 크롤링 |
+| 3. 색인화 | 배너 정보를 OS·장비 유형·서비스 버전 등으로 색인 | 수집한 콘텐츠를 키워드·링크 구조로 색인 |
+| 4. 결과 정렬 | 장비 정보·위치·포트·취약점 기준으로 필터링 | PageRank 등 알고리즘 기반 중요도순 정렬 |
+| 5. 결과 표시 | 노출 장비의 IP·포트·서비스·취약점 정보 구체적으로 표시 | 문서·뉴스·사이트 링크 등 웹 콘텐츠 결과 표시 |
+
+### **2.2 사례로 보는 위험성**
+
+---
+
+**① 2018년 - [멕시코 원격의료 업체 MongoDB 노출](https://boannews.com/media/view.asp?idx=72077)**
+
+- 인증 없이 열려 있던 MongoDB를 보안 연구자가 Shodan으로 발견
+- 환자 약 237만 명의 개인정보(이름, 주민식별번호, 보험정보, 생년월일, 주소 등)가 그대로 노출됨
+
+**② [러시아 감시 카메라 6천여 대 노출](https://www.boannews.com/media/view.asp?idx=95604)**
+
+- 보안업체가 Shodan으로 검색한 결과, 산업 현장·기반시설에 설치된 카메라 약 6천 대가 인증 없이 인터넷에 연결된 상태로 확인됨
+
+**③ [인천국제공항공사 내부 장비 노출](https://www.boannews.com/media/view.asp?idx=50441)**
+
+- Shodan 검색으로 RFID 리더 관리 콘솔, VPN 관리자 페이지, 스위치, 프린터 등 총 730건의 장비 정보가 노출된 것으로 확인됨
+- 다만 공사 측은 해당 장비가 개별 입점업체 소유로 공항 시스템과는 무관하다고 해명
+
+**④ 2017년 - [프린터 해킹을 통한 인쇄물 자동 출력 공격](https://www.boannews.com/media/view.asp?idx=53346)**
+
+- 공격자가 Shodan 등으로 온라인에 노출된 프린터·POS 기기를 찾아 임의 인쇄 명령을 전송
+- 국내에서도 피해 사례가 보고됨
+
+## **3. 검색 필터 옵션**
+
+| 옵션 | 설명 | 실무 활용 예시 |
+| --- | --- | --- |
+| `port` | 특정 포트 사용 시스템 검색 | `port:22` → SSH 서비스 오픈 호스트 탐지 |
+| `country` | 특정 국가 소재 장비 필터링 | `country:"KR"` → 한국 내 서버 탐지 |
+| `city` | 도시 기준 필터링 | `city:"Seoul"` |
+| `geo` | 위도·경도 기반 검색 | `geo:37.5665,126.9780` |
+| `hostname` | 호스트명 포함 결과 필터링 | `hostname:"google"` |
+| `ip` | 특정 IP 주소 검색 | `ip:203.0.113.5` |
+| `org` | 소속 기관 기준 검색 | `org:"Korea Telecom"` |
+| `asn` | ASN(자율 시스템 번호) 기반 검색 | `asn:AS15169` → 구글 소속 IP 자산 |
+| `os` | 운영체제 기반 검색 | `os:"windows"` / `os:"linux"` |
+| `product` | 특정 소프트웨어/제품 설치 호스트 검색 | `product:"nginx"` / `product:"Apache"` |
+| `version` | 제품 버전 기준 검색 | `version:"2.4.10"` |
+| `html` | HTML 본문 내 문자열 검색 | `html:"admin"` / `html:"password"` |
+| `title` | 웹 페이지 title 태그 기반 검색 | `title:"Index of"` |
+| `category` | ICS·멀웨어 등 카테고리 필터링 | `category:"ics"` / `category:"malware"` |
+| `has_ipv6` | IPv6 사용 여부 | `has_ipv6:true` |
+| `has_screenshot` | 스크린샷 포함 여부(RDP/웹캠 등) | `has_screenshot:true port:3389` |
+| `ssl.cert.subject` | SSL 인증서 subject 필드 검색 | `ssl.cert.subject.cn:example.com` |
+| `ssl.cert.issuer` | SSL 인증서 발급자 필터링 | `ssl.cert.issuer.cn:Let's Encrypt` |
+| `vuln` | 특정 CVE 기반 취약 시스템 탐지 | `vuln:CVE-2021-26855` |
+| `before`/`after` | 결과의 날짜 범위 필터링 | `after:2024-01-01` |
+
+## **4. 찾은 결과를 어떻게 해석하는가 - 실무 활용 시나리오**
+
+```
+webcam has_screenshot:"true"
+```
+- 기록이 저장되기 때문에 클릭하면 안 된다.
+
+| 활용 시나리오 | 검색어 예시 | 결과가 의미하는 것 |
+| --- | --- | --- |
+| 기본 웹 디렉터리 노출 확인 | `http.title:"Index of /"` | 디렉터리 리스팅이 설정된 웹 서버 |
+| 국가 내 Elasticsearch 오픈 여부 | `port:9200 country:"KR"` | 인증 없이 접근 가능한 Elasticsearch - 데이터 전체 열람·삭제 위험 |
+| MongoDB 노출 상태 점검 | `port:27017 "MongoDB Server Information" country:"KR"` | 인증 없는 MongoDB - 2번(사례)의 멕시코 사고와 동일한 패턴 |
+| Jenkins 대시보드 노출 | `product:"Jenkins" title:"Dashboard" country:"KR"` | CI/CD 관리 UI 노출 - 빌드 스크립트 조작·소스코드 접근 위험 |
+| RDP 노출 검색 | `port:3389 has_screenshot:true country:"KR"` | 원격 데스크톱 노출 - 브루트포스 공격 대상, 화면 캡처로 실제 사용 여부 확인 가능 |
+| VNC 서버 탐지 | `"RFB 003.003" port:5900 country:"KR"` | RFB 3.3(구버전)은 인증 없이 접속 가능한 경우가 많아 악용 위험 높음 |
+| FTP 익명 로그인 탐지 | `port:21 "230 Anonymous access granted"` | 인증 없이 FTP 접속 허용 - 파일 열람·업로드 위험 |
+| 구버전 소프트웨어 탐지 | `product:"Apache" version:"2.2.14"` | 해당 버전의 알려진 CVE 존재 가능성 |
