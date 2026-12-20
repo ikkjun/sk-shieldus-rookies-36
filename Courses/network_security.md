@@ -262,6 +262,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
     2. DNS: 문자 주소로 수신지 IP(`192.168.1.20`) 획득
     3. ARP: IP 주소로 수신지 MAC(`1111.2222.2222`) 획득
 - L2 헤더 순서 주의: 패킷의 전송 앞단(선두) 기준으로 L4·L3는 송신→수신 순서지만, L2(이더넷) 헤더는 `수신지 MAC`이 가장 먼저 오고 그 뒤에 `송신지 MAC`이 위치한다.
+  - L2는 "빠른 전달 결정"이 중요한 계층이라 목적지 주소를 맨 앞에 두고, L3/L4는 그런 제약이 없어 출발지-목적지 순서로 정의된 것이다.
 
 ### Broadcast 전송모드
 브로드캐스트 주소는 가상 주소이며, 시스템(PC·라우터·스위치·방화벽 등에 탑재된 운영체제)이나 애플리케이션 운영을 위해 OS 설치 시 자동 할당된다.
@@ -310,7 +311,7 @@ Well-Known Port의 본질은 "클라이언트에게 잘 알려진 포트"라는 
 ![1797222415546](image/network_security/1797222415546.png)
 
 - 송신자는 수신IP에 멀티캐스트 그룹 주소(`227.154.65.50`), 수신지MAC에 이를 매핑한 MMAC(`0100.5E1A.4132`)을 넣어 보낸다.
-- 방송을 시청 중인 호스트(192.168.1.10, 192.168.1.30)는 그룹에 가입해 MIP/MMAC을 자기 주소로 가지고 있다(초록 테두리). 그래서 프레임을 받아들인다.
+- 방송을 시청 중인 호스트(192.168.1.10, 192.168.1.30)는 그룹에 가입해 MIP/MMAC을 자기 주소로 가지고 있다. 그래서 프레임을 받아들인다.
 - 그룹에 가입하지 않은 호스트(192.168.1.20, 192.168.1.40)는 수신지 주소가 자기 주소와 다르므로 프레임을 버린다.
 - 브로드캐스트는 모든 호스트가 받지만, 멀티캐스트는 그룹에 가입한 특정 다수만 받는다.
 
@@ -350,7 +351,7 @@ OS 버전·보안 프로그램·환경에 따라 PC에 표시되는 항목 개�
 - Unicast IP / MAC: `192.168.1.10` / `1111.2222.1111`
     - 내 컴퓨터에 설정된 IP 주소의 용도는 송신지, 수신지 IP 겸용이다.
 - Broadcast IP / MAC: `255.255.255.255` / `ffff.ffff.ffff`, `192.168.1.255` / `ffff.ffff.ffff`
-    - 기본적으로 2개의 브로드캐스트주소가 설정된다.
+    - 기본적으로 2개의 브로드캐스트 주소가 설정된다.
     - 내 컴퓨터에 설정된 브로드캐스트 주소는 수신지에만 올 수 있다.
     - 브로드캐스트 주소가 없다면 브로드캐스트 패킷을 수신할 수 없다.
     - 송신지 주소에 브로드캐스트 주소가 올 수 없다.
@@ -412,7 +413,7 @@ OS 버전·보안 프로그램·환경에 따라 PC에 표시되는 항목 개�
 - 사용 시점: 목적지가 외부망일 때만 사용한다. 외부망 통신이 전혀 없는 완전한 내부망 전용 환경이라면 게이트웨이 주소를 설정하지 않아도 내부망 통신(`1.10 ↔ 1.20`)은 정상 동작한다.
 - 다중 출구 선택: 동일 망에 출구가 `192.168.1.254`와 `192.168.1.253` 두 개 있다면, Default Gateway에 입력한 주소가 외부로 나가는 출구로 선택된다.
 - 필수 일치 원칙: 게이트웨이 장비에 내부망 인터페이스(`192.168.1.254`)와 외부망 인터페이스(`192.168.3.1` 등)가 공존할 때, PC의 기본 게이트웨이에는 반드시 내 PC와 같은 Network ID를 가진 내부망 쪽 인터페이스 IP(`192.168.1.254`)를 설정해야 한다. 외부망 측 IP(`3.1` 등)를 입력하면 통신이 불가능하다.
-- cmd -> `ipconfig`
+- cmd → `ipconfig`
     ```
     무선 LAN 어댑터 Wi-Fi:
     연결별 DNS 접미사. . . . :
@@ -433,16 +434,16 @@ OS 버전·보안 프로그램·환경에 따라 PC에 표시되는 항목 개�
         - Always Show Port Labels 체크
     - Font
         - CLI 13
-- PC 이미지 클릭 -> Desktop -> Command Prompt -> `ipconfig /all` -> 우클릭 해서 복사 -> 사진 밑 메모장에 붙여넣기.
+- PC 이미지 클릭 → Desktop → Command Prompt → `ipconfig /all` → 우클릭 해서 복사 → 사진 밑 메모장에 붙여넣기.
     ```
     Physical Address................: 00D0.BABC.AE1D
     IP Address......................: 192.168.1.20
     Subnet Mask.....................: 255.255.255.0
     Default Gateway.................: 192.168.1.254
     ```
-- 장비 클릭 -> Config -> FastEthernet -> MAC Address와 IP Address를 확인할 수 있다. 
+- 장비 클릭 → Config → FastEthernet → MAC Address와 IP Address를 확인할 수 있다. 
     - IP만으로 통신할 수 없기 때문에 항상 MAC Address도 알고 있어야 한다.
-- PC -> Command Prompt
+- PC → Command Prompt
     ```
     PC>arp -a
     Internet Address      Physical Address      Type
@@ -639,6 +640,7 @@ PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구
 
 ### Media Translation ★
 
+- 패킷이 라우터(L3)를 거칠 때마다 IP 주소는 그대로 두고, 구간(매체)에 맞는 L2 헤더로 매번 바꿔 끼우는 것이다.
 - 목적지가 외부망으로 전달할 때 적용된다.
 - 3계층 이상의 장비에서 처리
 - 패킷이 출발지에서 목적지까지 가는 동안 3계층 장비를 거칠 때마다 L2 헤더(프레임 헤더)를 변경
@@ -646,7 +648,7 @@ PC A(192.168.1.10) - ROUTER-1(R1) - ROUTER-3(실습 R2) - PC C(192.168.5.10) 구
     - 2계층 주소: 스위칭 환경에 따라 변환
 - 송신지에서 수신지까지 3계층 변함이 없음. 2계층 주소가 계속 변함.
 - **바뀌는 것은 L2 헤더, 바뀌는 장비는 L3 장비(라우터)이다.**
-- "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, H이C/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
+- "Media"인 이유: 링크마다 매체가 다를 수 있기 때문이다. 예를 들어 Fa0/0(Ethernet)으로 들어와 s0/0(Serial, HDLC/PPP)으로 나가면 L2 헤더 형식 자체가 Ethernet 프레임에서 Serial 프레임으로 바뀐다.
 - L2 스위치는 MAC 테이블을 보고 프레임을 해당 포트로 전달할 뿐 헤더를 바꾸지 않는다. 그래서 같은 네트워크 안에서는 Media Translation이 일어나지 않는다.
 
 #### 외부망 통신 시 최초 목적지 MAC 결정 원리
@@ -712,7 +714,6 @@ Media Translation은 외부망 통신 시 3계층 이상 장비(라우터)에서
     Approximate round trip times in milli-seconds:
         Minimum = 185ms, Maximum = 187ms, Average = 186ms
     ```
-    - 첫 번째 echo-request는 거리가 멀면 길을 닦아 놓는 역할을 한다. → 제한된 시간 안에 응답이 오지 않을 수 있다.
 
 ##### PC0(192.168.10.10) 내부망 vs 외부망 ping 후 arp -a 비교
 
@@ -811,7 +812,7 @@ Aliases:  www.naver.com
     - IP 주소 알아내는 방법<br>
     ⓐ DNS 캐시 조회 (`ipconfig /displaydns`)<br>
     ⓑ `hosts` 파일 조회 (`\windows\system32\drivers\etc\hosts`)<br>
-    ⓒ DNS 서버 질의 (DNS Request/Response)<br>
+    ⓒ DNS 서버 질의 (DNS Query/Response)<br>
     → IP 주소를 조작하여 위조 사이트로 연결시킬 수 있다.
 
 ![1797732249821](image/network_security/1797732249821.png)
@@ -831,9 +832,6 @@ Aliases:  www.naver.com
 4. 수신지로 트래픽 전송
     - 6가지 주소가 완성되면 내부망은 목적지로 직접 전송하고, 외부망은 게이트웨이로 전송한 뒤 Media Translation을 거쳐 목적지까지 전달한다.
 
-    | 수MAC | 송MAC | 송IP | 수IP | 송Port | 수Port | 전송데이터 |
-    | --- | --- | --- | --- | --- | --- | --- |
-    | 1111.2222.2222 | 1111.2222.3333 | 192.168.1.10 | 192.168.1.20 | 50030 | 80 | Get /www.test.com |
 - 1~4단계 명령 작업을 누가 하는가? 내 컴퓨터의 운영체제
 
 ### 외부망 트래픽 흐름
@@ -883,11 +881,11 @@ Aliases:  www.naver.com
 | --- | --- | --- | --- |
 | 7 | Application | - 사용자에게 User Interface(UI)를 제공하고 **UI 통해 전송할 원본 데이터를 생성**한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 프로토콜별 클라이언트 프로그램 예시: `HTTP`(크롬, 엣지), `FTP`(WS_FTP), `Telnet`(PuTTY), `SMTP`(Outlook Express, 웹메일) | 상위 3계층 (Software 기능) |
 | 6 | Presentation | - 3가지 기능을 담당하며 필수와 선택으로 나뉜다.<br>- 부호화(Encoding, 필수): 문자를 컴퓨터가 이해하는 이진 체계로 변환하는 작업(e.g. `ASCII`, `UNICODE`, `BCD` 등). <br>- 압축(Compression, 선택): 데이터 크기를 줄이는 작업(e.g. `png`, `jpg`, `mp4`, `zip` 등)<br>- 암호화(Encryption, 선택): 기밀성 보장 작업(e.g. `RSA`, `DES` 등) | 상위 3계층 |
-| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 설정(개시), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- HTTP의 Stateless 한계: HTTP는 이전 인증 상태를 유지하지 못하므로 5계층 도움이 없으면 페이지 이동마다 ID·PW를 반복 입력해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>- 서비스 해지: 인증값 만료<br>- 보안 관점: 공격자가 통신 중 인증값을 가로채는 공격이 5계층 세션 하이재킹(Session Hijacking)이다. 은행 사이트 등이 10분 등 세션 타임아웃(유효시간 제한)을 두는 이유는 인증값이 탈취되더라도 장시간 악용되지 못하게 효력을 제한하기 위함이다. | 상위 3계층 |
-| 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Mid이eware 기능) |
+| 5 | Session | - End-to-End 호스트 사이에서 Application(서비스)의 연결 개시(설정), 유지, 해지를 결정하며 핵심 역할은 지속적 인증이다.<br>- 서비스 개시: 최초 인증 및 ID/PW를 확인 후 인증값 발급<br>- 서비스 유지: 지속적 인증(서비스 요청할 때 서버가 발급해준 인증값 제시)<br>&nbsp;&nbsp;&nbsp;&nbsp;- 지속적 인증: 처음에 전화했던 사람이 여전히 그 사람인지 확인하는 용도<br>&nbsp;&nbsp;&nbsp;&nbsp;- HTTP의 Stateless 한계: HTTP는 이전 인증 상태를 유지하지 못하므로 5계층 도움이 없으면 페이지 이동마다 ID·PW를 반복 입력해야 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용하지 않은 경우**: 요청할 때마다 `ID, PW`를 다시 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 → 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `ID, PW` 다시 전송 → S가 인증 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· **지속적 인증을 이용한 경우**: 처음 한 번만 `ID, PW`를 보내고, 이후에는 인증값을 보낸다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❶ C → S: `ID, PW` 전송 → S가 인증 후 **인증값**(Session ID, Cookie ID)을 만든다 → `인증값`과 고객 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❷ C → S: 조회 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 조회 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ ❸ C → S: 게시판 page 요청 + `인증값` 전송 → S가 인증값으로 사용자를 확인 → 게시판 page 응답<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;◦ 인증값을 만들고 관리하는 것이 5계층(Session) 서버의 역할이다.<br>- 서비스 해지: 인증값 만료<br>- 보안 관점: 공격자가 통신 중 인증값을 가로채는 공격이 5계층 세션 하이재킹(Session Hijacking)이다. 은행 사이트 등이 10분 등 세션 타임아웃(유효시간 제한)을 두는 이유는 인증값이 탈취되더라도 장시간 악용되지 못하게 효력을 제한하기 위함이다. | 상위 3계층 |
+| 4 | Transport | - End-to-End(망의 끝점인 Endpoint, 과거 호칭 Host 간) 사이에서 데이터 송수신 가능 상태를 사전 점검(3-Way Handshaking)하고 가상회선(Virtual Circuit)을 설정·유지·해지한다.<br>- 서비스를 이용할 수 있는지 확인하는 계층이다.<br>- 송수신지 간의 상태 점검(데이터의 송수신 가능 상태 확인)<br>- **3 Way Handshaking**: 클라이언트와 서버가 서로 통신할 준비가 되어 있는지 확인하는 과정이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 클라이언트: 서버가 정상적으로 활성화되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 서버: 클라이언트가 수신할 준비가 되어 있는지 확인한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **설정**: 서버와 서비스가 모두 활성화되어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **유지**: 서버가 정상 동작 중이고, 그 서비스를 아직 제공하고 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;· 가상회선 **해지**: 서버가 비활성화되었거나, 서버는 활성화되어 있지만 서비스가 비활성화된 상태이다. | 중계 계층 (Middleware 기능) |
 | 3 | Network | - 최적 경로 결정(**Routing**)을 수행한다.<br>- router, routing, route의 차이<br>&nbsp;&nbsp;&nbsp;&nbsp;- **router**: 기기(장비)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 전달 기능도 하지만, 전달 장비로는 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· 라우팅 기능에 더 초점을 맞춘 장비이다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **routing**: 목적지로 가는 최적 경로를 선정하는 작업을 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- **route**: 선정된 최적 경로<br>- 라우팅 테이블에는 최적 경로(Best Route)만 등록된다. | 하위 3계층 (Hardware 기능) |
 | 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
-| 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
+| 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의한다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
 
 **Q.** pc는 몇 계층 장비인가?<br>
 **A.** 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다. 
@@ -979,32 +977,25 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ## 2) TCP/IP 프로토콜 스택
 
-![1796996084967](image/network_security/1796996084967.png)
+![1797769325717](image/network_security/1797769325717.png)
 
 패킷 분석에서는 프로토콜을 계층별로 수평 암기하는 것이 아니라, 상위 서비스 데이터가 내려오며 어떤 하위 헤더로 캡슐화되는지 수직(위 → 아래)으로 읽어야 한다.
 
-### Application Layer
+### 주요 응용 계층 프로토콜과 기본 포트
 
-- HTTP: Web Client와 Web Server 사이에서 **평문의** 웹문서를 송수신한다.
-    - 예) aphche
-- HTTP**S**: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
-    - 인증서 기반의 암호화 기술을 사용한다.
-    - HTTP + SSL
-    - 예) apache + 인증서(apache 환경설정에 연동)
-- **S**HTTP: Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다.
-    - 키 기반의 암호화 기술을 사용
-    - HTTP + SSH: 보안에서 약간 light해서 사용하지 않고, HTTPS를 주로 사용한다.
-- FTP: 파일 전송
-    - FTP server Pg(page)
-        - 20번 port: 일반 데이터 전송
-        - 21번 port: 제어 데이터 전송
-- FTP**S**: 전송되는 파일을 암호화
-    - FTP + SSL(인증서 기반 암호화)
-- **S**FTP: 전송되는 파일을 암호화
-    - FTP + SSH(키 기반 암호화): 주로 이용
-- Telnet: 평문의 명령어 기반의 원격 접속
-- SSH: 암호화된 명령어 기반의 원격 접속(Telnet + SSH)
-- SNMP(Simple Network Management Protocol): 망 관리하기 위해 사용하는 프로토콜
+| 프로토콜 | 전송 계층 | 기본 포트 | 주요 역할 및 실무 포인트 |
+| --- | --- | --- | --- |
+| `HTTP` | TCP | `80` | Web Client와 Web Server 사이에서 **평문의** 웹문서를 송수신한다. (e.g. `aphche`) |
+| `HTTPS` | TCP | `443` | Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다(e.g. `apache + 인증서`(apache 환경설정에 연동)). |
+| `SHTTP` | TCP | `80` | Web Client와 Web Server 사이에서 **암호화된** 웹문서를 송수신한다(키 기반의 암호화 기술을 사용). 전용 포트 없이 HTTP와 같은 `80`번을 사용 |
+| `FTP` | TCP | `20`, `21` | `20`번은 일반 데이터 전송, `21`번은 제어 데이터(인증·수신 확인). 방화벽 정책 설정 시 `21`번뿐 아니라 `20`번도 함께 고려해야 하며 Active/Passive 모드에 따라 동작이 달라질 수 있음 |
+| `FTPS` | TCP | `989`, `990` | 전송되는 파일을 암호화(인증서 기반 암호화). Implicit 모드 기준 `990`번은 제어, `989`번은 데이터 |
+| `SFTP` | TCP | `22` | 전송되는 파일을 암호화(키 기반 암호화). SSH 위에서 동작하므로 SSH와 같은 포트를 사용 |
+| `Telnet` | TCP | `23` | 평문의 명령어 기반의 원격 접속 |
+| `SSH` | TCP | `22` | 암호화된 명령어 기반의 원격 접속(Telnet + SSH) |
+| `DNS` | UDP / TCP | `53` | 도메인-IP 조회(주로 UDP) 및 서버 간 DB 동기화(TCP) |
+| `TFTP` | UDP | `69` | 인증·연결 절차 없이 단순·경량으로 수행하는 파일 전송 |
+| `SNMP` | UDP (기본) | `161` | 네트워크 장비·서버의 설정, 성능, 로그를 중앙에서 수집·관제. 망 관리하기 위해 사용하는 프로토콜. |
 
 #### 보안 방식(SSL vs SSH)
 응용 계층의 기존 평문 프로토콜에 암호화 보안을 결합할 때 S가 붙는 위치에 따라 기반 기술이 달라진다.
@@ -1014,20 +1005,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 | SSL 계열 | 뒤 (`...S`) | 인증서 기반 | 암호화·무결성·신뢰성 통합 제공, 상대적으로 무거움 | `HTTPS` (HTTP+SSL, 443), `FTPS` (FTP+SSL) | `HTTPS` 채택 / `FTPS` 미채택 |
 | SSH 계열 | 앞 (`S...`) | 키 기반 | 키 기반 암호화 수행, SSL 대비 가벼움 | `SHTTP` (HTTP+SSH), `SFTP` (FTP+SSH) | `SFTP` 채택 / `SHTTP` 미채택 |
 
-- 실무 채택 기준: 웹 서비스는 결제·개인정보·인증 등 높은 신뢰성과 무결성이 요구되므로 인증서 기반의 HTTPS(예: Apache + 인증서)를 채택하고 SHTTP는 사용하지 않는다. 반대로 파일 전송은 인증서 기반 암호화가 너무 무거워 FTPS 대신 키 기반의 SFTP를 채택한다.
-
-#### 주요 응용 계층 프로토콜과 기본 포트
-
-| 프로토콜 | 전송 계층 | 기본 포트 | 주요 역할 및 실무 포인트 |
-| --- | --- | --- | --- |
-| `HTTP` | TCP | `80` | WC와 WS사이에서 평문화 웹 문서 송수신 |
-| `HTTPS` | TCP | `443` | WC와 WS사이에서 암호화된 웹 문서 송수신 |
-| `FTP` | TCP | `20`, `21` | `20`번은 일반 데이터 전송, `21`번은 제어 데이터(인증·수신 확인). 방화벽 정책 설정 시 `21`번뿐 아니라 `20`번도 함께 고려해야 하며 Active/Passive 모드에 따라 동작이 달라질 수 있음 |
-| `Telnet` | TCP | `23` | 평문화된 원격 접속 |
-| `SSH` | TCP | `22` | 암호화된 원격 접속 |
-| `DNS` | UDP / TCP | `53` | 도메인-IP 조회(주로 UDP) 및 서버 간 DB 동기화(TCP) |
-| `TFTP` | UDP | `69` | 인증·연결 절차 없이 단순·경량으로 수행하는 파일 전송 |
-| `SNMP` | UDP (기본) | `161` | 네트워크 장비·서버의 설정, 성능, 로그를 중앙에서 수집·관제 |
+- 실무 채택 기준: 웹 서비스는 결제·개인정보·인증 등 높은 신뢰성과 무결성이 요구되므로 인증서 기반의 HTTPS(예: Apache + 인증서)를 채택하고 SHTTP는 보안에서 약간 light해서 사용하지 않는다. 반대로 파일 전송은 인증서 기반 암호화가 너무 무거워 FTPS 대신 키 기반의 SFTP를 채택한다.
 
 #### SNMP 중앙 관제 구조와 보안 영역·망별 통신 원리
 
@@ -1110,7 +1088,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ![1796998949183](image/network_security/1796998949183.png)
 
-- 핵심 응답 번호 공식:`AN = SN + 이` (단, `3-Way Handshake`와 `4-Way Handshake`에서는 실제 데이터 길이 `이`이 `0`이어도 제어 플래그 점유를 반영해 잠정적으로 `이 = 1`로 계산)
+- 핵심 응답 번호 공식:`AN = SN + DL` (단, `3-Way Handshake`와 `4-Way Handshake`에서는 실제 데이터 길이(Data Length) `DL`이 `0`이어도 제어 플래그 점유를 반영해 잠정적으로 `DL = 1`로 계산)
 - 1단계 (Client → Server):
     - 클라이언트가 `SYN=1`, `SP=1606`, `DP=80`, `SN=300`(클라이언트 초기화 번호 ISN/INI), `AN=0`으로 연결 요청을 전송한다.
     - 상태 전이: Client `Closed` → `SYN Sent`
@@ -1131,10 +1109,13 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 - 주요 옵션:
     - `netstat -an`: 호스트명·서비스명 변환 없이 IP와 포트 번호를 숫자로 그대로 표시<br>
     ![1796780880691](image/network_security/1796780880691.png)
+        - a → All - show all active connections and listening ports (not just established ones)
+        - n → Numeric - show addresses and port numbers as numbers, not resolved hostnames/service names (faster, and avoids DNS lookups)
     - `netstat -ano`: 각 연결을 점유 중인 프로세스 식별자(`PID`)까지 함께 출력. 확인한 `PID`는 Windows 작업 관리자의 `자세히` 탭에서 역추적할 수 있다(예: `0.0.0.0:135 LISTENING`의 `PID 1884` → `svchost.exe`).<br>
     ![1796781003949](image/network_security/1796781003949.png)
+        - o → Owning process - show the PID (Process ID) that owns each connection
     - 로컬 주소: 나
-        - 135, 445 -> 포트 번호
+        - 135, 445 → 포트 번호
 - 주요 상태 해석:
     - `LISTENING`: 서버 측 포트가 개방되어 연결 요청을 대기 중인 상태이다.
     - `ESTABLISHED`: 3-Way Handshake가 완료되어 가상 회선이 수립된 상태(예: `127.0.0.1:39001 ↔ 127.0.0.1:61145`)
@@ -1143,7 +1124,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 - 루프백 주소(`127.0.0.1` = `localhost`): 현재 내 컴퓨터 자신을 가리키는 주소이다(예: `http://127.0.0.1:2000`, `http://localhost:8000`).
 - 3-Way Handshake의 핵심 본질: 3-Way Handshake는 물리적인 컴퓨터 간 연결이 아니라 프로그램(프로세스) 간의 연결 설정이다. 따라서 서로 다른 PC 사이뿐 아니라 동일 PC 내부의 두 프로그램 사이(`127.0.0.1` ↔ `127.0.0.1` `ESTABLISHED`)에서도 정상적으로 발생한다.
     - ` TCP    127.0.0.1:39001        127.0.0.1:61145        ESTABLISHED     16296`
-        - 127.0.0.1 내 컴퓨터 안에 39001 프로그램과 61145 프로그램이 있는데 39001 프로그램이 syn를 던져서 61145이 `syn + ack`를 던진 상태이다.
+        - 내 컴퓨터(127.0.0.1) 안에 39001 프로그램과 61145 프로그램이 있는데 39001 프로그램이 syn를 던져서 61145이 `syn + ack`를 던진 상태이다.
 
 - Q. 3WHS의 일부분이다. 괄호 부분을 모두 합한 값은?
 
@@ -1167,8 +1148,6 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
            "알겠어(ACK). 373 받았으니 374부터 보내 줘(AN = 373 + 1).
             네가 768 달라고 했으니 768부터 보낼게(SN)."
         ```
-
-    - 내 다음 SN = 상대가 마지막으로 보낸 AN
 
 - 번호 체인 규칙: 이전 단계의 `AN`이 다음 단계(반대 방향)의 `SN`이 되며, 이 연결 고리는 `4-Way Handshake`로 세션이 종료될 때까지 끊어지지 않고 이어진다.
 - 보안 관점(4계층 vs 5계층 세션 하이재킹): 4계층에서는 `Sequence Number`가 사실상 통신 상대를 확인하는 인증값 역할을 한다. 중간자 공격(MITM)으로 이 시퀀스 번호를 가로채 세션을 탈취하는 것이 4계층 세션 하이재킹이며, 웹 쿠키·세션 인증값을 탈취하는 것이 5계층 세션 하이재킹이다.
@@ -1197,7 +1176,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ![1797002594382](image/network_security/1797002594382.png)
 
-- ACK 유실·미수신 시 재전송 타이머: 응답(ACK)이 일정 시간 동안 오지 않으면 재전송하며, 기준 타이머는 대략 RTT × 2이다. 여기서 TCP의 RTT(왕복 지연 시간)는 3-Way Handshake 시점에 양측이 측정해 기록해 둔다.
+- ACK 유실·미수신 시 재전송 타이머: 응답(ACK)이 일정 시간 동안 오지 않으면 재전송하며, 기준 타이머는 대략 RTT × 2이다. 여기서 TCP의 RTT(왕복 지연 시간; Round Trip Time)는 3-Way Handshake 시점에 양측이 측정해 기록해 둔다.
     - RTT는 3-way-handshaking에서 결정된다.
 
 ### 트래픽 흐름제어
@@ -1265,10 +1244,10 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ![1797040576089](image/network_security/1797040576089.png)
 
-1. 1단계 (Client → Server): 클라이언트가 `FIN` 전송 (`Established` → `FIN_WAIT_1`).
-2. 2단계 (Server → Client): 서버가 `FIN`을 수신해 `CLOSE_WAIT` 상태로 진입하고 `ACK` 회신. 클라이언트는 `ACK`를 받고 `FIN_WAIT_2`로 전환.
-3. 3단계 (Server → Client): 서버 내부 애플리케이션이 `Close()` 종료 처리를 마치면 서버가 `FIN` 전송 (`CLOSE_WAIT` → `LAST_ACK`).
-4. 4단계 (Client → Server): 클라이언트가 `FIN`을 받고 `TIME_WAIT(2MSL)` 상태로 전환하며 최종 `ACK` 회신. 서버는 `ACK` 수신 즉시 `CLOSED`, 클라이언트는 `2MSL` 경과 후 `CLOSED`.
+1단계 (Client → Server): 클라이언트가 `FIN` 전송 (`Established` → `FIN_WAIT_1`).<br>
+2단계 (Server → Client): 서버가 `FIN`을 수신해 `CLOSE_WAIT` 상태로 진입하고 `ACK` 회신. 클라이언트는 `ACK`를 받고 `FIN_WAIT_2`로 전환.<br>
+3단계 (Server → Client): 서버 내부 애플리케이션이 `Close()` 종료 처리를 마치면 서버가 `FIN` 전송 (`CLOSE_WAIT` → `LAST_ACK`).<br>
+4단계 (Client → Server): 클라이언트가 `FIN`을 받고 `TIME_WAIT(2MSL)` 상태로 전환하며 최종 `ACK` 회신. 서버는 `ACK` 수신 즉시 `CLOSED`, 클라이언트는 `2MSL` 경과 후 `CLOSED`.
 - 3-way가 아니라 4-way인 이유
     - 연결 설정 때는 서버가 SYN과 ACK를 한 패킷(SYN+ACK)으로 합쳐 보낸다.
     - 종료 때는 서버에 아직 보낼 데이터가 남아 있을 수 있어서 ACK(②)를 먼저 보내고, Application 정리(④)가 끝난 뒤 FIN(⑤)을 따로 보낸다.
@@ -1300,7 +1279,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 #### `http_espn.pcapng` - 대용량 추적파일 분석 전략("숲 → 나무")
 
-패킷이 수백~수만 개에 달하는 추적파일(`http_espn.pcapng`, 956개 패킷)을 1번부터 무작정 읽는 것은 비효율적이므로, 전체 흐름(숲)을 먼저 파악한 뒤 의심 구간(나무)으로 좁혀 들어갑니다.
+패킷이 수백~수만 개에 달하는 추적파일(`http_espn.pcapng`, 956개 패킷)을 1번부터 무작정 읽는 것은 비효율적이므로, 전체 흐름(숲)을 먼저 파악한 뒤 의심 구간(나무)으로 좁혀 들어간다.
 
 - `통계 > 플로우 그래프(Flow Graph)`: 시간순 패킷 시퀀스를 화살표 다이어그램으로 자동 시각화한다. `All Flows`와 `TCP Flows` 전환이 가능하며, `내보내기(E)`로 PNG나 PDF(`espn.pdf`) 파일로 저장할 수 있다. 목적지 포트 `53`(`4.2.2.1`)은 DNS, 포트 `80`은 HTTP 웹 서버로 우선 추정한다.<br>![1796795579409](image/network_security/1796795579409.png)
 
@@ -1311,7 +1290,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
     - 보안관제 관점: 트래픽이 많은 정상 대형 사이트보다 평소 잘 가지 않거나 소량만 통신한 희귀 사이트가 이상 징후 및 악성 통신의 핵심 관제 대상이다.
     - `Ethernet` 탭에 MAC 쌍이 1개만 표시되는 이유<br>![1796796992661](image/network_security/1796796992661.png)
         - 통신한 14개 IP가 모두 외부망 서버이므로, 2계층 프레임에서는 클라이언트 MAC(`00:21:70:b0:56:f0`, `172.16.0.122`)과 게이트웨이 MAC(`00:26:0b:31:07:33`) 1쌍만 기록되기 때문이다.
-        - 주소 A는 외부망에 접근한 것이므로 gateway mac address만 있으면 된다. -> 주소 B는 gateway의 주소이다.
+        - 주소 A는 외부망에 접근한 것이므로 gateway mac address만 있으면 된다. → 주소 B는 gateway의 주소이다.
 
 #### 필터링·패킷 추출과 HTTP `301 Redirect`·`200 OK` 통합 흐름
 
@@ -1349,9 +1328,9 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 - `tcp_zerowindowdead.pcapng` (8패킷, `195.81.202.68:80`↔`172.31.136.85:38760`)<br>
     ![1796799112360](image/network_security/1796799112360.png)
     - 주요 관찰 패턴 및 Wireshark 표시: `[TCP ZeroWindow]`(`Window: 0`) ↔ `[TCP Keep-Alive]` 간격 확대(약 3초→6초→13초)
-        - 85번이 68번에게 window size가 0이라고 알린다.
+        - 172.31.136.85이 195.81.202.68에게 window size가 0이라고 알린다.
         - 3초 쉬었다가 keep-alive으로 재개할지 물어본다.
-        - 6초 -> 13초로 점점 늘려간다.
+        - 6초 → 13초로 점점 늘려간다.
     - 발생 원인 및 실무 해석: 실무 장애 시 `ZeroWindow`를 보낸 호스트(`172.31.136.85`)의 CPU·RAM 리소스 포화 여부 점검
 - `tcp_syn_scan.pcap` (130,646패킷, `10.40.219.42`↔`10.40.201.225`)<br>
     ![1796799414604](image/network_security/1796799414604.png)
@@ -1398,7 +1377,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 - **Timestamp(Kind 8)**
     - Timestamp value에 출발 시간을 기록하고, 상대가 Timestamp echo reply에 돌려준 값으로 RTT를 측정한다.
     - TCP는 RTT(Round Trip Time)에 기초해 재전송 타임아웃 길이를 결정한다.
-    - 예) Time 4720에 Timestamp 4720을 보내고, Time 4732에 echo reply 4720을 받으면 RTT = 4732 − 4720 = 12이다.
+    - 예) Time 4720에 Timestamp 4720을 보내고, Time 4732에 echo reply 4720을 받으면 RTT = 4732 - 4720 = 12이다.
 
 ### TCP Checksum 생성 방법
 
@@ -1471,7 +1450,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 ![1797052401935](image/network_security/1797052401935.png)
 
 - TCP는 단편화 기능을 가지고 있다.
-- MSS 사이즈가 5000byte인데 들어온 데이터가 4000byte이다. 그렇기 때문에 단편화를 하지 않고 
+- MSS 사이즈가 5000byte인데 들어온 데이터가 4000byte이다. 그래서 단편화를 하지 않을 수도 있다.
 - TCP는 MSS에 따라 단편화를 할 수도 있고 안 할 수도 있다.
 - 4계층 동작: `4,000 < 5,000` → 단편화 안 하고(`TCP 20B + 4,000B = 4,020B`) 7계층에서 4계층으로 그대로 Payload된다.
 - 3계층(IP) 동작: `4,020B > 1,500B` → L3 단편화 3조각 (1번 조각에만 TCP 헤더 포함)
@@ -1490,7 +1469,7 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
     - 데이터가 분할되면 분할된 데이터마다 sequence number를 부착한다.
     - 앞에 있는 SN=1100이면 두 번째 SN은 SN+DN(데이터 길이)을 해서 3100이 된다.
 - 3계층(IP) 동작: 각 `2,020B > 1,500B` → 세그먼트마다 다시 2조각씩 L3 단편화 (총 4조각)
-    - MTU가 1500으로 되어 있다. 그럼 또다시 단편화를 한다.
+    - MTU가 1500으로 되어 있다. 그럼 또 다시 단편화를 한다.
     - **MSS는 변할 수 있는 가변**이다. 반면 **MTU는 고정**이다.
 - 최종 전송 조각 구성: `SN=1100` 분할(`1,460B`+`540B`) + `SN=3100` 분할(`1,460B`+`540B`)
 - 평가: 가장 비효율적(L4·L3 이중 단편화)
@@ -1538,9 +1517,9 @@ TCP와 UDP는 우열 관계가 아니라 서비스 목적에 따른 선택이다
 | 신뢰성 및 속도 | 높음(누락 방지) / 절차가 많아 상대적으로 느림 | 낮음(성공·실패 미확인) / 빠름 |
 | 대표 적용 사례 | `FTP`(100MB 중 99MB만 수신 응답 시 재전송), `HTTP`(글자·조사 누락 시 정보 왜곡 방지) | `TFTP`(100MB 중 90MB만 도착해도 미확인 종료), 실시간 빠른 전달 우선 서비스 |
 | 연결 방식 | Connection oriented(연결 지향성; `3-Way Handshake`) | Connectionless(비연결성) |
-| 순서 제어(Sequencing) | Sequencing 지원(`Sequence Number`가 있으므로 데이터 전송 순서가 있다.) | Sequencing 지원하지 않음(sn대로 처리하지 않는다.) |
-| 오류 제어(Error Control) | Error control을 한다<br>(`SN`, `AN`를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control 하지 않음<br>(checksum으로 데이터가 깨진 걸 알아도 버리고, 재전송을 요청하지 않는다.<br>SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
-| 흐름 제어(Flow Control) | Flow control을 한다(`Window Size`) | Flow control 하지 않음 |
+| 순서 제어(Sequencing) | Sequencing을 지원한다(`Sequence Number`가 있으므로 데이터 전송 순서가 있다.). | Sequencing을 지원하지 않는다(SN대로 처리하지 않는다.). |
+| 오류 제어(Error Control) | Error control을 한다.<br>(`SN`, `AN`를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control을 하지 않는다.<br>(checksum으로 데이터가 깨진 걸 알아도 버리고, 재전송을 요청하지 않는다.<br>SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
+| 흐름 제어(Flow Control) | Flow control을 한다(`Window Size`). | Flow control을 하지 않는다. |
 | 전송 방식 | Unicast 전송 | Unicast, Multicast, Broadcast 전송 |
 | 통신 모드 | Full duplex(전이중) | Half duplex(반이중) |
 | 데이터 특성 | 유실이 허용되지 않는 데이터 전송(웹, 파일 등) | 실시간 Traffic 전송<br>(VoIP, Multimedia, 화상회의 등) |
@@ -1563,7 +1542,7 @@ TCP, UDP, IP 헤더가 HLEN과 Total length 필드를 각각 보유하는 이유
 
 - 가변길이 헤더(20~60byte) → Header Length가 반드시 있어야 한다. → TCP 성향을 가지고 있다.
     - 가변 길이면 기능이 많은 것을 의미한다.
-- 항상 데이터(Payload)를 싣고 감. 쓰레기 값이라도 넣어야 한다. → total length 속성을 가지고 있어야 한다. → UDP 성향을 가지고 있다.
+- 항상 데이터(Payload)를 싣고 감. 쓰레기 값이라도 넣어야 한다. → Total Length 속성을 가지고 있어야 한다. → UDP 성향을 가지고 있다.
 - 보안관제 관점(TCP Flags 6비트 위치 순서): 좌→우 기준 URG · ACK · PSH · RST · SYN · FIN (U A P R S F, 우측 LSB부터 FIN → SYN → RST → PSH → ACK → URG) 순서로 고정되어 있다. 공격자가 가짜 헤더를 제작해 보내는 변조 공격 시 플래그 위치를 뒤바꿔 전송하는 경우가 있으므로, 플래그 순서 확인을 통해 정상 헤더 여부를 판별할 수 있다.
 
 #### 체크섬 오프로드(Checksum Offload) 개념과 설정 확인
@@ -1606,7 +1585,7 @@ TCP, UDP, IP 헤더가 HLEN과 Total length 필드를 각각 보유하는 이유
         - tcp        6     TCP          # Transmission control protocol
         - udp        17    UDP          # User datagram protocol
     - 보안 관점: 양측 PC의 `protocol` 번호 매핑이 다르게 변조되면 엉뚱한 프로토콜 분석기를 불러와 패킷이 비정상 해석되며, 공격자가 분석을 방해하기 위해 의도적으로 설정을 꼬아두는 경우도 있다.
-- Header checksum -> data가 아닌 Header만의 무결성을 확인한다.
+- Header checksum → data가 아닌 Header만의 무결성을 확인한다.
 
 ### 식별(Identification) 필드
 
@@ -1625,7 +1604,7 @@ TCP, UDP, IP 헤더가 HLEN과 Total length 필드를 각각 보유하는 이유
 - 총 8비트로 구성. 최초 3비트는 우선순위(Precedence), 다음 4비트는 TOS 설정용(D, T, R, C), 나머지 1비트는 예약이다.
 - 예) Telnet은 D=1로 설정해 지연시간을 최대한 단축시키도록 요구한다.
 - 현재 시스템에서는 TOS, 우선순위 항목을 지원하지 않고 기본값을 사용한다.
-- 서비스 종류 및 혼잡 알리믕ㄹ 나타내며 DSCP(6비트) 필드와 ECN(2비트) 필드로 구성된다.
+- 서비스 종류 및 혼잡 알림을 나타내며 DSCP(6비트) 필드와 ECN(2비트) 필드로 구성된다.
     - **DSCP(Differentiated Service Code Point)**: 요구하는 서비스의 우선순위 유형을 나타낸다.<br>
     ![1797084870406](image/network_security/1797084870406.png)
     - **ECN(Explicit Congestion Notification)**: 라우터가 패킷을 즉각 폐기하지 않고 최종 노드에 혼잡을 알리는 용도이다.
@@ -1726,10 +1705,10 @@ Ethernet v2 환경에서 TCP 세그먼트가 캡슐화될 때 계층별로 형�
 
 ![1797052252319](image/network_security/1797052252319.png)
 
-- 목적지에서 수신할 수 있는 세그먼트 데이터 부분의 최대 크기
-- 16비트이므로 최대 65535바이트의 값을 가질 수 있음
-- TCP의 연결 성립과정, SYN Flag와 함께 사용해 상대 시스템의 MSS를 파악된 이 후의 세그먼트에서는 사용 안 됨
-- MSS = MTU − IP Header(최소 20 Byte) − TCP Header(최소 20 Byte)
+- 목적지에서 수신할 수 있는 세그먼트 데이터 부분의 최대 크기이다.
+- 16비트이므로 최대 65,535바이트의 값을 가질 수 있다.
+- TCP의 연결 성립과정, SYN Flag와 함께 사용해 상대 시스템의 MSS를 파악된 이 후의 세그먼트에서는 사용되지 않는다.
+- MSS = MTU - IP Header(최소 20 Byte) - TCP Header(최소 20 Byte)
 - Ethernet: Ethernet Header(14) + [IP Header(20) + TCP Header(20) + Payload(1460)] + FCS(4) → MTU 1500, MSS 1460
 - 수신 호스트에 의해 결정되며 하위 계층의 MTU값에 의해 결정
 - MTU는 정해져 있지만, MSS 사이즈는 고정되어 있지 않다. 3, 4계층에 따라 달라지며, 운영체제가 MSS를 확정한다.
@@ -1744,7 +1723,7 @@ Ethernet v2 환경에서 TCP 세그먼트가 캡슐화될 때 계층별로 형�
     - 계산 예 1: `IP 헤더 20B`, `TCP 헤더 40B` → `1500 - (20 + 40) = 1,440B`
     - 계산 예 2: `IP 헤더 40B`, `TCP 헤더 40B` → `1500 - (40 + 40) = 1,420B`
 - TCP header가 25바이트, IP header가 25바이트라면 최적의 MSS는 얼마인가?
-    - MTU는 1500, IP는 25, TCP는 25 → 1500 − 25 − 25 = 1450
+    - MTU는 1500, IP는 25, TCP는 25 → 1500 - 25 - 25 = 1450
     - 최적의 MSS 사이즈는 1450이다.
     - 이렇게 되면 3계층에서 단편화를 하지 않아도 된다.
 
@@ -1879,7 +1858,7 @@ Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터 `
 - Checksum: ICMP 메시지의 이상 유무를 판단한다.
 - 테스트용 더미(가짜) 데이터 기본 크기: Windows `32B`, Linux `64B`
 
-### ❸ ICMP Code
+### ❸ ICMP Code ★
 
 <table>
     <thead>
@@ -1918,8 +1897,10 @@ Wireshark 실시간 캡처(`이더넷` 인터페이스, 디스플레이 필터 `
 | 기본 전송매체 | 10 BASE 2, 10 Base T | 10 BASE 2 |
 | 매체 접근 방식 | CSMA/CD | Token Passing |
 
-- **Bus Topology**: 하나의 버스(공유 매체)에 호스트들이 연결되고, 양 끝에 터미네이터를 둔다(Barrel, T 커넥터, Terminator 사용).
-- **Star Topology**: 허브를 중심으로 호스트들이 연결된다.
+- **Bus Topology**: 하나의 버스(공유 매체)에 호스트들이 연결되고, 양 끝에 터미네이터를 둔다(Barrel, T 커넥터, Terminator 사용).<br>
+    ![1797777249184](image/network_security/1797777249184.png)
+- **Star Topology**: 허브를 중심으로 호스트들이 연결된다.<br>
+    ![1797777265023](image/network_security/1797777265023.png)
 - **Cable 표기**: `100 BASE FX` = 속도(100) + 채널(BASE) + 케이블 타입(FX)
 
     | | 10Base5 | 10BaseT | 100BaseTX | 100BaseFX |
@@ -2108,7 +2089,7 @@ Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222
 
 `보기(V)` 메뉴에서 3개 패널을 토글할 수 있다.
 
-1. 패킷 목록(Packet List): 언제(`Time`), 누가(`Source` — IPv4·IPv6·MAC 가능), 누구한테(`Destination`), 어떤 류의 데이터를(`Protocol`), 얼마만큼(`Length` — 원본 데이터와 모든 헤더 합산 Total Length) 보냈는지 요약(`Info`)한다.
+1. 패킷 목록(Packet List): 언제(`Time`), 누가(`Source` - IPv4·IPv6·MAC 가능), 누구한테(`Destination`), 어떤 류의 데이터를(`Protocol`), 얼마만큼(`Length` - 원본 데이터와 모든 헤더 합산 Total Length) 보냈는지 요약(`Info`)한다.
 2. 패킷 자세한 정보(Packet Details): 선택한 패킷의 계층별 필드를 꺾쇠(`>`) 트리로 보여준다.
 3. 패킷 바이트(Packet Bytes): 실제 전송되는 16진수(Hex) 값과 ASCII 문자를 표시하며, 자세한 정보에서 특정 계층을 클릭하면 해당 바이트 구간이 반전된다. 보안관제에서는 패킷 바이트 창에서 공격 시그니처를 직접 찾아야 하는 경우가 많다.
 - 대괄호(`[ ]`) 메타데이터 규칙: Wireshark가 분석 편의를 위해 덧붙인 속성 정보이다. 첫 번째 `Frame` 항목은 대괄호 메타데이터로만 구성되어 있으므로 실제 패킷 계층 수를 셀 때 제외한다(물리 계층은 전기적 신호 영역이므로 Wireshark에서는 7·4·3·2계층만 확인 가능).
@@ -2136,7 +2117,7 @@ Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222
     - `Source Port: 1606`, `Destination Port: 80`
     - `Sequence Number: 1 (relative)` / `raw: 2882491768`, `Acknowledgment Number: 1 (relative)` / `raw: 2775577374` (필드는 각각 1개이며 `raw`가 실제 전송값, `relative`는 Wireshark가 보기 쉽게 변환한 상대값)
     - `Header Length: 20 bytes (5)`
-    - `Flags: 0x018 (PSH, ACK)` — 6개 플래그(`URG`, `ACK`, `PSH`, `RST`, `SYN`, `FIN`)로 TCP의 현재 작업 상태를 표시
+    - `Flags: 0x018 (PSH, ACK)` - 6개 플래그(`URG`, `ACK`, `PSH`, `RST`, `SYN`, `FIN`)로 TCP의 현재 작업 상태를 표시
     - `Window: 4218`, `Checksum: 0xfc70 [unverified]`, `Urgent Pointer: 0` (옵션 없음)
 - IPv4 헤더(기본 20바이트, 옵션 포함 시 최대 60바이트):
     - `Version: 4`, `Header Length: 20 bytes (5)`, `Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)`
@@ -2146,24 +2127,9 @@ Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222
 - Ethernet II 프레임(최소 64바이트 ~ 최대 1518바이트):
     - `Destination: 00:05:5d:21:99:4c`, `Source: 00:21:6a:5b:7d:4a` (4·3계층과 달리 수신지 MAC이 송신지 MAC보다 앞에 위치), `Type: IPv4 (0x0800)`
     - 프레임 시작을 알리는 `Preamble(8B)`과 말미 `FCS(4B)`는 Wireshark 기본 화면에서 생략된다.
-
-### Wireshark `http_google` 실습
-
-- spark line → 데이터가 들어오고 있음을 알려준다.
-- capturing from Wi-Fi: 패킷이 수집되고 있다.
-- 편집 - 설정 - name resolution 해제
-- 패킷 자세한 정보(Packet Detail): [ ] -> 메타 데이터: 속성 정보
-    - `Frame` 줄: 패킷 안의 헤더가 아니라 Wireshark가 붙인 수집 정보(번호, 수집 시각, 길이, 인터페이스)이다.
-    - 실제 헤더는 `Ethernet II`(2계층) → `Internet Protocol`(3계층) → `Transmission Control Protocol`(4계층) 3개이며, 데이터가 있으면 `HTTP` 등 상위 계층이 이어진다.
-    - 프로토콜 설정 -> Assume packets have FCS -> According to heuristic
-    - TCP는 4계층에서 부터 시작하기 때문에 4 - 3 - 2 총 3개, HTTP는 꺽쇠가 4개가 나와야 한다.
-        - TCP 계열의 서비스는 7계층. TCP자체는 4계층이다.
-    - 용량이 작은 데이터는 flag에 push가 마크 되어 있다.
-        - 큰 조각은 push에 체크가 되어 있지 않다.
-        - 단편화의 마지막 조각에 psh가 체크되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
-- arp_resolution
-    - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
-        arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ethernet / DNS → UDP →IP → Ethernet / ARP → ethernet
+- 용량이 작은 데이터는 flag에 push가 마크 되어 있다.
+    - 큰 조각은 push에 체크가 되어 있지 않다.
+    - 단편화의 마지막 조각에 psh가 체크되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
 
 ### 패킷 수집과 패킷 분석
 
@@ -2339,7 +2305,7 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
 | Kali | 공격자·관제 툴 탑재 | 192.168.10.10/24 | kali / kali (eth0, MAC 00:0c:29:19:99:b1) |
 | Metasploitable2 | 모의 취약 리눅스 서버 | 192.168.10.20/24 | msfadmin / msfadmin (MAC 00:0c:29:a3:2e:5c) |
 | Client (Windows) | 일반 클라이언트 | 192.168.10.30/24 | 방화벽 비활성화 필요 (MAC 00:0c:29:f7:10:b3) |
-| NIDS | Ubuntu 중앙 관제 서버 | 192.168.10.100/24 | 다음 주 화요일 본격 구축 실습 예정 |
+| NIDS | Ubuntu 중앙 관제 서버 | 192.168.10.100/24 | - |
 
 - NIDS(Ubuntu) 고정 IP 및 화면 잠금 해제: Settings → Network → Wired 톱니바퀴 → IPv4 → Manual에서 Address 192.168.10.100, Netmask 255.255.255.0, Gateway·DNS 192.168.10.2 입력 후 Apply. 작업 중 잠금 방지를 위해 Settings → Power → Screen Blank를 Never로, Privacy & Security → Screen Lock 항목을 모두 Off로 변경한다. 기본 Ubuntu에는 net-tools가 없어 `ifconfig` 대신 `ip addr` 명령어로 인터페이스 IP를 확인한다.
 - 통신 점검 및 Windows 방화벽 트러블슈팅: Windows Client에서 타 호스트로의 `ping`은 모두 정상 응답(TTL=64)하지만, Kali에서 Client로 `ping 192.168.10.30` 실행 시 응답이 차단된다. 원인은 망 불량이 아니라 Windows 방화벽의 ICMP Echo Reply 차단 정책이므로, 제어판 → 시스템 및 보안 → Windows Defender 방화벽 → Windows Defender 방화벽 설정 또는 해제에서 개인·공용 네트워크를 모두 사용 안 함으로 변경하면 즉시 정상 응답(ttl=128)을 수신한다.
@@ -2353,8 +2319,8 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
         - GW 192.168.10.2
         - DNS 192.168.10.2
     - <br>![1796889119710](image/network_security/1796889119710.png)
-    - kali, meta -> open a virtual machine
-    - window, ubuntu -> create a new virtual machine
+    - kali, meta → open a virtual machine
+    - window, ubuntu → create a new virtual machine
 2. Kali(공격용 프로그램)
     - 서버와 클라이언트 모두 공격할 수 있다
     - 압축 풀고 네트워크 환경 구성
@@ -2362,14 +2328,15 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
         - 255.255.255.0
         - GW 192.168.10.2
         - DNS 192.168.10.2
-    - edit virtual machine seetting
+    - edit virtual machine setting
         - network adapter 
             - custom > hub: VMnet8 (NAT)
-    - <br>![1796890250226](image/network_security/1796890250226.png)
+
+    ![1796890250226](image/network_security/1796890250226.png)
     ![1796890265855](image/network_security/1796890265855.png)
     ![1796890286730](image/network_security/1796890286730.png)
     - id: kali / pw: kali
-3. Metaspolitable(서버)
+1. Metaspolitable(서버)
     ```
     $sudo su – root
     #ifconfg
@@ -2397,7 +2364,7 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
     - <br>![1796890421002](image/network_security/1796890421002.png)
     - id: msfadmin / pw: msfadmin
     - 마우스 포인터 잘 안 보일 때: ctrl + alt
-4. Windows10(Client)
+2. Windows10(Client)
     - 설치하고 네트워크 설정
     ![1796889669984](image/network_security/1796889669984.png)
     ![1796889687365](image/network_security/1796889687365.png)
@@ -2413,7 +2380,7 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
         ![1796949609970](image/network_security/1796949609970.png)
         ![1796949650782](image/network_security/1796949650782.png)
         ![1796949676439](image/network_security/1796949676439.png)
-5. ubuntu(컴퓨터의 본체를 만들기)
+3. ubuntu(컴퓨터의 본체를 만들기)
     - 설치하고 네트워크 설정
     - ![1796890042950](image/network_security/1796890042950.png)
     ![1796890082112](image/network_security/1796890082112.png)
@@ -2440,7 +2407,7 @@ VMware 가상 네트워크(VMnet8)는 스위치가 아니라 허브(HUB) 개념�
 
 | 구분 | 내용 | 공격 유형 |
 | --- | --- | --- |
-| 기밀성 침해 | 정보 수집 및 도청 (제3자가 데이터를 열람·엿듣기) | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Mid이e) |
+| 기밀성 침해 | 정보 수집 및 도청 (제3자가 데이터를 열람·엿듣기) | 스캐닝(Scanning)<br>스니핑(Sniffing)<br>중간자 공격(MITM, Man-in-the-Middle) |
 | 무결성 및 인증 침해 | 위장 및 변조 | 스푸핑(Spoofing)<br>세션 하이재킹(Session Hijacking)<br>이블 트윈(Evil Twin) |
 | 가용성 침해 | 서비스 거부 공격 (정상 사용자 접근 방해) | DoS / DDoS |
 
@@ -2514,12 +2481,12 @@ Scanning은 공격 전 대상 네트워크와 시스템의 취약점을 파악�
 - Q. ping이면 Echo Request, Echo Reply가 와야 할 것 같지만, wireshark에서는 ARP가 많이 잡힌다. 그 이유는 무엇일까?<br>
     A. ICMP를 보내기 전에 상대 MAC을 알아야 해서 254개 IP마다 ARP Request를 브로드캐스트한다. 켜져 있는 호스트만 ARP Reply를 하고 그 뒤에 Echo Request/Reply가 오간다. ARP Request에 대해 ARP Reply가 돌아오지 않는 미활성 호스트는 4~6단계가 진행되지 않으므로 ICMP 패킷도 전송되지 않는다. 따라서 보안관제 관점에서 단시간 내 특정 호스트가 대량의 ARP Request(Broadcast)를 송출하는 현상은 비정상 IP 스캔 시그니처로 탐지해야 한다.
     - 패킷을 본다는 것은 wireshark를 보고 판단하는 것이다. 공격자가 terminal 화면을 본다.
-- ping 실행할 때 내부 동작
+- ping 실행할 때 내부 동작<br>
     ① ARP 캐시 테이블에서 목적지 MAC 조회<br>
     ② 없으면 ARP Request 전송(Broadcast)<br>
     ③ ARP Reply 수신(Reply가 오지 않으면 그 이후의 과정은 없다.)<br>
     ④ ARP 캐시 테이블에 목적지 MAC 주소 등록<br>
-    ⑤ ICMP Echo Request 전송
+    ⑤ ICMP Echo Request 전송<br> 
     ⑥ ICMP Echo Reply 수신
 - Wireshark 디스플레이 필터 검증(패킷 상세 우클릭 → Prepare as Filter → Selected / ...and Selected 활용)
     - ping 관련 패킷 보고 싶다면 디스플레이 필터에다가 icmp를 치면 된다. ping 관련 프로토콜은 ICMP이다.
@@ -2646,7 +2613,7 @@ $ nmap -sS [대상IP]
 ```
 
 - 열린 포트로부터 SYN+ACK를 받으면 마지막 ACK 대신 즉시 단독 RST를 보내 세션을 강제 종료(한쪽만 맺고 끊음)하여 타겟 로그를 남기지 않는다.
-    - 세션에 대한 로그가 남는 TCP Full Open scan을 보완하기 위한 기법
+    - 세션에 대한 로그가 남는 TCP Full Open Scan을 보완하기 위한 기법
     - 세션을 완전히 연결하지 않음
     - 로그를 남기지 않아 추적이 불가능하도록 하는 기법
 - 닫힌 포트의 RST+ACK는 Full Open과 동일하므로, 공격자 → **서버 방향의 단독 RST 패킷**(`tcp.flags.reset==1 && tcp.flags.ack==0`, 23개 포착)이 Half Open Scan의 핵심 시그니처이다.
@@ -2701,6 +2668,7 @@ $ nmap -sX [대상IP]
 ```
 
 - 데이터 전송 플래그(PSH·URG)와 세션 종료 플래그(FIN)를 동시에 1로 설정한 모순 패킷([FIN, PSH, URG])을 전송한다.
+- 암기: Xmas 피해유(PFU)
 
 ![1797129903257](image/network_security/1797129903257.png)
 
@@ -2770,7 +2738,8 @@ $ nmap -sU [대상서버IP]
 - UDP 패킷을 전송 시 열려 있는 포트로부터 특정 UDP 응답값으로 수신한다.
 - UDP는 자기가 문제가 있다는 것을 상대방에게 ICMP를 통해 알려준다.
     - 수신측의 포트가 닫혀 있는 경우 ICMP Port Unreachable 에러 메시지를 통해 포트 활성화 유무 확인
-    - Destination unreachable<br>!![1796965507607](image/network_security/1796965507607.png)
+    - Destination unreachable<br>
+        ![1796965507607](image/network_security/1796965507607.png)
         - kali(192.168.10.10)가 물어봤더니 192.168.10.20이 unreachable이라고 대답했다.
         - Type: 3 / Code: 3이다.
         - SourcePort는 44422이고, Destination Port는 18081포트이므로, 44422포트가 닫혀 있다고 192.168.10.10에게 알려주는 것이다.
@@ -2783,7 +2752,7 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 | 공격 유형 | 타겟 계층 | 식별 정보 | 공격기법 |
 | --- | --- | --- | --- |
-| ARP Spoofing | 2계층 | MAC 주소 | 공격자가 특정 IP의 MAC 주소가 자신의 것인 처럼 허위 ARP Reply 패킷을 전송 |
+| ARP Spoofing | 2계층 | MAC 주소 | 공격자가 특정 IP의 MAC 주소를 자신의 MAC 주소인 것처럼 허위 ARP Reply 패킷을 전송 |
 | IP Spoofing | 3계층 | IP 주소 | IP 인증 우회<br>- 특정 IP만 접속 가능한 서버에 침투 시 사용<br>패킷 헤더의 발신지 IP를 조작<br>공격자가 전송하는 패킷의 소스 IP 주소를 신뢰받는 호스트의 IP 주소로 변조하는 기법 |
 | DNS Spoofing | 응용 계층 | 도메인/IP 매핑 | 사용자가 특정 도메인을 요청했을 때, 실제 DNS 서버보다 빨리 조작된 응답을 보내어 공격자의 서버로 접속하게 만듦 |
 | 이메일 Spoofing | 응용 계층 | 이메일 헤더 | 이메일의 발신자 주소를 신뢰할 수 있는 사람이나 기관으로 위조하는 방식<br>발신자의 진위 여부를 강력하게 검증하지 않는다는 점을 악용 |
@@ -2864,7 +2833,7 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
 
 - Q. 왜 공격자(kali)가 계속 ARP Reply를 보내는 것인가?<br>
     ![1796971226065](image/network_security/1796971226065.png)
-    A. ARP cache는 휘발성이므로 일정 시간이 지나면 만료되어 사라진다. 또 진짜 게이트웨이도 주기적으로 자기 실제 MAC 주소를 알리는 ARP Reply를 보낸다. 그래서 ARP Reply를 한 번만 보내면, cache가 만료되거나 정상 ARP Reply로 덮어지면서 피해자의 cache가 원래 MAC 주소로 되돌아가 공격이 풀린다. 위조 상태를 유지하려면 cache가 되돌아가기 전에  Aging Time을 계속 연장해 변조 상태를 유지하기 위해 공격자가 약 2초 간격으로 ARP Reply를 계속 난사한다. 그래서 arpspoof 명령이 끝나지 않고 계속 실행되는 것이다. Wireshark에서는 Request 없이 ARP Reply가 반복 송출되며 duplicate use of 192.168.10.2 detected 경고가 표시된다.
+    A. ARP cache는 휘발성이므로 일정 시간이 지나면 만료되어 사라진다. 또 진짜 게이트웨이도 주기적으로 자기 실제 MAC 주소를 알리는 ARP Reply를 보낸다. 그래서 ARP Reply를 한 번만 보내면, cache가 만료되거나 정상 ARP Reply로 덮어지면서 피해자의 cache가 원래 MAC 주소로 되돌아가 공격이 풀린다. 따라서 위조 상태를 유지하기 위해 공격자가 약 2초 간격으로 ARP Reply를 계속 난사해서 Aging Time을 계속 연장한다. 그래서 arpspoof 명령이 끝나지 않고 계속 실행되는 것이다. Wireshark에서는 Request 없이 ARP Reply가 반복 송출되며 duplicate use of 192.168.10.2 detected 경고가 표시된다.
 
 ### IP Spoofing
 
@@ -2873,17 +2842,17 @@ Spoofing은 네트워크상에서 공격자가 자신의 신원(IP 주소, MAC �
         - Trust 관계: 같은 대역대(회사망)는 별도로 id, pw를 물어보지 않고 작업을 하는 관계를 맺는다.
     - 대응책은 IP 기반 인증(Trust 관계)을 사용하지 않는 것이다.
 - 이메일 Spoofing(응용 계층): 발신자 진위를 검증하지 않는 취약점을 악용해 공공기관(국세청 등)으로 발신자 헤더를 사칭·변조해 발송하는 공격이다.
-- 공격자의 ip가 192.168.3.10이면 1.20인 것처럼 ip를 위장해서 접속하는 것을 ip spoofing이라고 한다. 보통 송신지 ip주소를 속인다.
+- 공격자의 IP가 192.168.3.10이면 1.20인 것처럼 IP를 위장해서 접속하는 것을 IP spoofing이라고 한다. 보통 송신지 IP주소를 속인다.
 
 ![1797137190586](image/network_security/1797137190586.png)
 
 ### DNS Spoofing
 
 - DNS Spoofing 원리: 문자 주소(도메인)에 대해 위조된 IP를 응답하는 공격이다. 
-    -DNS 질의와 응답 과정에 공격자가 개입하여, 위조된 IP 주소를 전달함으로써 실제 목적지가 아닌 다른 곳으로 패킷을 전달 시키는 공격
+    - DNS 질의와 응답 과정에 공격자가 개입하여, 위조된 IP 주소를 전달함으로써 실제 목적지가 아닌 다른 곳으로 패킷을 전달 시키는 공격
 - DNS Spoofing 공격 지점: DNS 캐시, `C:\Windows\System32\drivers\etc\hosts.txt` 파일, DNS 서버
 - DNS Spoofing 공격 방법
-    - LAN 구간에서 위조된 IP 주소를 DNS reply를 전달
+    - LAN 구간에서 위조된 IP 주소를 DNS reply로 전달
     - DNS 서버의 캐시 정보를 오염시켜 잘못된 DNS reply를 전달
         - LAN 구간에서는 실제 DNS 서버보다 동일 LAN의 공격자가 더 빠르게 위조 DNS Response 패킷을 보내면 클라이언트가 먼저 도착한 DNS Response을 채택하고 뒤늦은 정상 DNS Response은 폐기(Drop)한다(시간차 공격).
         - client가 www.test.com의 ip주소가 뭐냐고 query를 DNS 서버로 날렸을 때 공격자도 알게 된다. DNS 서버와 공격자 둘 다 응답을 해주려고 한다. 클라이언트는 먼저 대답하는 사람의 말을 들으려고 한다. 그래서 공격자가 먼저 알려주는 공격을 할 수 있다. 
@@ -2958,9 +2927,9 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 - 스위치의 MAC 주소 테이블을 가짜 MAC 주소로 가득 채워(버퍼 오버플로우) 플러딩 방식으로 데이터를 전달시켜 도청하는 방식이다.
     - 스위치의 MAC 주소 테이블(MAT)은 캐시 메모리 특성(휘발성, Aging Time, 용량 한계 초과 시 가장 오래된 항목부터 삭제·덮어쓰기)을 가진다.
     - 공격자가 MAC 주소 생성기로 가짜 MAC 패킷을 대량 전송해 MAT를 가득 채우면 기존 정상 단말의 매핑 정보가 유실되어, 스위치가 정상 통신 패킷도 모든 포트로 플러딩하게 되며 공격자가 이를 도청한다.
-    - mac address가 없는 것처럼 해서 forward 방식으로 전송하지 못하고 데이터를 flooding 방식으로 전달하게 하는 것이다.
+    - mac address가 없는 것처럼 해서 forwarding 방식으로 전송하지 못하고 데이터를 flooding 방식으로 전달하게 하는 것이다.
 - 대응 방안: 스위치에서 대응해야 한다.
-
+`
 **① MAC 주소 테이블 채우기 (공격자가 가짜 MAC을 플러딩)**
 
 ![1797163491786](image/network_security/1797163491786.png)
@@ -3035,20 +3004,20 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 #### Telnet 평문 스니핑 확인 실습
 
 - 허브 망 환경에서 Kali Wireshark(eth0, 디스플레이 필터 `telnet`) 캡처를 켠 뒤, Windows Client의 Xshell(또는 PuTTY)로 Metasploitable2(192.168.10.20, 프로토콜 TELNET, 포트 23)에 접속해 msfadmin / msfadmin 로그인 및 `sudo su - root`를 수행한다.
-    - client와 meta사이에 session을 맺어서 작업하는 것을 kali가 session을 끊고, kali가 10.10인 것처럼 meta와 작업하려고 한다. 
-    1. metasploitable로 가서 관리자 계정으로 로그인
+    - client와 Metasploitable 사이에 session을 맺어서 작업하는 것을 kali가 session을 끊고, kali가 10.10인 것처럼 Metasploitable와 작업하려고 한다. 
+    1. Metasploitable로 가서 관리자 계정으로 로그인
         - `sudo su - root`
-    2. kali > wireshart만 켜놓기(패킷 수집x)
+    2. kali > wireshark만 켜놓기(패킷 수집x)
     3. client > xshell > 개인 및 교육 용도로 무료 사용 > xshell 설치 또는 putty
     4. 새로운 세션 등록<br>
         ![1796986965293](image/network_security/1796986965293.png)<br>
         ![1796986987651](image/network_security/1796986987651.png)
-    - client에서 metasploitable를 접속한 것이다.
+    - client에서 Metasploitable를 접속한 것이다.
     ![1796987227594](image/network_security/1796987227594.png)
     - 20과 30사이의 통신을 보는 것이다.
     ![1796987308070](image/network_security/1796987308070.png)
-    - meta가 client에게 접속할 때 보여주는 화면
-    - metasploitable login이라는 표시가 있다.
+    - Metasploitable가 client에게 접속할 때 보여주는 화면
+    - Metasploitable login이라는 표시가 있다.
     ![1796987372461](image/network_security/1796987372461.png)
     ![1796987387298](image/network_security/1796987387298.png)
 - Kali Wireshark에 로그인 배너, 입력한 ID(1바이트씩 전송), 평문 비밀번호(msfadmin)가 그대로 노출되므로 실무에서 Telnet은 절대 사용하면 안 된다.
@@ -3069,7 +3038,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
     ![1796987853385](image/network_security/1796987853385.png)
     - 원래는 SEQ 받고 mkdir을 해야 한다.
 4. 시퀀스 번호 탈취 성공 시 터미널에 Got packet! SEQ = 0x... ACK = 0x... 및 Starting hijack session 문구가 출력되며, 이후 입력하는 명령(`mkdir /openeasy`, `mkdir /SKS` 등)이 ID/PW 없이 Metasploitable2로 주입된다. 동시에 피해자 Xshell은 SOCKET ERROR 10053으로 세션이 강제 종료된다(종료는 Ctrl+C).
-    - 작업할 때 알았던 Session ID를 통해 client와 meta가 하던 작업을 이어서 할 수 있다.
+    - 작업할 때 알았던 Session ID를 통해 client와 Metasploitable이 하던 작업을 이어서 할 수 있다.
 
 #### 보안관제 핵심 탐지 포인트(L2 송신지 MAC 대조)
 
@@ -3083,7 +3052,7 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 - 네트워크로 통신하는 두 당사자(예: 사용자와 웹사이트 서버) 사이에 공격자가 끼어들어 오가는 데이터를 실시간으로 도청하거나 변조하는 공격
 - SSL vs SSH 구분
     - SSL/HTTPS(인증서 기반 암호화 기술): 공개키와 해시 함수를 모두 포함해 **기밀성·무결성·신뢰성**을 통합 검증하므로 전자상거래·결제 등에 사용한다.
-    - SSH(키 기반 암호화 기술): **기밀성** 검증에 초점을 맞추며 가벼워 Telnet 대체 원격 접속에 사용한다.SSH는 키 기반 (SHTTP = HTTP + SSH)이다.
+    - SSH(키 기반 암호화 기술): **기밀성** 검증에 초점을 맞추며 가벼워 Telnet 대체 원격 접속에 사용한다. SSH는 키 기반 (SHTTP = HTTP + SSH)이다.
 - 공격 종류
     - SSH MITM: 암호화 키(공개키)를 가로채는 공격(클라이언트 공개키 요청 시 공격자가 중간에서 가로채 복호화 후 재암호화 전달).
     - SSL MITM: 인증서를 가로채는 공격으로, 중간에 별도 SSL 세션을 생성해 도청하는 SSL Sniffing과 HTTPS를 평문 HTTP로 낮춰 전달하는 SSL Strip이 있다.
@@ -3183,26 +3152,19 @@ Sniffing은 네트워크상에서 오가는 데이터 패킷을 가로채 그 �
 
 DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해야 하는 TCP 등)의 취약점을 악용하며, 네트워크 대역폭 고갈(ICMP Flood·UDP Flood)과 서버 자원 고갈(Ping of Death·SYN Flood·Teardrop·HTTP GET Flood·Slowloris·CC Attack·Hulk DoS)로 나뉜다.
 
-| 구분 | 내용 |
-| --- | --- |
-| 네트워크 대역폭 고갈 | 네트워크 통로 자체를 막아버리는 공격방식<br>ICMP Flood (Smurf Attack), UDP Flood |
-| 서버 자원 고갈 | 서버의 커넥션 정보나 CPU/메모리 처리 능력을 소모 시킴<br>Ping of Death, SYN Flood, Teardrop |
-| 서버 자원 고갈 | 웹 서버나 DB 같은 특정 애플리케이션의 로직을 공략<br>HTTP GET Flood<br>Slowloris (Slow HTTP Header Dos)<br>Cache Control(CC) Attack<br>Hulk DoS |
+<table>
+    <thead>
+        <tr><th>구분</th><th>내용</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>네트워크 대역폭 고갈</td><td>네트워크 통로 자체를 막아버리는 공격방식<br>ICMP Flood (Smurf Attack), UDP Flood</td></tr>
+        <tr><td rowspan="2">서버 자원 고갈</td><td>서버의 커넥션 정보나 CPU/메모리 처리 능력을 소모시킴<br>Ping of Death, SYN Flood, Teardrop</td></tr>
+        <tr><td>웹 서버나 DB 같은 특정 애플리케이션의 로직을 공략<br>HTTP GET Flood<br>Slowloris (Slow HTTP Header Dos)<br>Cache Control(CC) Attack<br>Hulk DoS</td></tr>
+    </tbody>
+</table>
 
 ### TCP SYN Flooding Attack
 
-
-- Kali 실습 명령어(root 권한 전환 `sudo su - root`, Wireshark eth0 캡처):
-    - `hping3 --rand-source 192.168.10.20 -p 80 -S --flood`
-    - 옵션 의미: --rand-source(가짜 송신지 IP 랜덤 생성), -p 80(목적지 포트 80), -S(SYN=1), --flood(최대 속도 대량 발송).
-    - 주의사항: --flood를 길게 실행하면 공격자 VM이 먼저 다운될 수 있으므로 시그니처만 확인하고 즉시 Ctrl+C로 중단해야 한다.
-- Wireshark 시그니처 분석(SYN Flooding vs TCP Port Scan 비교):
-    | 비교 항목 | TCP Port Scan | TCP SYN Flooding |
-    | --- | --- | --- |
-    | 송신지 IP (Source IP) | 공격자의 실제 존재하는 IP 그대로 노출 | --rand-source로 존재하지 않는 가짜 IP 랜덤 위조 |
-    | 목적지 포트 (Dest Port) | 1, 2, ... 등 목적지 포트 번호를 계속 변경 | 특정 서비스 포트(예: 80번) 하나만 집중 요청 |
-    | 후속 패킷 시그니처 | 열린 포트에서 3WHS 완료(또는 단독 RST) | 서버의 SYN/ACK 이후 ACK 미도착, 붉은 RST 대량 발생 |
-    
 - 원리: TCP 3-Way Handshake 취약점을 악용해 송신지 IP를 존재하지 않는 가짜 IP로 위조해 SYN을 대량 발송한다. 타겟 서버는 존재하지 않는 클라이언트를 위해 시퀀스 번호와 백로그(backlog) 큐 리소스를 점유한 채 돌아오지 않을 ACK를 대기하다 과부하로 다운된다.
 - 서비스를 제공하는 시스템은 수용할 수 있는 수가 제한
     - 한정되어 있는 연결을 모두 사용하여 다른 사람이 사용하지 못하게 하는 공격
@@ -3237,7 +3199,7 @@ DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해
     - 여러 송신지 IP주소에서 하나의 수신자 IP주소로 다량의 SYN 패킷을 보냈다.
     - SYN만 있으면 여러 사람이 우리 서버로 접근하려고 하는구나라고 생각할 수 있다.
     - 하지만 정상적이라면 ACK, SYN가 많이 잡혀 있어야 한다. 마지막 단계에는 ACK가 와야 하는데 RST가 많이 온다.
-    - 공격자가 만든 IP는 진짜 IP가 아니다. rand-source는 가짜로 생성된 ip 주소이다. rand-source가 송신지 ip를 가짜로 만드는 것이다. 그렇기 때문에 공격자가 존재하지도 않는 곳에 SYN, ACK보냈다. 그래서 절대로 ACK가 돌아오지 않을 것이다. 공격 대상은 존재하지도 않는 대상에게 Session을 생성해서 SN을 만든 것이다. 단 시간에 많은 리소스를 사용하게 되는 것이다. 
+    - 공격자가 만든 IP는 진짜 IP가 아니다. rand-source는 가짜로 생성된 ip 주소이다. rand-source가 송신지 ip를 가짜로 만드는 것이다. 그렇기 때문에 공격자가 존재하지도 않는 곳에 SYN, ACK보냈다. 그래서 절대로 ACK가 돌아오지 않을 것이다. 공격 대상은 존재하지도 않는 대상에게 Session을 생성해서 SN을 만든 것이다. 짧은 시간에 많은 리소스를 사용하게 되는 것이다. 
 
 ### Fragmentation Flooding Attack
 
@@ -3269,7 +3231,7 @@ DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해
 - 기존 --rand-source 공격이 존재하지 않는 가짜 IP를 썼다면, 증폭·반사 공격은 송신지 IP를 실제 존재하는 공격 대상(희생자) IP로 스푸핑한다.
 - 3계층 IP 스푸핑과 ICMP의 특성을 결합한 대표적인 3계층에서의 **증폭 반사** 공격 기법이다.
     - 증폭(Amplification): 공격자는 소량의 요청 패킷 1개만 보내도, 다수의 서버(호스트)로부터 대량의 응답 패킷이 공격 대상에게 한꺼번에 집중되게 함으로써 서버의 가용성을 떨어뜨리고 서비스 불능 상태를 유도한다.
-        - echo request 1개만 보냈는데 reply는 65536개 만들어내는 증폭 공격이다.
+        - echo request 1개만 보냈는데 reply는 65,536개 만들어내는 증폭 공격이다.
     - 반사(Reflection): 출발지 IP를 희생자 IP로 위조해 요청을 받은 정상 서버들의 응답이 희생자에게 집중되게 만든다.
 
 ![1797214332866](image/network_security/1797214332866.png)
@@ -3291,7 +3253,7 @@ DoS 공격은 질의응답 구조(특히 질문을 받으면 반드시 응답해
 ### DRDoS(Distributed Reflective Denial of Service)
 
 - 공격자(10.0.0.10)가 송신지 IP를 타겟(192.168.100.200)으로 위조(Spoofing)해 실제 정상 운영 중인 다수의 반사 서버(정상 TCP 서버·라우터)로 SYN을 전송하면, 반사 서버들이 타겟으로 SYN-ACK를 반사 전송한다(4계층에서의 증폭 반사 공격).
-    - 공격 대상이 syn-ack 를 받게 해서 공격 대상을 다운 시키는 공격이다. 공격자가 자신의 ip를 공개하지 않는다. → 반사 공격의 일종이다.
+    - 공격 대상이 SYN-ACK를 받게 해서 공격 대상을 다운시키는 공격이다. 공격자가 자신의 IP를 공개하지 않는다. → 반사 공격의 일종이다.
     - 실제 존재하는 서버와 세션을 맺는다.
 - 기존 SYN Flooding(가짜 랜덤 IP라 세션 미성립)과 달리 실제 존재하는 다수의 정상 서버를 경유한다. 이로 인해 공격 대상이 정상 서버들과 대량 세션을 맺어 리소스가 소모되며, 공격자의 실제 위치를 추적하기 어렵다.
 
@@ -3390,7 +3352,7 @@ This is the plain text
 ##### Kali Linux OpenSSL RSA 실습
 
 ```bash
-──(root㉿kali)-[~]
+┌──(root㉿kali)-[~]
 └─# openssl genrsa -out private.pem 2048          
                                                                                                                
 ┌──(root㉿kali)-[~]
@@ -3405,7 +3367,7 @@ MII...
 ...g==
 -----END PRIVATE KEY-----
 
-                 ┌──(root㉿kali)-[~]
+┌──(root㉿kali)-[~]
 └─# openssl rsa -in private.pem -out public.pem -outform PEM -pubout    
 writing RSA key
                                                                                                                
@@ -3453,13 +3415,13 @@ This is the plain text
 - 주의점: 누구나 공개키로 복호화할 수 있으므로 기밀성은 깨질 수 있으며, 오직 송신자 신원 증명(인증)이 목적이다.
 
 - Alice는 비대칭키는 공개키로만 암호화하는 것이 아니라 개인키로도 암호화할 수 있으며, 어떤 키를 쓰느냐에 따라 목적이 달라집니다.
-    - **기밀성을 보장**하기 위해서는 공개키(public key)를 이용해서 암호화해야 한다. 수신자는(받는 쪽에서는) 개인키(private)를 이용해서 복호화 하는 것이다. 
-    - **인증(신뢰성)을 보장**하기 위해서 개인키를 이용해서 암호화해야 한다. 수신자는 공개키를 이용해서 복호화 한다. 상대방에게 자신을 인증하는 용도이므로 기밀성은 깨질 수 있다.
+    - **기밀성을 보장**하기 위해서는 공개키(public key)를 이용해서 암호화해야 한다. 수신자는(받는 쪽에서는) 개인키(private)를 이용해서 복호화하는 것이다. 
+    - **인증(신뢰성)을 보장**하기 위해서 개인키를 이용해서 암호화해야 한다. 수신자는 공개키를 이용해서 복호화한다. 상대방에게 자신을 인증하는 용도이므로 기밀성은 깨질 수 있다.
 - Alice가 Private Key로 암호화하는 것을 전자서명했다고 할 수 있다.
 
 #### ③ Hash Function & Digest(Integrity 제공)
 
-![1797225453715](image/network_security/1797225453715.png)
+![1797786813963](image/network_security/1797786813963.png)
 
 - 암호화 vs 해시 알고리즘 구분:
     - 암호화 알고리즘: 양방향성(원문 → 암호문 → 복호화해 원문 복원 가능).
@@ -3472,8 +3434,6 @@ This is the plain text
     - 송신자(Alice): ① 원본 데이터에 해시 함수 적용 → Digest(해시값) 생성 → ② Digest를 Alice의 개인키로 암호화(전자서명) → ③ Bob에게 원본 데이터와 전자서명 2개를 함께 전송.
     - 수신자(Bob): ① 수신한 원본에 동일 해시 함수 적용해 Digest 추출 → ② 수신한 전자서명을 Alice의 공개키로 복호화해 Digest 추출 → ③ 두 Digest가 일치하면 변조 없음(무결성 보장), 다르면 전송 중 오염(변조)으로 판별한다.
 
-- 개인키로 암호화한 것을 전자 서명이라고 한다.
-    - 1Gb를 암호화한 Hash(1024byte)가 있다.
 - Bob의 해시값이 동일하면 전송하는 도중에 오염되지 않았고, 두 개의 파일에 대한 해시값이 다르면 오염된 것이다.
     - Bob은 원본 데이터가 아니라 **해시값을 비교**해서 무결성을 점검한다.
 
@@ -3527,7 +3487,7 @@ This is the plain text
 - 웹 브라우저에 기본적으로 탑재되어 있다.
     - 웹 서버(예: 네이버)는 인증기관(CA)에서 발급받은 인증서를 클라이언트에게 전달해 오리지널 사이트임을 증명하며, 이 인증서 안에 공개키와 해시 함수(지문) 정보가 담겨 전달된다.
     - Chrome 네이버 인증서 확인: 주소창 좌측 아이콘 → 이 연결은 안전하다 → 인증서 세부 정보에서 발급 대상(*.naver.com), 발급 기관(DigiCert CA), SHA-256 지문, 세부정보 탭의 대상 공개 키와 서명 알고리즘(PKCS #1 SHA-256, RSA)을 확인했다.
-- IETF에서 TLS 1.0 발표, SSL 3.1 이라고도 한다.
+- IETF에서 TLS 1.0 발표, SSL 3.1이라고도 한다.
 - TLS 프로토콜은 SSL 프로토콜을 사용할 수 있도록 구성한다.
 
 | SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
@@ -3575,7 +3535,7 @@ This is the plain text
 
 - 메시지의 암호화 및 전자서명을 제공하는 복합적인 보안 시스템 환경이다.
 - 공개 키를 효과적으로 운용하기 위해 정해진 많은 규격이나 선택 사양이 있다.
-    - 디지털 인증서 생성, 관리, 저장, 배분, 취소 (폐지)에 필요한 하드웨어, 소프트웨어, 사람,
+    - 디지털 인증서 생성, 관리, 저장, 배분, 취소(폐지)에 필요한 하드웨어, 소프트웨어, 사람,
 정책 및 절차라고 정의한다.
 - 공인인증서가 신분증과 같은 효력을 발휘하려면 검증 기관이 필요하다.
 - 공개 키 기반 구조는 '인터넷에서 신분증을 검증해주는 관청' 역할을 한다.
@@ -3604,7 +3564,7 @@ This is the plain text
 
 ### DHCP(Dynamic Host Configuration Protocol)
 
-- 네트워크상에서 동적으로 IP 주소 및 기타 구성 정보 등을 부여하고 관리하는 동적 호스트 구성 프로토콜 프로토콜이다.
+- 네트워크상에서 동적으로 IP 주소 및 기타 구성 정보 등을 부여하고 관리하는 동적 호스트 구성 프로토콜이다.
 - 실무에서는 게이트웨이·서버 고정 IP와의 충돌 방지를 위해 제외 주소를 설정하고 임대 기간(Lease Time)을 지정한다.
     - 네트워크 구성 정보
         - 기본 정보: ① IP주소, ② 서브넷 마스크, ③ 디폴트 라우터
@@ -3675,8 +3635,8 @@ This is the plain text
 
 ![1797233039573](image/network_security/1797233039573.png)
 
-- 송신지 IP주소가 바뀐 것을 Source NAT이라고 한다.
-- 수신지 IP 주소가 바뀐 것을 DNAT이라고 한다.
+- 송신지 IP 주소가 바뀐 것을 Source NAT(SNAT)이라고 한다.
+- 수신지 IP 주소가 바뀐 것을 Destination NAT(DNAT)이라고 한다.
 
 
 #### 사설 IP와 공인 IP 주소
@@ -3695,8 +3655,8 @@ This is the plain text
 
 ![1797233133403](image/network_security/1797233133403.png)
 
-- Q. NAT 테이블을 사용하는 이유는 무엇인가?<br>
-  A. ① 공인 IP 임대 경비를 절감할 수 있고, ② 외부에서 내부 실제 PC·서버 IP를 숨기는 히든 처리돼서 보안이 강화된다. 기업망에서는 주로 라우터 안쪽 방화벽에 NAT 기능을 올린다.
+- **Q.** NAT 테이블을 사용하는 이유는 무엇인가?<br>
+  **A.** ① 공인 IP 임대 경비를 절감할 수 있고, ② 외부에서 내부 실제 PC·서버 IP를 숨기는 히든 처리돼서 보안이 강화된다. 기업망에서는 주로 라우터 안쪽 방화벽에 NAT 기능을 올린다.
 
 #### 사설 IP 주소를 공인 IP 주소로 변환
 
@@ -3715,12 +3675,12 @@ This is the plain text
     | 사설망(A) | 192.168.1.30 | 200.10.10.10 |
     | 인터넷(B) | 30.1.120.8 | 200.10.10.10 |
 
-- Q. 사설망이 인터넷을 직접 통과할 수 없는 이유는 무엇인가?<br>
-  A. ISP(KT·LG U+·SKB) 라우터의 라우팅 테이블에는 공인 IP만 등록되어 있어 사설 IP 패킷은 폐기(Drop)된다. 따라서 내부 무료 사설망에서 외부 인터넷으로 나갈 때는 통신사로부터 임대받은 공인 IP로 변환하는 NAT가 필요하다. 
+- **Q.** 사설망이 인터넷을 직접 통과할 수 없는 이유는 무엇인가?<br>
+  **A.** ISP(KT·LG U+·SKB) 라우터의 라우팅 테이블에는 공인 IP만 등록되어 있어 사설 IP 패킷은 폐기(Drop)된다. 따라서 내부 무료 사설망에서 외부 인터넷으로 나갈 때는 통신사로부터 임대받은 공인 IP로 변환하는 NAT가 필요하다. 
     - 사설IP로는 갈 수는 있으나, 돌아올 수 없다. 왜냐하면 사설 IP에 대한 라우팅 테이블이 없기 때문이다. 그래서 사설 IP는 내부망에서만 사용해야 한다. 
 
-- Q. 사설망 구축하는 이유는 무엇인가?
-  A. 같은 망에 있는 장치끼리 내부 업무를 봐야 하기 때문이다. 하지만 인터넷 망에 접근할 수 없다. 내부망을 사용하면서 외부망을 사용하려면 NAT기능을 사용할 수밖에 없다.
+- **Q.** 사설망 구축하는 이유는 무엇인가?<br>
+  **A.** 같은 망에 있는 장치끼리 내부 업무를 봐야 하기 때문이다. 하지만 인터넷 망에 접근할 수 없다. 내부망을 사용하면서 외부망을 사용하려면 NAT기능을 사용할 수밖에 없다.
 - 인터넷 비용: 15,000 ~ 30,000
     - 장비 임대료: 공유기, 모뎀
     - 회선 임대료: 500MB, 1GB
@@ -3741,7 +3701,7 @@ This is the plain text
 
 - DNAT(Destination NAT, 서버 측): 수신지 IP 주소를 변환한다.
 - 공인 IP(`22.22.22.22`)가 사설 IP(`192.168.2.20`)로 변경이 되었다.
-- 일반적으로 Client에서는 snat, 서버는 dnat을 한다.
+- 일반적으로 Client에서는 SNAT, 서버는 DNAT을 한다.
 - 관제 포인트: nslookup 등으로 조회되는 네이버 등 외부 서버의 IP는 실제 서버에 직접 부여된 IP가 아니라 NAT(보안장비) 앞단의 변환 전 공인 IP인 경우가 대부분이다.
 
 ### PAT(Port Address Translation)
@@ -3756,7 +3716,7 @@ This is the plain text
         - SNAT: 송신지 IP 변환
         - DNAT: 수신지 IP 변환
     - PAT: IP + Port 번호 변경
-        - 다수가 똑같은 ip로 나가면 ip 중복이 일어난다. ip중복이 일어나더라도 마지막 연결하기 구별하기 위해 IP번호만 변경해서는 안 되며, Port 번호도 변경되어야 한다.
+        - 다수가 똑같은 IP로 나가면 IP 중복이 일어난다. IP 중복이 일어나더라도 마지막 연결하기 구별하기 위해 IP 번호만 변경해서는 안 되며, Port 번호도 변경되어야 한다.
         - SPAT: 송신지 IP, 송신지 Port 변환
         - DPAT: 수신지 IP, 수신지 Port 변환
 
@@ -3770,7 +3730,7 @@ This is the plain text
     - 웹 서버는 굳이 HTTP(80), FTP(21)로 세팅할 필요가 없다. 이 서버가 어떤 서비스 제공하는지 알릴 필요 없고, 다양한 포트로 설정할 수 있다.
 - 동작 원리: 앞단 공유기나 L3·L4 스위치에 포트 포워딩 테이블을 구성해 수신지 IP와 수신지 포트 번호를 동시에 변환한다. 외부 클라이언트(192.168.2.10, 송신 포트 50030)가 200.1.1.10:80으로 접속하면 장비가 테이블을 참조해 내부 웹서버 192.168.1.10:2000으로 변환해 전달한다(200.1.1.10:21 → 192.168.1.20:2001, 200.1.1.10:3389 → 192.168.1.30:2002).
     - 중계 장비 L3, L4 스위치와 공유기는 포트 포워딩 기능이 있다.
-- 수신지 포트와 수신지 ip를 실제 ip로 주소를 변경한 다음 실제 주소로 변경하는 방법이다.
+- 수신지 포트와 수신지 IP를 실제 IP로 주소를 변경한 다음 실제 주소로 변경하는 방법이다.
 - 포트 포워딩 작업은 수신지 망에서 진행이 되고, 수신지 IP와 수신지 Port번호를 변경하는 작업이다.
 - 서버 쪽에서는 Port Forwarding, 클라이언트 쪽에서는 PAT를 실행한다.
 - 실무에서는 Port도 같이 변경하는 경우가 많다.
@@ -3801,7 +3761,7 @@ This is the plain text
 | OSI 7계층 | 2계층 | 3계층 | 4계층 | 7계층 |
 | 기반주소 | 수신지 MAC Address | 수신지 IP address | 수신지 IP address<br>+ 수신지 Port Number | 수신지 IP address<br>+ 수신지 Port Number<br>+ Data(Text) |
 | 기능 | Switching<br>- Learning<br>- Forwarding<br>- Filtering | Switching<br>**Routing** | L3 Switch<br>**Load Balance** | L4 Switch<br>**Security**(WAF) |
-| 주요 용도 | Frame 전송<br>액세스 계층 기본 장비<br>(라우팅 불가) | Packet 전송<br>사내망 내부 게이트웨이 역할 | SLB(동일 기능 서버 분산)<br>FLB(다중 방화벽 분산)<br>예: 80 vs 443 포트별 분배 | FLB<br>SLB<br>Security: <br>&nbsp;&nbsp;&nbsp;&nbsp;URL 텍스트 기반 분배<br>&nbsp;&nbsp;&nbsp;&nbsp;(www vs m. 분기) <br>&nbsp;&nbsp;&nbsp;&nbsp;+ 본문(Body) 악성코드 탐지·차단 |
+| 주요 용도 | Frame 전송<br>액세스 계층 기본 장비<br>(라우팅 불가) | Packet 전송<br>사내망 내부 게이트웨이 역할 | SLB(동일 기능 서버 분산)<br>FLB(다중 방화벽 분산)<br>예: 80 vs 443 포트별 분배 | SLB<br>FLB<br>Security: <br>&nbsp;&nbsp;&nbsp;&nbsp;URL 텍스트 기반 분배<br>&nbsp;&nbsp;&nbsp;&nbsp;(www vs m. 분기) <br>&nbsp;&nbsp;&nbsp;&nbsp;+ 본문(Body) 악성코드 탐지·차단 |
 
 - 스위치는 L2 스위치와 다계층 스위치(MLSW: L3·L4·L7)로 나뉘며 상위 계층으로 갈수록 하위 기능이 누적된다. 
 - MLSW의 공통 특징인 라우팅 기능은 필수가 아니라 선택적으로 활성화한다.
@@ -3845,7 +3805,7 @@ This is the plain text
     - 라우팅(경로지정)·정책·보안·게이트웨이 역할을 수행
     - L3 스위치(MLSW)를 이중화(HA, High Availability: 장애 시 무중단) 배치
         - 라우터 vs MLSW 배치 기준: 라우터는 S/W 전달 방식, 스위치는 H/W 전달 방식이라 사내망 내부 게이트웨이에 라우터를 두면 속도가 급락한다. 따라서 사내망 내부는 MLSW를 쓰고, 라우터는 사내 LAN과 통신사 WAN처럼 이기종망이 만나는 경계에 배치한다.
-    - Media Translation와 보안 적용지점
+    - Media Translation과 보안 적용지점
 - Core Layer(코어계층)
 - 건물동·디스트리뷰션 계층의 집합점으로 패킷 가공없이 대용량 고속 스위칭(High-Speed Switching)에 집중한다.
 
@@ -3871,7 +3831,7 @@ This is the plain text
 
 ![1797244522777](image/network_security/1797244522777.png)
 
-- 어떤 pc가 어떤 server로 연결될지 모르니 full mesh로 구성한다. 어느 쪽으로나 ping이 되게 끔 하는 것이 infra 담당자의 역할이다.
+- 어떤 pc가 어떤 server로 연결될지 모르니 Full Mesh로 구성한다. 어느 쪽으로나 ping이 되게 하는 것이 infra 담당자의 역할이다.
 - Full Mesh는 홉이 적어 빠르지만 비용·관리 부담이 크고 신규 건물 추가(확장성)에 불리하다. 
 
 **5 Network Design**
@@ -3886,8 +3846,8 @@ This is the plain text
 ![1797244550725](image/network_security/1797244550725.png)
 
 - 중규모 기업(17층 본사 + 과천센터): 각 층은 L2 스위치(Cisco 2000번대), 중앙 핵심 게이트웨이는 백본(Backbone) 스위치(MLSW 이중화·Full Mesh)이다.
-- Q. 4층 서버실에 26대의 컴퓨터가 있는데 L4스위치를 사용하지 않고 L3 스위치를 사용했다는 것은 무슨 의미일까?<br>
-  A. 동일 기능 중복 서버가 없어 로드 밸런싱이 필요 없는 고유 서버 구성임을 의미한다.
+- **Q.** 4층 서버실에 26대의 컴퓨터가 있는데 L4스위치를 사용하지 않고 L3 스위치를 사용했다는 것은 무슨 의미일까?<br>
+  **A.** 동일 기능 중복 서버가 없어 로드 밸런싱이 필요 없는 고유 서버 구성임을 의미한다.
 - 가운데 위에 있는 박스가 DMZ구간이다.
     - 가운데 위에 있는 박스 아래는 내부망(Intranet), Internet, 과천센터는 외부망으로 본다.
     - (Internet와 과천센터에 연결된) 라우터는 우리 회사와 통신 업자를 연결해주는 마지막단 장비이다. 방화벽이 우리 회사 장치라면 라우터에 두어야 한다.
@@ -3958,7 +3918,7 @@ This is the plain text
 - DMZ는 상황에 따라 여러 개가 만들어질 수 있다.<br>
     ![1797296493530](image/network_security/1797296493530.png)
     - DMZ 다중 구성(DMZ 1·DMZ 2 등): 웹 서비스는 보통 3-Tier 구조(웹 서버 + WAS + DB)로 구성되어 고객 중요 데이터가 포함되므로, 공격자가 Intranet 대신 DMZ 웹서버만 노려 침투하는 경우가 많다. DMZ를 웹 구간과 DB 구간 등으로 다중 분리하면 공격자가 내부 망 구조를 파악하기 어렵게 만들 수 있다.
-    - 
+
 ### 보안 장비 설치 모드
 
 ![1797296520243](image/network_security/1797296520243.png)
@@ -4035,7 +3995,7 @@ This is the plain text
 
 | 기능 | 내용 |
 | --- | --- |
-| **접근 제어**<br>(Access Control) | 미리 정의된 보안 규칙(Security Policy; 접근 제어룰, 보안 룰)에 따라 패킷을 통과시킬지(Allow), 버릴지(Drop/Deny) 결정한다. 외부사용자를 접근할 뿐만 아니라 내부 사용자가 외부로 갈지 결정을 할 수 있다. 방화벽을 통과하는 모든 트래픽에 대해 접근 제어룰을 만들 수 있다. |
+| **접근 제어**<br>(Access Control) | 미리 정의된 보안 규칙(Security Policy; 접근 제어룰, 보안 룰)에 따라 패킷을 통과시킬지(Allow), 버릴지(Drop/Deny) 결정한다. 외부 사용자가 내부로 접근하는 것 뿐만 아니라 내부 사용자가 외부로 갈지 결정을 할 수 있다. 방화벽을 통과하는 모든 트래픽에 대해 접근 제어룰을 만들 수 있다. |
 | 상태 유지 검사<br>(Stateful Inspection) | 세션(Session)의 상태를 기억<br>내부에서 외부로 나간 요청에 대한 '응답 패킷'은 별도의 규칙 없이도 자동으로 통과 |
 | **주소 변환**<br>(NAT: Network Address Translation) | 사설 IP 주소를 공인 IP 주소로 변환<br>내부 서버의 실제 IP 주소를 알 수 없게 만듦 |
 | 로깅 및 감사<br>(Logging & Auditing) | 네트워크 트래픽 패턴 분석 및 침해 사고 발생 시 추적 자료로 사용 |
@@ -4045,14 +4005,19 @@ This is the plain text
 
 **보안망 구성도 그림 참고**
 
-| 트래픽방향 | 사용자 | 송신지IP | 수신지IP | 허용포트 | 시간대 | Permit/Deny |
-| --- | --- | --- | --- | --- | --- | --- |
-| 외부→내부 | | 몇몇 서비스를 제외한 모든 서비스 불가 | 몇몇 서비스를 제외한 모든 서비스 불가 | 몇몇 서비스를 제외한 모든 서비스 불가 | 몇몇 서비스를 제외한 모든 서비스 불가 | 몇몇 서비스를 제외한 모든 서비스 불가 |
-| 외부→DMZ | 모든사용자 | 모든 네트워크 | DMZ 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
-| 내부→외부 | 내부 네트워크 모든 사용자 | 내부 네트워크 | 모든 네트워크 | 의심포트 권고 사항을 제외한 대부분 모든 포트 허용 | 특정 커뮤니티 웹사이트 근무 시간대 제외 | Permit |
-| 내부→DMZ | 인증을 거친 사용자 | 내부 네트워크 | DMZ 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
-| DMZ→외부 | DMZ 네트워크 사용자 | DMZ 네트워크 | 모든 네트워크 | HTTP, SMTP, POP3 | 모든 시간대 | Permit |
-| DMZ→내부 | VOIP SIP를 제외한 모든 서비스 불가 | | | | | |
+<table>
+    <thead>
+        <tr><th>트래픽방향</th><th>사용자</th><th>송신지IP</th><th>수신지IP</th><th>허용포트</th><th>시간대</th><th>Permit/Deny</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>외부 → 내부</td><td></td><td>몇몇 서비스를 제외한 모든 서비스 불가</td><td>몇몇 서비스를 제외한 모든 서비스 불가</td><td>몇몇 서비스를 제외한 모든 서비스 불가</td><td>몇몇 서비스를 제외한 모든 서비스 불가</td><td>몇몇 서비스를 제외한 모든 서비스 불가</td></tr>
+        <tr><td>외부 → DMZ</td><td>모든 사용자</td><td>모든 네트워크</td><td>DMZ 네트워크</td><td>HTTP, SMTP, POP3</td><td>모든 시간대</td><td>Permit</td></tr>
+        <tr><td>내부 → 외부</td><td>내부 네트워크 모든 사용자</td><td>내부 네트워크</td><td>모든 네트워크</td><td>의심포트 권고 사항을 제외한 대부분 모든 포트 허용</td><td>특정 커뮤니티 웹사이트 근무 시간대 제외</td><td>Permit</td></tr>
+        <tr><td>내부 → DMZ</td><td>인증을 거친 사용자</td><td>내부 네트워크</td><td>DMZ 네트워크</td><td>HTTP, SMTP, POP3</td><td>모든 시간대</td><td>Permit</td></tr>
+        <tr><td>DMZ → 외부</td><td>DMZ 네트워크 사용자</td><td>DMZ 네트워크</td><td>모든 네트워크</td><td>HTTP, SMTP, POP3</td><td>모든 시간대</td><td>Permit</td></tr>
+        <tr><td>DMZ → 내부</td><td colspan="6">VOIP SIP를 제외한 모든 서비스 불가</td></tr>
+    </tbody>
+</table>
 
 - P2P 사용 포트
 
@@ -4088,8 +4053,8 @@ This is the plain text
 - IDS 등장 배경: 1세대 방화벽만으로는 전체 공격의 절반 수준밖에 막지 못하므로, 방화벽을 뚫고 내부망에 유입된 공격자(특히 악성코드)를 찾아내 관리자에게 알리고 로그를 남기기 위해 IDS(침입탐지시스템)가 등장했다.
 - 초창기에 만들어진 방화벽은 문제가 너무 많았다.
     - 방화벽이 절대적인 방어 수단은 아니었다.
-- ids는 방화벽이 놓친 악성 코드 공격을 찾아내는 장비이다.
-- 공격을 탐지하고 관리자에게 공격 알림을 통해 공격에 대처할 수 있게 해 주는 보안 시스템
+- IDS는 방화벽이 놓친 악성 코드 공격을 찾아내는 장비이다.
+- 공격을 탐지하고 관리자에게 공격 알림을 통해 공격에 대처할 수 있게 해주는 보안 시스템
 - 전달하는 패킷의 내용이나 로그를 분석하여 공격 여부를 탐지한다.
     - 악성코드 탐지 가능(악성 코드 탐지율이 높다.)
 - HIDS(Host-based IDS)와 NIDS(Network-based IDS)로 분류
@@ -4102,7 +4067,7 @@ This is the plain text
 - 특정 서버(호스트)에 프로그램을 직접 설치해 **호스트의 자원 사용 실태, 로그 등을 분석하여 침입 여부(이상 징후) 탐지**한다.
 - 무결성 체크 기능이 주요 기능
     - 무결성 점검에 의해 침입여부 식별
-    - 최초 설치 시 초기 데이타베이스에 중요 파일들에 대한 해시값을 저장한다.
+    - 최초 설치 시 초기 데이터베이스에 중요 파일들에 대한 해시값을 저장한다.
     - 주기적으로 중요 파일의 해시값 변조 유무를 검사/탐지/분석하여 결과를 보고한다.
 - 무결성 체크 원리: 기준 시점(예: 12/15)에 주요 폴더의 파일 해시값을 저장해 두고, 다음 날(12/16) 다시 계산한 해시값과 비교해 값이 다르면 변조(침입)로 탐지한다.
 - 오픈 소스 IDS: Tripwire(트립와이어)
@@ -4128,7 +4093,7 @@ This is the plain text
 | | 오용탐지(Misuse Detection) | 이상탐지(Anomaly Detection) |
 |---|---|---|
 | **특징** | - **시그니처 기반의 탐지** | - **행동 기반의 탐지** |
-| **동작 원리** | - 알려진 공격법이나 보안 정책에 위반하는 행동에 대한 패턴 탐지<br>- 공격 분석 결과를 바탕으로 패턴 설정<br>- 패턴(시그니처)과 비교하여 일치하는 경우 불법 침입으로 간주 | - 정상범위(normal)을 벗어나는 데이터를 탐지하는 방법<br>- 정량적인 분석, 통계적 분석을 사용<br>- 형태 관찰, 프로파일 생성, 프로파일 기반으로 이상여부를 확인<br>- I/O 사용량, 로그인 횟수, 패킷양 등 |
+| **동작 원리** | - 알려진 공격법이나 보안 정책에 위반하는 행동에 대한 패턴 탐지<br>- 공격 분석 결과를 바탕으로 패턴 설정<br>- 패턴(시그니처)과 비교하여 일치하는 경우 불법 침입으로 간주 | - 정상범위(normal)을 벗어나는 데이터를 탐지하는 방법<br>- 정량적인 분석, 통계적 분석을 사용<br>- 형태 관찰, 프로파일 생성, 프로파일 기반으로 이상여부를 확인<br>- I/O 사용량, 로그인 횟수, 패킷량 등 |
 | **'잠' 비유** | '잠'을 시그니처로 등록하면 잠깐 졸아도 무조건 공격자로 탐지 | 8시간 중 6~7시간 자는지 vs 30분씩 3번 자는지 양·시간으로 판단 |
 | **장점** | - (기존 공격에 대해) 오탐률(false positive)이 낮음<br>- 트로이 목마, 백도어 공격 탐지 가능 | - 미탐률(false negative)이 낮음<br>- 인공지능 알고리즘 사용으로 스스로 판단하여 수작업의 패턴 업데이트 불필요<br>- 알려지지 않는 새로운 공격 탐지 가능 |
 | **단점** | - (신규 공격에 대해) 미탐률(false negative)이 높음<br>- 새로운 공격 탐지를 위해 지속적인 공격 패턴 갱신 필요<br>- 패턴에 없는 새로운 공격에 대해서는 탐지 불가능 | - (통계만 가지고 작업을 하다보니) 오탐률(false positive)이 높음<br>- 정상과 비정상 구분을 위한 임계치 설정이 어려움 |
@@ -4141,7 +4106,7 @@ This is the plain text
 
 - 오탐지(False Positive: 정상인데 공격으로 오인)와 미탐지(False Negative: 공격인데 놓침)가 공존하므로 두 탐지 방식을 적절히 배합해야 한다.
     - 공격에 대한 패턴을 모르다면 분석과 탐지가 어려움
-    - 유명한 기존 공격들에 대해서는 만들어 놓은 탐지룰이 많을 것이다.
+    - 유명한 기존 공격들에 대해서는 만들어 놓은 탐지룰이 많다.
     - 하지만 신규 공격에 대해서는 탐지룰이 없다. 이로 인해 신규 공격을 탐지하지 못해 미탐률이 높다.
 - 실시간 차단 불가의 전제조건: NIDS가 차단 기능이 전혀 없는 것이 아니라, 일반적으로 Out-of-Path 모드로 설치해 운영하기 때문에 실시간 공격을 막을 수 없다.
 - 단편화(Fragmentation), 난독화, 암호화된 악성 트래픽은 탐지가 어렵다.
@@ -4171,7 +4136,7 @@ This is the plain text
 | 3 | 프로토콜 무결성 확인 필터<br>- FTP, DNS, 메일, 웹 등 TCP/IP 프로토콜 동작 표준에 위반하는 패킷 조사 |
 | 4 | Signature 이상 감시 필터: 악성 코드, 취약성, 웜에 대한 탐지 및 차단 |
 | 5 | DoS/DDoS 스캔 필터 |
-| 6 | L7 필터: TCP /IP 단편화, 웹 우회 공격 등 L7 프로토콜 디코딩을 통한 필터 |
+| 6 | L7 필터: TCP / IP 단편화, 웹 우회 공격 등 L7 프로토콜 디코딩을 통한 필터 |
 | 7 | 데이터 콘텐츠 내용을 기준으로 필터링 여부 결정 |
 
 - 다단계 필터링과 7단계 필터: 방화벽 앞뒤에 IPS를 배치해서 1·2차 필터를 구성하는 다단계 필터 역할을 수행할 수 있다.
@@ -4246,7 +4211,7 @@ This is the plain text
 
 | SSL(Secure Socket Layer) | TLS(Transport Layer Security) |
 | --- | --- |
-| 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화<br>HTTP 패킷 보호가 주용도 |
+| 응용계층을 보호하는 프로토콜 | 전송 계층 상위에서 동작하여 응용계층 암호화<br>HTTP 패킷 보호가 주 용도 |
 
 #### SSL/TLS Protocol stack
 
@@ -4536,9 +4501,9 @@ Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위�
         - drop(패킷 폐기).
     - Protocol: tcp, udp 등 검사할 프로토콜 지정.
     - IP / Port: 알 수 없거나 전체를 볼 때 any 사용.
-    - Direction: 단방향은 ->, 양방향 모니터링은 <> 사용.
-        - 송신지 ip port <-> 수신지 ip port
-        - 송신지 ip port -> 수신지 ip port
+    - Direction: 단방향은 →, 양방향 모니터링은 <> 사용.
+        - 송신지 ip port ↔ 수신지 ip port
+        - 송신지 ip port → 수신지 ip port
 - 룰 옵션(Option, 괄호 내부 작성 규칙):
     - 하나의 필드 안에서 필드명과 값은 콜론(:)으로, 필드와 필드 사이는 세미콜론(;)으로 구분한다.
     - `msg:"...";`: 로그에 출력될 공격 설명(기존 내장 룰과 구분하기 위해 본인 영문 ID 병기 권장).
@@ -4559,7 +4524,7 @@ Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위�
 - `/etc/snort/rules/local.rules` 입력 원문:
     
     ```
-    alert tcp 192.168.10.10 any -> 192.168.10.20 any (msg:"XMas Port SCAN Ikjun";flags:UPF;sid:3000001;)
+    alert tcp 192.168.10.10 any → 192.168.10.20 any (msg:"XMas Port SCAN Ikjun";flags:UPF;sid:3000001;)
     ```
     ![1797320569899](image/network_security/1797320569899.png)
     
@@ -4579,11 +4544,11 @@ Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위�
     ![1797321711759](image/network_security/1797321711759.png)
     - 보안담당자는 login incorrect를 보고 공격중임을 알 수 있다. 
     - NIDS입장에서는 관리자에게 알리고 로그를 남길 수 있다.
-- 시그니처 도출: Kali에서 `telnet 192.168.10.20` 접속 후 msfadmin 계정에 틀린 비밀번호를 3회 입력하면 서버(192.168.10.20:23)가 매번 Login incorrect 응답을 반환하고 3회 실패 시 연결을 종료한다. 따라서 트래픽 방향은 서버 23번 포트에서 외부 모든 IP·포트(`192.168.10.20 23 -> any any`)로 설정한다.
+- 시그니처 도출: Kali에서 `telnet 192.168.10.20` 접속 후 msfadmin 계정에 틀린 비밀번호를 3회 입력하면 서버(192.168.10.20:23)가 매번 Login incorrect 응답을 반환하고 3회 실패 시 연결을 종료한다. 따라서 트래픽 방향은 서버 23번 포트에서 외부 모든 IP·포트(`192.168.10.20 23 → any any`)로 설정한다.
 - `/etc/snort/rules/local.rules` 2번째 줄 추가 원문(기존 실행 중이던 Snort는 Ctrl+Z로 중지 후 -T 재검증 및 -i eth0 재적용):
     
     ```
-    alert tcp 192.168.10.20 23 -> any any (msg:"Telnet Password Cracking By Ikjun";content:"login incorrect";nocase;sid:3000002;)
+    alert tcp 192.168.10.20 23 → any any (msg:"Telnet Password Cracking By Ikjun";content:"login incorrect";nocase;sid:3000002;)
     ```
 
 - 탐지 결과(snort.alert.fast): [1:3000002:0] Telnet Password Cracking By Ikjun과 기존 내장 룰([1:718:9] INFO TELNET login incorrect)이 함께 기록됨을 확인한다.
@@ -4593,7 +4558,7 @@ Intranet Zone 세분화: 방화벽 안쪽 내부망도 일반 직원 PC가 위�
 
 1. nano /ect/snort/local.rules 
 - 참고 룰 예제<br>
-    ```alert tcp any any -> 192.168.10.0/24 80 (msg:"TCP SYN Flooding Attack"; flags:S; threshold:type threshold, track by_src, count 2, seconds 10; sid:3000005;)```
+    ```alert tcp any any → 192.168.10.0/24 80 (msg:"TCP SYN Flooding Attack"; flags:S; threshold:type threshold, track by_src, count 2, seconds 10; sid:3000005;)```
 - 공격 명령(Kali): `hping3 --rand-source 192.168.10.20 -p 80 -S --flood`
 - 탐지 결과<br>
     ![1797324083347](image/network_security/1797324083347.png)
