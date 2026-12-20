@@ -973,8 +973,8 @@ Aliases:  www.naver.com
 | 2 | Data Link | - 스위치·허브 등 공유 장비로 연결된 LAN 구간에서 3가지 기능을 수행한다.<br>- **데이터 전달(forwarding)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 라우터는 폐기를 하기 때문에 적절하지 않다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- 문제: 데이터 충돌 → 데이터 전송 실패 → 데이터 재전송 → 데이터 전송 지연<br>- **오류 제어(error control)**: 무결성(오염도)을 점검하는 것<br>&nbsp;&nbsp;&nbsp;&nbsp;- 송신지: 원본 데이터에 오류 검출 코드를 캡슐화해서 첨부한다(LAN card가 첨부).<br>&nbsp;&nbsp;&nbsp;&nbsp;- 수신지: 오류 검출 코드를 기반으로 원본 데이터의 무결성을 점검한다(LAN card가 점검).<br>- **공유 매체 접근 제어(media access control)**<br>&nbsp;&nbsp;&nbsp;&nbsp;- 공유 매체에서 발생하는 데이터 충돌과 전송 지연 방지<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CD`: 유선 LAN card(공유 장비가 아니라 PC의 랜카드)에 들어 있다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· `CSMA/CD` 기술이 장착된 LAN card를 Ethernet Card라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;· Ethernet Card를 사용하는 망을 ethernet 망이라고 한다.<br>&nbsp;&nbsp;&nbsp;&nbsp;- `CSMA/CA`: 무선 LAN card에 들어 있다.<br>- ISO vs IEEE 구분: ISO는 Data Link를 1개 계층으로 정의했으나, IEEE는 기능이 많아 오류 제어 중심의 `LLC(Logical Link Control)`와 매체 접근 제어 중심의 `MAC(Media Access Control)` 2개 서브계층으로 분리했다. | 하위 3계층 |
 | 1 | Physical | 상위 계층 데이터를 물리적으로 전달하기 위한 전기적·기계적·기능적·절차적 수단을 정의gks다(예: 전용회선 WAN 케이블 `V.35`의 커넥터 형태와 핀별 규격). | 하위 3계층 |
 
-Q. pc는 몇 계층 장비인가?<br>
-A. 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다. 
+**Q.** pc는 몇 계층 장비인가?<br>
+**A.** 컴퓨터는 크롬이나 outlook와 같은 애플리케이션을 가지고 있고, 랜카드, 운영체제를 모두 가지고 있으므로 7개의 기능을 모두 가지고 있어야 돌아가는 7계층 장비이다. 
 
 ### 장비별 수직 계층 포함 관계
 
@@ -1614,15 +1614,20 @@ OSI 7계층은 평면적 나열이 아니라 아래 계층이 받쳐주어야 �
 
 ### TCP와 UDP 비교
 
-| TCP | UDP |
-| :---: | :---: |
-| Connection oriented(연결 지향성; `3-Way Handshake`) | Connectionless(비연결성) |
-| Sequencing 지원(`Sequence Number`가 있으므로 데이터 전송 순서가 있다.) | Sequencing 지원하지 않음(sn대로 처리하지 않는다.) |
-| Error control을 한다<br>(`SN`, `AN`를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control 하지 않음<br>(checksum으로 데이터가 깨진 걸 알아도 버리고, 재전송을 요청하지 않는다.<br>SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
-| Flow control을 한다(`Window Size`) | Flow control 하지 않음 |
-| Unicast 전송 | Unicast, Multicast, Broadcast 전송 |
-| Full duplex(전이중) | Half duplex(반이중) |
-| 유실이 허용되지 않는 데이터 전송(웹, 파일 등) | 실시간 Traffic 전송<br>(VoIP, Multimedia, 화상회의 등) |
+TCP와 UDP는 우열 관계가 아니라 서비스 목적에 따른 선택이다.
+
+| 비교 항목 | TCP | UDP |
+| --- | --- | --- |
+| 통신 방향 및 절차 | 양방향 · 연결 설정(출석 확인) → 요청/응답 → 누락 시 재전송 → 상호 종료 협상 | 단방향 · 사전 확인·응답 없이 일방 전송 후 종료 |
+| 신뢰성 및 속도 | 높음(누락 방지) / 절차가 많아 상대적으로 느림 | 낮음(성공·실패 미확인) / 빠름 |
+| 대표 적용 사례 | `FTP`(100MB 중 99MB만 수신 응답 시 재전송), `HTTP`(글자·조사 누락 시 정보 왜곡 방지) | `TFTP`(100MB 중 90MB만 도착해도 미확인 종료), 실시간 빠른 전달 우선 서비스 |
+| 연결 방식 | Connection oriented(연결 지향성; `3-Way Handshake`) | Connectionless(비연결성) |
+| 순서 제어(Sequencing) | Sequencing 지원(`Sequence Number`가 있으므로 데이터 전송 순서가 있다.) | Sequencing 지원하지 않음(sn대로 처리하지 않는다.) |
+| 오류 제어(Error Control) | Error control을 한다<br>(`SN`, `AN`를 통해 오류 제어를 해서 재전송할 수 있다.) | Error control 하지 않음<br>(checksum으로 데이터가 깨진 걸 알아도 버리고, 재전송을 요청하지 않는다.<br>SN, AN이 없어서 무엇이 빠졌는지도 모른다.) |
+| 흐름 제어(Flow Control) | Flow control을 한다(`Window Size`) | Flow control 하지 않음 |
+| 전송 방식 | Unicast 전송 | Unicast, Multicast, Broadcast 전송 |
+| 통신 모드 | Full duplex(전이중) | Half duplex(반이중) |
+| 데이터 특성 | 유실이 허용되지 않는 데이터 전송(웹, 파일 등) | 실시간 Traffic 전송<br>(VoIP, Multimedia, 화상회의 등) |
 
 - 실시간 트래픽 확인: Zoom 수업이 진행 중인 상태에서 Wireshark로 `Wi-Fi` 인터페이스를 실시간 캡처하면 음성·영상 전송용 `UDP`와 `RTCP` 패킷이 대량으로 잡히는 것을 확인할 수 있다. 보안관제 환경에서도 대량 로그·환경설정 수집은 기본값으로 UDP를 많이 사용한다.
 
@@ -2156,7 +2161,75 @@ Client(`192.168.1.10` / `1111.1111.1111`) → Server(`192.168.1.20` / `2222.2222
 
 ## 1) Wireshark
 
-Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공격 관점에서는 스니퍼(Sniffer)다. 패킷 수집을 위해서는 먼저 랜카드(NIC)를 일반 모드(내 주소가 아니면 폐기)에서 무차별 모드(Promiscuous Mode: 모든 도달 패킷을 CPU로 전달)로 전환해야 한다(Unix/Linux: ifconfig eth0 promisc, Windows: npcap 설치).
+보안관제사가 망 내 트래픽을 모니터링하는 행위는 기술적으로 도청(Sniffing)에 해당한다. Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공격 관점에서는 스니퍼(Sniffer)다. 패킷 수집을 위해서는 먼저 랜카드(NIC)를 일반 모드(내 주소가 아니면 폐기)에서 무차별 모드(Promiscuous Mode: 모든 도달 패킷을 CPU로 전달)로 전환해야 한다(Unix/Linux: ifconfig eth0 promisc, Windows: npcap 설치). 실무에서는 장시간 직접 수집 시 부하 문제를 피하기 위해 수집과 분석 도구를 분리한다.
+
+- 일반 모드 vs 무차별 모드(Promiscuous mode): 일반 모드의 랜카드는 수신지 MAC·IP가 본인 주소와 다르면 패킷을 폐기한다. 관제사가 타인 간 트래픽 복제본(`Copy of Traffic`)을 받아 열람하려면 L2·L3 주소 필터링을 해제해 모든 패킷을 CPU와 스니핑 애플리케이션으로 전달하는 무차별 모드로 전환해야 한다.
+
+### **Wireshark 5.0.0 설치 및 기본 조작**
+
+`www.wireshark.org`에서 `Wireshark-5.0.0-x64.exe`를 내려받아 설치한다.
+
+- 설치 시 핵심 옵션:
+    - 구성 요소: `Wireshark`와 추후 CLI 수집용 `TShark` 유지 (`Androiddump`, `Etwdump`, `Randpktdump` 미선택)
+    - 추가 작업: `Wireshark Desktop Icon` 체크 권장
+    - `Install Npcap 1.85`: Windows 무차별 모드 전환용 핵심 드라이버이므로 반드시 설치(Npcap 설치 옵션 3개는 기본 미체크 진행)
+    - `Install USBPcap`: 미선택, 설치 완료 후 재부팅은 `I want to manually reboot later` 선택
+- 활성 캡처 인터페이스 선택: `CMD`에서 `ipconfig`를 실행해 IPv4 주소·서브넷 마스크·기본 게이트웨이가 정상 할당된 어댑터 이름(유선 `이더넷`, 무선 `Wi-Fi` 등)을 확인하고, Wireshark 목록 우측의 스파크라인(Sparkline, 실시간 물결 파형)이 움직이는 인터페이스를 더블클릭해 수집을 시작한다.
+- 기본 화면·툴바 정리:
+    - 캡처 제어: 파란 상어 지느러미(시작/재시작), 빨간 사각형(중단)
+    - 컬럼 정리: 패킷 목록 헤더 우클릭에서 `Delta` 체크 해제 후 7개 기본 컬럼(`No.`, `Time`, `Source`, `Destination`, `Protocol`, `Length`, `Info`) 사용
+    - 탐색 화살표 5종: 이전 패킷(`↑`), 다음 패킷(`↓`), 지정 번호 이동(`Ctrl+G`), 첫 패킷, 마지막 패킷 및 우측 색상별 점프가 가능한 지능 바(Intelligent Scrollbar)
+- MAC 이름 해석 해제 및 전송 방식 판별:
+    - 표시 필터에 `arp`를 입력하면 초기에는 OUI가 제조사명(`EFMNetworks_...`, `QuantaComput_...`)으로 표기된다.
+    - `편집 > 설정 > Name Resolution > Resolve MAC addresses` 체크를 해제하면 6바이트 원본 16진수 MAC 주소가 표시된다.
+    - 전송 방식(유니캐스트/브로드캐스트/멀티캐스트)은 반드시 `Destination`(수신지) 주소를 기준으로 판별한다(브로드캐스트 MAC `FF:FF:FF:FF:FF:FF`, 멀티캐스트 MAC `01:00:5E...` 여부 확인).
+
+#### **추적파일 기반 Wireshark 패킷 구조와 헤더 필드 분석**
+
+실습용 추적파일(`http_google.pcapng`, `udp_dnsrequest.pcapng`, `arp_resolution.pcapng`)을 열어 3대 패널과 실제 캡슐화 헤더를 대조한다.
+
+##### **Wireshark 3대 패널과 메타데이터 규칙**
+
+`보기(V)` 메뉴에서 3개 패널을 토글할 수 있다.
+
+1. 패킷 목록(Packet List): 언제(`Time`), 누가(`Source` — IPv4·IPv6·MAC 가능), 누구한테(`Destination`), 어떤 류의 데이터를(`Protocol`), 얼마만큼(`Length` — 원본 데이터와 모든 헤더 합산 Total Length) 보냈는지 요약(`Info`)한다.
+2. 패킷 자세한 정보(Packet Details): 선택한 패킷의 계층별 필드를 꺾쇠(`>`) 트리로 보여준다.
+3. 패킷 바이트(Packet Bytes): 실제 전송되는 16진수(Hex) 값과 ASCII 문자를 표시하며, 자세한 정보에서 특정 계층을 클릭하면 해당 바이트 구간이 반전된다. 보안관제에서는 패킷 바이트 창에서 공격 시그니처를 직접 찾아야 하는 경우가 많다.
+- 대괄호(`[ ]`) 메타데이터 규칙: Wireshark가 분석 편의를 위해 덧붙인 속성 정보이다. 첫 번째 `Frame` 항목은 대괄호 메타데이터로만 구성되어 있으므로 실제 패킷 계층 수를 셀 때 제외한다(물리 계층은 전기적 신호 영역이므로 Wireshark에서는 7·4·3·2계층만 확인 가능).
+- Ethernet FCS 표시 주의사항: `Ethernet II` 우클릭 → `프로토콜 설정 > Assume packets have FCS`를 `Always`로 바꾸면 FCS(CRC)가 보이지만, 원래 랜카드(하드웨어)가 수행하는 오류 검출을 소프트웨어가 처리하면서 `[Malformed Packet]` 등 오탐 경고가 다수 발생한다. 분석 시 기본값(`According to heuristic`)으로 유지한다.
+
+##### **프로토콜별 수직 캡슐화 대조와 생성 주체**
+
+추적파일 3종을 열어 `Frame` 메타데이터를 제외한 실제 계층 꺾쇠 개수를 비교하면 다음과 같다.
+
+| 패킷 유형 | 실습 파일 예시 | 계층 꺾쇠 수 | 실제 캡슐화 구조 |
+| --- | --- | --- | --- |
+| HTTP (TCP 계열 서비스) | `http_google.pcapng` 4번 (`681B`) | 4개 | `Ethernet II(2)` → `IPv4(3)` → `TCP(4)` → `HTTP(7)` |
+| DNS (UDP 기반) | `udp_dnsrequest.pcapng` 1번 (`73B`) | 4개 | `Ethernet II(2)` → `IPv4(3)` → `UDP(4)` → `DNS(7)` |
+| TCP 자체 패킷 | `http_google.pcapng` 1번 (`SYN`, `66B`) | 3개 | `Ethernet II(2)` → `IPv4(3)` → `TCP(4)` |
+| ARP | `arp_resolution.pcapng` 1·2번 (`42B`/`46B`) | 2개 | `Ethernet II(2)` → `ARP(3)` (IP와 동급 3계층이므로 IP 헤더 없음) |
+
+- `arp_resolution.pcapng` 판별: 1번 패킷은 수신지 MAC이 `ff:ff:ff:ff:ff:ff`이므로 브로드캐스트, 2번 패킷은 특정 호스트 MAC(`00:16:ce:6e:8b:24`)이므로 유니캐스트이다.
+- 계층별 생성 주체와 장애 대응: 7~5계층 원본 데이터는 서비스 프로그램(크롬·Outlook Express·PuTTY 등), 4·3계층 헤더(TCP/UDP·IP)는 운영체제(OS), 2계층 헤더·트레일러(MAC·CRC)는 랜카드(LAN Card)가 생성한다. 장애 대응이나 주소 설정 변경 시 문제가 발생한 계층의 생성 주체를 정확히 찾아 조치해야 한다.
+
+##### **TCP · IPv4 · Ethernet 헤더 필드 매칭 (`http_google.pcapng` 4번 패킷)**
+
+4번 HTTP 패킷(`172.16.16.128:1606` → `74.125.95.104:80`, 총 681바이트)에서 확인한 각 계층 헤더 필드는 다음과 같다.
+
+- TCP 헤더(기본 20바이트, 옵션 포함 시 최대 60바이트):
+    - `Source Port: 1606`, `Destination Port: 80`
+    - `Sequence Number: 1 (relative)` / `raw: 2882491768`, `Acknowledgment Number: 1 (relative)` / `raw: 2775577374` (필드는 각각 1개이며 `raw`가 실제 전송값, `relative`는 Wireshark가 보기 쉽게 변환한 상대값)
+    - `Header Length: 20 bytes (5)`
+    - `Flags: 0x018 (PSH, ACK)` — 6개 플래그(`URG`, `ACK`, `PSH`, `RST`, `SYN`, `FIN`)로 TCP의 현재 작업 상태를 표시
+    - `Window: 4218`, `Checksum: 0xfc70 [unverified]`, `Urgent Pointer: 0` (옵션 없음)
+- IPv4 헤더(기본 20바이트, 옵션 포함 시 최대 60바이트):
+    - `Version: 4`, `Header Length: 20 bytes (5)`, `Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)`
+    - `Total Length: 667`, `Identification: 0x40f4 (16628)`, `Flags: 0x2 (Don't fragment)`, `Fragment Offset: 0`
+    - `Time to Live: 128`, `Protocol: TCP (6)`, `Header Checksum: 0x5df9 [validation disabled]`
+    - `Source Address: 172.16.16.128`, `Destination Address: 74.125.95.104`
+- Ethernet II 프레임(최소 64바이트 ~ 최대 1518바이트):
+    - `Destination: 00:05:5d:21:99:4c`, `Source: 00:21:6a:5b:7d:4a` (4·3계층과 달리 수신지 MAC이 송신지 MAC보다 앞에 위치), `Type: IPv4 (0x0800)`
+    - 프레임 시작을 알리는 `Preamble(8B)`과 말미 `FCS(4B)`는 Wireshark 기본 화면에서 생략된다.
 
 ### Wireshark `http_google` 실습
 
@@ -2166,9 +2239,7 @@ Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공�
 - 패킷 자세한 정보(Packet Detail): [ ] -> 메타 데이터: 속성 정보
     - `Frame` 줄: 패킷 안의 헤더가 아니라 Wireshark가 붙인 수집 정보(번호, 수집 시각, 길이, 인터페이스)이다.
     - 실제 헤더는 `Ethernet II`(2계층) → `Internet Protocol`(3계층) → `Transmission Control Protocol`(4계층) 3개이며, 데이터가 있으면 `HTTP` 등 상위 계층이 이어진다.
-    - `[ ]`로 감싼 항목: 패킷에 실제로 들어 있는 값이 아니라 Wireshark가 계산하거나 해석해 덧붙인 메타 데이터(속성 정보)이다. 
     - 프로토콜 설정 -> Assume packets have FCS -> According to heuristic
-    - 1계층이 나올 수 없으므로 7, 4, 3, 2계층만 확인할 수 있다.
     - TCP는 4계층에서 부터 시작하기 때문에 4 - 3 - 2 총 3개, HTTP는 꺽쇠가 4개가 나와야 한다.
         - TCP 계열의 서비스는 7계층. TCP자체는 4계층이다.
     - 용량이 작은 데이터는 flag에 push가 마크 되어 있다.
@@ -2176,7 +2247,7 @@ Wireshark는 패킷 분석기인 동시에 도청 원리로 동작하므로 공�
         - 단편화의 마지막 조각에 psh가 체크되어 있으므로 단편화 데이터 중 psh가 마킹된 데이터를 받으면 재조립하면 된다.
 - arp_resolution
     - 자세한 내용에 왜 꺽쇠가 2개밖에 없을까?<br>
-        arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ether / DNS → UDP →IP → Ethernet / ARP → ethernet
+        arp는 3계층 프로토콜이다. http나 dns는 7계층에서 시작하니까 HTTP → TCP → IP → ethernet / DNS → UDP →IP → Ethernet / ARP → ethernet
 
 ### 패킷 수집과 패킷 분석
 
