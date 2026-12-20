@@ -5,3 +5,6 @@ __pycache__/
 
 # Office 임시 잠금 파일 (워드/엑셀/파워포인트 열면 자동 생성)
 ~$*
+
+# PDF 변환본
+Courses/network_security.pdf
