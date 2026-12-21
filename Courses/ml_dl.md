@@ -2392,7 +2392,7 @@ sns.pairplot(data)
 
     $$z = \frac{x - \mu}{\sigma}$$
 
-    - x: 원래 데이터 값
+    - $x$: 원래 데이터 값
     - 𝜇: 평균값
     - 𝜎: 표준편차
 - 장점
@@ -2409,7 +2409,7 @@ sns.pairplot(data)
 
     $$x' = \frac{x - \min(x)}{\max(x) - \min(x)}$$
 
-    - $$ 원래 데이터 값
+    - $x$ 원래 데이터 값
     - min(𝑥) : 데이터의 최소값
     - max(𝑥) : 데이터의 최대값
 - 장점
