@@ -1,7 +1,6 @@
 # 애플리케이션 보안
 
 ## 목차
-
 - [애플리케이션 보안](#애플리케이션-보안)
   - [목차](#목차)
 - [⚙️ 환경 구성](#️-환경-구성)
@@ -256,12 +255,25 @@
     - [kali linux 실습](#kali-linux-실습)
       - [A2 \> Broken Authentication - Insecure Login Forms](#a2--broken-authentication---insecure-login-forms)
       - [burp 설정](#burp-설정)
-      - [bee-box에서 test 계정 생성](#bee-box에서-test-계정-생성)
-      - [test 계정으로 로그인](#test-계정으로-로그인)
+      - [bee-box에서 test 계정 생성 및 로그인](#bee-box에서-test-계정-생성-및-로그인)
       - [A2 \> session management - administrative portals](#a2--session-management---administrative-portals)
         - [high level](#high-level)
       - [A4 \> Insecure DOR (Order Tickets)](#a4--insecure-dor-order-tickets)
-      - [풀어볼 문제](#풀어볼-문제)
+        - [level: medium](#level-medium)
+      - [A4: Insecure DOR(Change Secret): IDOR](#a4-insecure-dorchange-secret-idor)
+        - [level: low](#level-low)
+      - [A2: Broken Authentication - Password Attacks](#a2-broken-authentication---password-attacks)
+        - [level: low](#level-low-1)
+        - [level: medium](#level-medium-1)
+        - [대응방안](#대응방안)
+      - [쇼핑몰 - 틀린 주민등록번호로 우회해서 회원가입하기](#쇼핑몰---틀린-주민등록번호로-우회해서-회원가입하기)
+        - [1) 응답 메시지 변조](#1-응답-메시지-변조)
+        - [2) 요청 메시지 변조](#2-요청-메시지-변조)
+- [💉 **XSS**](#-xss)
+  - [XSS](#xss)
+    - [Stored XSS](#stored-xss)
+    - [Reflected XSS](#reflected-xss)
+    - [대응방안](#대응방안-1)
 
 # ⚙️ 환경 구성
 
@@ -3882,11 +3894,9 @@ bee-box 로그인
 
 다시 새로고침하면 응답을 안 바꿔줬으니까 alert가 뜨지 않는다. 응답을 수정하는 것은 1회성이다.
 
-#### bee-box에서 test 계정 생성
+#### bee-box에서 test 계정 생성 및 로그인
 
 test / test
-
-#### test 계정으로 로그인
 
 #### A2 > session management - administrative portals
 
@@ -3901,20 +3911,229 @@ test / test
 
 #### A4 > Insecure DOR (Order Tickets)
 
-#### 풀어볼 문제
+##### level: medium
 
-1. Insecure DOR (Order Tickets) Medium 우회<br>
-    ![1797582597952](image/application_security/1797582597952.png)
-    - 37명이 37유로가 나오게 조작
-    ![1797582636174](image/application_security/1797582636174.png)
-    - 결과 확인
+![1797812978050](image/application_security/1797812978050.png)
+- 37명이 37유로가 나오게 조작
+    - 실제에서는 ticket_price를 모르더라도 정보 수집을 통해 테스트를 해볼 수 있다.
 
-2. 굿모닝Shop 회원가입 - 주민등록번호 우회
-![1797583374927](image/application_security/1797583374927.png)
-- joinSendit 주석
+결과 확인
+![1797582636174](image/application_security/1797582636174.png)
 
-![1797583604089](image/application_security/1797583604089.png)
-- onKeyup 삭제
+#### A4: Insecure DOR(Change Secret): IDOR
 
-![1797583679284](image/application_security/1797583679284.png)
-- 회원 가입
+비밀번호 힌트를 변경하는 기능이다.
+
+A1: SQL Injection(Login Form/User)에 들어가서 로그인을 하면 변경된 secret을 확인할 수 있다.
+
+##### level: low
+
+첫 번째 탭 > test 사용자의 권한으로 bee라고 하는 다른 사용자의 시크릿을 변경해라.
+
+![1797814629211](image/application_security/1797814629211.png)
+![1797814389232](image/application_security/1797814389232.png)
+
+→ 인가 미흡이다.
+
+#### A2: Broken Authentication - Password Attacks
+
+아이디는 알고 있는데 비밀번호는 모른다고 가정한다.
+
+##### level: low
+
+비밀번호 찾기를 자동화하는 도구가 Burp에 있다.
+
+![1797816170504](image/application_security/1797816170504.png)
+
+password에 비밀번호를 일일이 대입하기는 힘들다.
+
+Send to Repeater 클릭
+![1797816383658](image/application_security/1797816383658.png)
+
+Send to Intruder 클릭
+![1797816351217](image/application_security/1797816351217.png)
+
+비밀번호 abc 드래그 > Add 버튼 클릭
+![1797816429130](image/application_security/1797816429130.png)
+
+Payload type을 Brute forcer로 변경
+![1797816537333](image/application_security/1797816537333.png)
+- 주로 사용하는 것은 Brute forcer, Numbers
+
+Character set: bug / Min length: 3 / Max length: 3으로 설정
+![1797816662088](image/application_security/1797816662088.png)
+
+Start Attack 클릭
+![1797816701629](image/application_security/1797816701629.png)
+
+한 번에 비밀번호가 맞는지 알 수 있는 방법? <br>
+Length를 확인해야 한다.
+![1797816841163](image/application_security/1797816841163.png)
+
+##### level: medium
+
+![1797817038535](image/application_security/1797817038535.png)
+salt 값을 확인할 수 있다.
+
+Send to Repeater 클릭
+![1797817099606](image/application_security/1797817099606.png)
+- salt값이 잘못됐다는 에러 값을 받는다.
+
+##### 대응방안
+
+여러 번 틀렸을 때 계정을 잠금 처리를 해서 본인 인증으로 계정을 풀도록 해야 한다.
+
+#### 쇼핑몰 - 틀린 주민등록번호로 우회해서 회원가입하기
+
+공격자 계정: attacker (아이디, 이름)
+피해자 계정: victim (아이디, 이름)
+
+![1797818244428](image/application_security/1797818244428.png)
+Response in interception rules 체크하기
+
+##### 1) 응답 메시지 변조
+
+1. intercept on하기
+
+2. 응답 메시지 확인
+    ![1797819181097](image/application_security/1797819181097.png)
+
+3. 주민등록번호 확인하는 로직 삭제
+    ![1797819222422](image/application_security/1797819222422.png)
+
+4. intercept on 풀고 회원가입 하기
+    ![1797819334974](image/application_security/1797819334974.png)
+
+5. 가입 완료
+    ![1797819347784](image/application_security/1797819347784.png)
+
+##### 2) 요청 메시지 변조
+
+1. POST /gm/member_join_ok.php: 취약한 경로
+    ![1797819650345](image/application_security/1797819650345.png)
+    - 정상적인 주민등록번호 입력
+
+2. 주민번호 수정
+    ![1797819693566](image/application_security/1797819693566.png)
+
+3. intercept on 풀기
+    ![1797819719757](image/application_security/1797819719757.png)
+
+4. 수정한 주민등록 번호로 로그인 된 것 확인하기
+    ![1797819775306](image/application_security/1797819775306.png)
+
+5. 피해자가 1:1 문의 게시글 만들기
+    - 화면 제일 밑에 1:1 문의 있다.
+    ![1797820459078](image/application_security/1797820459078.png)
+    ![1797820495149](image/application_security/1797820495149.png)
+
+6. 시나리오: 공격자 계정으로 피해자(victim)이 작성한 1:1 문의 게시글 조회하기
+    - url 인코딩 된 것이 보이고, 커서를 올리면 디코딩 된 결과를 볼 수 있다.
+    - data 내용 복사해서 Decoder에 붙여 넣은 뒤 Smart decode를 클릭하면 디코딩 된 결과를 볼 수 있다.<br>
+        ![1797821151527](image/application_security/1797821151527.png)
+    - idx 값을 144로 수정하기<br>
+        ![1797821229691](image/application_security/1797821229691.png)
+    - Intercept on 풀기<br>
+        ![1797821260453](image/application_security/1797821260453.png)
+        - 조회할 수 있다.
+    - 게시글 수정하기<br>
+        ![1797821315292](image/application_security/1797821315292.png)
+    - 게시글 삭제하기<br>
+        ![1797821343887](image/application_security/1797821343887.png)
+
+7. 자유게시판: 피해자가 자유게시판에 글 작성하기
+    ![1797821511406](image/application_security/1797821511406.png)
+    - 비밀번호: 1234
+
+8. 작성한 글 조회 및 수정하기
+
+9. 공격자 계정으로 다른 사용자가 작성한 게시글 수정해보기
+    ![1797825606963](image/application_security/1797825606963.png)
+    - idx번호 수정
+
+10. 희생자가 작성한 글로 이동
+    ![1797825650953](image/application_security/1797825650953.png)
+    - 내용 수정
+
+# 💉 **XSS**
+
+## XSS
+
+- **클라이언트 스크립트를 이용**하여 사용자에게 특정 행위를 하도록 만드는 취약점
+- 대표적인 클라이언트 스크립트 언어 : JavaScript, VBScript…
+
+![1797812441426](image/application_security/1797812441426.png)
+
+![1797812447978](image/application_security/1797812447978.png)
+
+- **공격 유형**
+    - 세션 하이재킹 (세션 재사용 공격)
+    - 악성코드 배포
+    - 피싱 사이트 유도
+    - CSRF 공격과 연계하여 데이터 수정 등
+
+![1797812462912](image/application_security/1797812462912.png)
+
+### Stored XSS
+
+---
+
+- 악성 스크립트가 **서버에 저장**되어 여러 사용자에게 전파되는 XSS 공격
+- 작동 방식
+    - 공격자가 악성 스크립트를 서버에 저장
+    - 서버가 해당 스크립트를 포함한 콘텐츠를 사용자에게 전달
+    - 사용자의 브라우저에서 스크립트가 실행됨
+- 예시
+    - 공격자가 게시판에 악성 스크립트를 포함한 댓글 작성
+    - 다른 사용자가 댓글을 볼 때 스크립트가 실행되어 세션 쿠키 탈취
+
+```
+댓글 작성할 때 아래와 같은 스크립트로 작성
+<script>alert('XSS');</script>
+```
+
+### Reflected XSS
+
+---
+
+- 악성 스크립트가 즉시 반사되어 실행되는 XSS 공격
+- 작동 방식
+    - 공격자가 악성 URL을 생성
+    - 사용자가 해당 URL을 클릭
+    - 서버가 악성 스크립트를 포함한 응답을 즉시 반사
+    - 사용자의 브라우저에서 스크립트가 실행됨
+- 예시
+    - 공격자가 이메일에 악성 링크 삽입
+    - 사용자가 링크 클릭 시 악성 스크립트 실행
+
+```
+http://example.com/search?q=<script>alert('XSS');</script>
+```
+
+[PortSwigger XSS 치트시트](https://portswigger.net/web-security/cross-site-scripting/cheat-sheet)
+
+[OWASP XSS 필터 우회 치트시트](https://cheatsheetseries.owasp.org/cheatsheets/XSS_Filter_Evasion_Cheat_Sheet.html)
+
+[PortSwigger XSS 연구 자료](https://portswigger.net/research/cross-site-scripting-research)
+
+### 대응방안
+
+---
+
+- **입력 값 필터링 (Input Filtering):** 데이터가 서버로 들어올 때, 허용되지 않은 문자나 스크립트 태그를 사전에 차단
+- **출력 값 인코딩 (Output Encoding):** HTML 출력 시 특수 문자를 치환하여 브라우저가 이를 스크립트가 아닌 단순 문자로 인식
+- **보안 라이브러리 사용:** Anti-Samy, HTML Purifier와 같이 검증된 라이브러리를 사용하여 HTML 태그를 화이트리스트 방식으로 관리
+
+**주요 문자 변환 테이블**
+
+| **변환 대상 (Original)** | **변환 값 (HTML Entity)** | **설명** |
+| --- | --- | --- |
+| `<` | `&lt;` | 태그의 시작을 방지 (Less Than) |
+| `>` | `&gt;` | 태그의 끝을 방지 (Greater Than) |
+| `&` | `&amp;` | 엔티티 참조의 혼동 방지 |
+| `"` | `&quot;` | 속성값 구분자 무력화 (Double Quote) |
+| `'` | `&#x27;` 또는 `&apos;` | 속성값 구분자 무력화 (Single Quote) |
+| `/` | `&#x2F;` | 태그 닫기 방지 (Forward Slash) |
+| `(` | `&#40;` | 함수 호출 스크립트 방지 |
+| `)` | `&#41;` | 함수 호출 스크립트 방지 |
+| `#` | `&#35;` | 기타 인코딩 우회 방지 |
