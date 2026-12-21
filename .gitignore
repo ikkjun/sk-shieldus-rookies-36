@@ -7,8 +7,7 @@ __pycache__/
 ~$*
 
 # PDF 변환본
-Courses/network_security.pdf
-Courses/ml_dl.pdf
+Courses/*.pdf
 
 # 원본 슬라이드 (마크다운에서 미사용)
 Courses/image/network_security/network_security.pptx
