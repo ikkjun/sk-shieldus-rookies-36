@@ -4215,7 +4215,7 @@ Response in interception rules 체크하기
 
 test 계정에서 XSS Script 코드를 삽입한다.
 ![1797836861076](image/application_security/1797836861076.png)
-- <script>alert('XSS Hack');</script>
+- `<script>alert('XSS Hack');</script>`
 
 bee 계정에서 show all 하면 XSS Hack 알림창이 뜬다.
 ![1797836926790](image/application_security/1797836926790.png)
@@ -4255,9 +4255,9 @@ http://example.com/search?q=<script>alert('XSS');</script>
 
 [PortSwigger XSS 치트시트](https://portswigger.net/web-security/cross-site-scripting/cheat-sheet)
 - 개발자들은 사용자가 script를 쓸 필요 없기 때문에 막는다. 하지만 이미지의 경우 <img>태그를 사용한다.
-- <img src/onerror=alert(1)>
+- `<img src/onerror=alert(1)>`
     ![1797837860333](image/application_security/1797837860333.png)
-    - <img src=x/onerror=alert(11)>
+    - `<img src=x/onerror=alert(11)>`
     - 대응 방안: img 태그에는 src만 들어갈 수 있게 하고 onerror와 같은 이미지 태그는 들어가지 못하게 설정한다.
 
 [OWASP XSS 필터 우회 치트시트](https://cheatsheetseries.owasp.org/cheatsheets/XSS_Filter_Evasion_Cheat_Sheet.html)
