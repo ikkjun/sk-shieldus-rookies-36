@@ -1093,10 +1093,7 @@ A.
     - 왜도 < 0(음의 왜도): 데이터가 왼쪽으로 꼬리가 길게 늘어난다.
     - 왜도 = 0: 데이터가 대칭적이다(정규분포).
 - 왜도가 심하면 정규분포로 만들어주는 처리를 해야 한다.
-    <p align="left">
-        <img src="image/ml_dl/1794552865781.png">
-    </p>
-    <!-- ![1794552865781](image/ml_dl/1794552865781.png) -->
+   ![왜도첨도그래프](image/ml_dl/1794552865781.png)
 - 특징
     - 왜도를 통해 분포의 비대칭성을 파악
     - 양의 왜도: 평균 > 중앙값 > 최빈값
@@ -1111,7 +1108,7 @@ A.
 
     ![1794552843162](image/ml_dl/1794552843162.png)
 - 첨도가 크면 극단값(꼬리)이 많아 분석에 주의가 필요하다.
-- 첨도가 작으면 데이터가 편균 근처에 고르게 분포한다.
+- 첨도가 작으면 데이터가 평균 근처에 고르게 분포한다.
 
 #### 비교와 활용
 
@@ -3850,7 +3847,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\\%)$$
+    $$\displaystyle Accuracy = \frac{TP + TN}{TP + TN + FP + FN} \qquad \frac{30 + 50}{30 + 50 + 10 + 10} = 0.8(80\%)$$
 
     </div>
 
@@ -3863,7 +3860,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\\%)$$
+    $$\displaystyle Precision = \frac{TP}{TP + FP} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
 
     </div>
 
@@ -3875,7 +3872,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\\%)$$
+    $$\displaystyle Recall = \frac{TP}{TP + FN} \qquad \frac{30}{30 + 10} = 0.75(75\%)$$
 
     </div>
 
@@ -3888,7 +3885,7 @@ print(df_results)
 
     <div align="center">
 
-    $$\displaystyle F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\\%)$$
+    $$\displaystyle F1\text{-}Score = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall} \qquad 2 \times \frac{0.75 \times 0.75}{0.75 + 0.75} = 0.75(75\%)$$
 
     </div>
 
