@@ -217,8 +217,8 @@
         - [beebox 소스코드 점검](#beebox-소스코드-점검)
       - [**불필요한 메서드 허용**](#불필요한-메서드-허용)
       - [실습-1: 수동 실습: 취약점 탐색](#실습-1-수동-실습-취약점-탐색)
-          - [1-2 취약점을 이용한 공격](#1-2-취약점을-이용한-공격)
-        - [실습-2: 자동화 실습](#실습-2-자동화-실습)
+      - [실습-2: 자동화 실습](#실습-2-자동화-실습)
+    - [🐝 bee-box 실습](#-bee-box-실습)
       - [**백업 및 임시파일 존재**](#백업-및-임시파일-존재)
       - [**주석 내 중요정보 노출**](#주석-내-중요정보-노출)
       - [**에러 처리 미흡(에러 페이지내 서버 정보 노출 등)**](#에러-처리-미흡에러-페이지내-서버-정보-노출-등)
@@ -230,7 +230,8 @@
       - [**주석 내 중요정보 삭제**](#주석-내-중요정보-삭제)
       - [**에러 페이지 내 중요 정보 삭제 및 에러 발생시 사용자 지정 페이지로 리다이렉션**](#에러-페이지-내-중요-정보-삭제-및-에러-발생시-사용자-지정-페이지로-리다이렉션)
       - [**…**](#)
-        - [서버 설정 미흡 취약점 실습: 비박스 대상](#서버-설정-미흡-취약점-실습-비박스-대상)
+    - [🐝 bee-box 실습](#-bee-box-실습-1)
+      - [서버 설정 미흡 취약점 실습](#서버-설정-미흡-취약점-실습)
 - [🔐 **부적절한 인증 및 인가**](#-부적절한-인증-및-인가)
   - [**부적절한 인증 및 인가**](#부적절한-인증-및-인가)
     - [**인증(Authentication)과 인가(Authorization)란?**](#인증authentication과-인가authorization란)
@@ -239,11 +240,6 @@
     - [다양한 시나리오](#다양한-시나리오)
     - [대응 방안](#대응-방안-2)
     - [다양한 사례](#다양한-사례)
-    - [**인증(Authentication)과 인가(Authorization)란?**](#인증authentication과-인가authorization란-1)
-    - [**인증과 인가의 차이**](#인증과-인가의-차이-1)
-    - [**부적절한 인증 및 인가 취약점이란?**](#부적절한-인증-및-인가-취약점이란-1)
-    - [다양한 시나리오](#다양한-시나리오-1)
-    - [대응 방안](#대응-방안-3)
     - [kali linux 실습](#kali-linux-실습)
       - [A2 \> Broken Authentication - Insecure Login Forms](#a2--broken-authentication---insecure-login-forms)
       - [burp 설정](#burp-설정)
@@ -268,13 +264,13 @@
       - [level: medium](#level-medium-2)
   - [Reflected XSS](#reflected-xss)
   - [Win7 실습](#win7-실습)
-  - [🐝 bee-box 실습](#-bee-box-실습)
+  - [🐝 bee-box 실습](#-bee-box-실습-2)
     - [A3: Cross-Site Scripting - Reflected (GET)](#a3-cross-site-scripting---reflected-get)
       - [level: low](#level-low-3)
   - [대응방안](#대응방안-1)
 - [🗄️ SQL Injection](#️-sql-injection)
   - [SQL Injection 실행 순서 ★](#sql-injection-실행-순서-)
-  - [🐝 bee-box 실습](#-bee-box-실습-1)
+  - [🐝 bee-box 실습](#-bee-box-실습-3)
     - [A1 \> SQL Injection(GET/Sesrch)](#a1--sql-injectiongetsesrch)
       - [level: low](#level-low-4)
       - [level: high](#level-high)
@@ -282,8 +278,7 @@
       - [level: low](#level-low-5)
     - [A1 \> SQL Injection - Blind - Boolean-Based](#a1--sql-injection---blind---boolean-based)
       - [level: low](#level-low-6)
-        - [`sqlmap`을 이용한 SQL Injection](#sqlmap을-이용한-sql-injection)
-        - [포트폴리오 준비](#포트폴리오-준비)
+    - [`sqlmap`을 이용한 SQL Injection](#sqlmap을-이용한-sql-injection)
     - [A2 \> SQL Injection - Blind - Time-Based](#a2--sql-injection---blind---time-based)
       - [level: low](#level-low-7)
   - [굿모닝샵 실습](#굿모닝샵-실습)
@@ -292,7 +287,7 @@
   - [Prepared Statement (SQL 바인딩)](#prepared-statement-sql-바인딩)
   - [화이트리스트 기반 쿼리 구조 통제](#화이트리스트-기반-쿼리-구조-통제)
 - [📤 **파일 업로드**](#-파일-업로드)
-  - [🐝 bee-box 실습](#-bee-box-실습-2)
+  - [🐝 bee-box 실습](#-bee-box-실습-4)
     - [Other bugs... \> Unrestricted File Upload](#other-bugs--unrestricted-file-upload)
       - [level: low](#level-low-8)
       - [level: medium](#level-medium-3)
@@ -301,19 +296,19 @@
   - [**데이터 탈취 실습**](#데이터-탈취-실습)
   - [**공격 유형**](#공격-유형)
   - [**파일 업로드 취약점이 발생할 수 있는 조건**](#파일-업로드-취약점이-발생할-수-있는-조건)
-  - [**대응 방안**](#대응-방안-4)
+  - [**대응 방안**](#대응-방안-3)
 - [📥 **파일 다운로드 \& 경로 조작**](#-파일-다운로드--경로-조작)
   - [**공격 방식**](#공격-방식)
     - [**상대 경로 조작**](#상대-경로-조작)
     - [**절대 경로 조작**](#절대-경로-조작)
     - [**파일 이름 + 경로 분리 구조 악용**](#파일-이름--경로-분리-구조-악용)
-  - [🐝 bee-box 실습](#-bee-box-실습-3)
+  - [🐝 bee-box 실습](#-bee-box-실습-5)
     - [A7 \> Directory Traversal - Files](#a7--directory-traversal---files)
       - [level: low](#level-low-9)
       - [level: medium](#level-medium-4)
       - [level: high](#level-high-2)
   - [**공격 결과**](#공격-결과)
-  - [**대응 방안**](#대응-방안-5)
+  - [**대응 방안**](#대응-방안-4)
 - [Burp 추가 기능](#burp-추가-기능)
   - [필요하지 않은 요청 걸러내기](#필요하지-않은-요청-걸러내기)
   - [https 인증서 설치하기](#https-인증서-설치하기)
@@ -944,7 +939,7 @@
     - 확보한 이메일 패턴을 활용한 피싱 시나리오도 함께 검토 가능 (사회공학 점검이 계약 범위에 포함된 경우)
     - → 이 보고서가 다음 단계(취약점 스캐닝·수동 점검)의 입력값으로 전달됨
 
-💡 OSINT 보고서에는 각 정보의 **출처와 수집 일시**를 함께 기록 - 공개 정보는 계속 바뀌기 때문에, 언제 어디서 확인한 정보인지가 남아 있어야 나중에 검증할 수 있음
+> 💡 OSINT 보고서에는 각 정보의 **출처와 수집 일시**를 함께 기록 - 공개 정보는 계속 바뀌기 때문에, 언제 어디서 확인한 정보인지가 남아 있어야 나중에 검증할 수 있음
 
 ## **5. 서브도메인 정보 수집**
 
@@ -1140,7 +1135,7 @@ GOOGLE LLC (조직)
 - 서버가 종료됐거나 변경된 페이지도 확인 가능 - 삭제된 관리자 페이지·내부 문서 흔적 추적에 유용
 - 도메인 등록 이전 기록도 확인 가능 (예: 이전 운영자 추적)
 - www.naver.com 검색
-- **Q.** 보안 관점에서 옛날 사이트를 왜 들어갈까?
+- **Q.** 보안 관점에서 옛날 사이트를 왜 들어갈까?<br>
   **A.** 개인정보보호법 때문에 그렇다. 법이 없었어서 경품에 당첨되면 당첨된 사람의 이름, 주소, 전화가 마스킹 처리되지 않고 그냥 올라왔다. 
 
 ### Wappalyzer – 웹 기술 스택 식별
@@ -1218,7 +1213,7 @@ GOOGLE LLC (조직)
 ## 정리
 
 - 정보와 인텔리전스
-- OSINT 프로세스(체계회는 아니다.)
+- OSINT 프로세스(체계화된 것은 아니다.)
 - 서브 도메인 정보 수집
     - 이유? 관리하지 않는 서브 도메인을 통해 공격을 할 수 있기 때문이다.
 - 서브 도메인 주소를 수집할 수 있는 도구들: Subfinder, Amass, Netcraft
@@ -1896,7 +1891,7 @@ Kali Linux에서 대상 시스템인 Metasploitable의 FTP 서비스(TCP 21번 �
 
 **④ 백도어 포트를 통한 TCP 연결 수립**
 
-Kali Linux와 대상 시스템의 TCP 6200번 포트 사이에 새로운 TCP 연결이 수립된다. 이처럼 대상 시스템이 특정 포트를 열고 외부의 연결을 대기하는 방식을 **바인드 셸(Bind Shell)**이라고 한다.
+Kali Linux와 대상 시스템의 TCP 6200번 포트 사이에 새로운 TCP 연결이 수립된다. 이처럼 대상 시스템이 특정 포트를 열고 외부의 연결을 대기하는 방식을 **바인드 셸(Bind Shell)** 이라고 한다.
 - bind shell: 공격자가 피해자에게 연결하는 것이다.
     - 실제는 방화벽이 있기 때문에 공격자가 침투해서 피해자에게 접근하는 것은 어렵다.
 - reverse shell: 피해자가 공격자에게 연결을 시도하게 끔 하는 것이다.
@@ -1942,6 +1937,7 @@ Telnet을 이용하여 대상 시스템의 FTP 서비스(TCP 21번 포트)에 �
 telnet 192.168.189.129 6200
 ```
 ![1797474145880](image/application_security/1797474145880.png)
+
 FTP 로그인 요청 이후 대상 시스템의 TCP 6200번 포트에 대한 연결 상태를 확인한 결과, `Connected to 192.168.189.128.` 메시지가 출력되었다.
 
 앞서 `Connection refused`가 발생했던 포트에 정상적으로 TCP 연결이 수립된 것을 통해 백도어가 활성화된 정황을 확인할 수 있다.
@@ -2023,7 +2019,7 @@ sudo python -m http.server
 
 ##### 추가 MSF콘솔 오픈
 
-터미널 탭을 추가하여 MSF콘솔을  오픈하고 익스플로잇을 실행합니다
+터미널 탭을 추가하여 MSF콘솔을  오픈하고 익스플로잇을 실행합니다.
 
 **별도의 MSFConsole을 실행하는 이유**
 
@@ -2225,7 +2221,7 @@ ls -al /usr/share/nmap/scripts | grep ftp
 **2) broadcast**
 
 - `broadcast-dhcp-discover`, `broadcast-nbstat` 등
-- 브로드캐스트 결과가 호스트 탐지로 자동 이어지지 않는 경우, `newtargets` 인자를 추가로 지정하면 발견된 호스트를 스캔 대상에 자동으로 추가 가능
+- 브로드캐스트 결과가 호스트 탐지로 자동으로 이어지지 않는 경우, `newtargets` 인자를 추가로 지정하면 발견된 호스트를 스캔 대상에 자동으로 추가 가능
 
 **3) brute**
 
@@ -2616,9 +2612,7 @@ meterpreter 세션 열림 → Kali가 피해자 조종 (sysinfo 등)
 
 ### **Intercept**
 
-- 브라우저와 웹 서버 간 전달되는
-    
-    **모든 요청·응답을 가로채기**
+- 브라우저와 웹 서버 간 전달되는 **모든 요청·응답을 가로채기**
     
 - 요청을
     - 확인
@@ -2627,9 +2621,7 @@ meterpreter 세션 열림 → Kali가 피해자 조종 (sysinfo 등)
 
 ### **HTTP History**
 
-- 프록시를 통과한
-    
-    **모든 HTTP 메시지의 전체 기록**
+- 프록시를 통과한 **모든 HTTP 메시지의 전체 기록**
     
 - 이후 분석 및 재현에 사용
 
@@ -3140,7 +3132,7 @@ Set-Cookie: session_id=abc123          ← 헤더
 - 위에 표시는 웹 서버에서 /dav/라는 디렉터리 경로가 발견되었다는 의미이다.
 - dav라는 의심되는 경로가 존재한다. WebDAV 기능을 한다. WebDAV는 파일을 업로드, 수정, 삭제를 하는 기능을 지원한다.
 
-메타를 기준으로 WORDLIST_FILES가 있는지 검색해서 페이지가 존재하는지 확인한다.
+metasploitable을 기준으로 WORDLIST_FILES가 있는지 검색해서 페이지가 존재하는지 확인한다.
 - 403: 페이지가 존재하는데 권한이 없다.
 - 404: 페이지가 존재하지 않는다.
     ```bash
@@ -3198,7 +3190,7 @@ Set-Cookie: session_id=abc123          ← 헤더
 ![1797561565555](image/application_security/1797561565555.png)
 - `http://192.168.189.129/dav/` 접속
 
-###### 1-2 취약점을 이용한 공격
+**1-2 취약점을 이용한 공격**
 
 **1-2-1 Burp Suite Repeater를 이용한 HTTP 요청 변경**
 
@@ -3231,7 +3223,7 @@ GET 메서드는 서버의 리소스를 조회하기 위해 사용하며, PUT �
 
 PUT 메서드에 의해서 파일이 생성 되었는지 확인 한다.
 
-아래와 같이 정상적으로 파일이 생성 된 것을 확인 할 수 있다.
+아래와 같이 정상적으로 파일이 생성된 것을 확인 할 수 있다.
 
 ![1797566851563](image/application_security/1797566851563.png)
 - /dav/a.txt에 파일 생성 확인
@@ -3297,7 +3289,7 @@ Burp Suite의 Repeater를 통해 PHP 기반의 웹셸(Web Shell) 코드가 포�
     - `cmd`에 넣은 명령어가 **대상 서버에서 실행**되고, 결과가 브라우저에 출력된다.
     - `id`, `ls`, `cat /etc/passwd` 등으로 서버 내부 정보를 확인할 수 있다.
 
-##### 실습-2: 자동화 실습
+#### 실습-2: 자동화 실습
 
 실습-1에서 진행 했던 내용을 MSF에서 자동화로 진행한다. 
 
@@ -3379,7 +3371,7 @@ show options
 **Reverse Shell Payload**는 대상 시스템에서 실행되면 외부 시스템으로 먼저 네트워크 연결을 요청하여 원격으로 명령을 수행할 수 있도록 하는 코드이다.
 
 
-현재 MSF콘솔이 실행 중인 터미널을 유지 한 상태로 새로운 터미널을 추가 오픈 한다. 첫 번째 Tab의 제목을 MSF console로 수정하여 구분 할 수 있게 한다. 
+현재 MSF콘솔이 실행 중인 터미널을 유지한 상태로 새로운 터미널을 추가로 연다. 첫 번째 Tab의 제목을 MSF console로 수정하여 구분할 수 있게 한다. 
 
 새로운 탭에서 실행: file → New Tab
 
@@ -3453,7 +3445,7 @@ exploit
 
 실행 중인 터미널에서 새로운 탭을 오픈 한 후 MSF 콘솔을 실행 한다.
 
-(현재 총 3개의 터미널이 TAP이 오픈 되어 있음)
+(현재 총 3개의 터미널 TAP이 오픈되어 있음)
 
 ```bash
 sudo msfconsole -q
@@ -3528,8 +3520,9 @@ exploit
 - 핸들러가 없으면 대상이 접속하려 해도 받는 곳이 없어서 연결이 그냥 끊긴다 (connection refused).
 
 
-#### **백업 및 임시파일 존재**
+### 🐝 bee-box 실습
 
+#### **백업 및 임시파일 존재**
 > A5: Old, Backup & Unreferenced Files
 
 - 레벨이 low 단계인 것 확인
@@ -3570,7 +3563,9 @@ html 페이지 > 우클릭 > View Page Source
 
 #### **…**
 
-##### 서버 설정 미흡 취약점 실습: 비박스 대상
+### 🐝 bee-box 실습
+
+#### 서버 설정 미흡 취약점 실습
 
 1. 비박스 서버 대상으로 디렉터리 스캔
     - dirb 이용<br>
@@ -3753,167 +3748,14 @@ if ( !sessionID.equals(userID) ) {
 
 ![1797576122783](image/application_security/1797576122783.png)
 
-![1797576127815](image/application_security/1797576127815.png)
-
-### **인증(Authentication)과 인가(Authorization)란?**
-
----
-
-- **Authentication은 ‘인증’**, **Authorization은 ‘인가’**를 의미
-- 두 용어는 비슷하게 사용되지만, **보안에서는 서로 다른 단계의 개념**
-- 인증과 인가는 **중요한 정보가 잘못된 사람에게 넘어가지 않도록 하기 위한 핵심 보안 요소**
-
-### **인증과 인가의 차이**
-
----
-
-**인증(Authentication)**
-
-- **'너가 누구인지 확인하는 과정'**
-- 예시
-    - 사원증(출입카드)으로 **본인 확인**
-    - 사내 시스템(그룹웨어, VPN) 로그인
-- "이 사람이 진짜 우리 회사 직원이 맞나?'
-
-**인가(Authorization)**
-
-- **'너가 무엇을 할 수 있는지 정하는 과정'**
-- 예시
-    - 일반 사원 → 본인 인사 정보 **조회만 가능**
-    - 팀장 → 팀원 평가 **작성·제출 가능**
-    - 인사팀 → 전 직원 급여 **입력·수정 가능**
-    - 시스템 관리자 → 전체 시스템 권한 관리 가능
-- "이 직원이 **이 기능을 써도 되는 권한이 있나?**"
-
-- **인증**: 사옥 정문에서 사원증 태그
-- **인가**:
-    - 서버실 출입 가능? X
-    - 사무실 출입 가능? O
-    - 타 부서 급여 정보 조회 가능? X
-
-| 구분 | 인증(Authentication) | 인가(Authorization) |
-| --- | --- | --- |
-| 의미 | 누구인지 확인 | 무엇을 할 수 있는지 결정 |
-| 목적 | 사용자 식별 | 권한 통제 |
-| 시점 | 가장 먼저 수행 | 인증 이후 수행 |
-| 기준 | 비밀번호, OTP, 생체정보 등 | 역할·권한 정책 |
-| 예시(학교) | 사원증으로 신원 확인 | 사원/팀장/인사팀/관리자별 기능 제한 |
-
-### **부적절한 인증 및 인가 취약점이란?**
-
----
-
-- 인증은 했지만 **권한 검증이 안 되는 경우**
-- 아예 인증 절차 없이 **중요 기능 접근이 가능한 경우**
-- 인증·인가가 있어도 **중간 단계 검증이 누락된 경우**
-
-**예시**
-
-- 학생이 다른 학생의 성적을 조회·수정 - 자기 권한을 넘어선 행동으로 인가 문제
-- 로그인 없이 성적 입력 페이지 접근 가능 - 아예 로그인(신원 확인) 절차가 없으므로 인증 문제
-- 일반 학생이 관리자 메뉴 접근 가능 - 로그인은 했지만 관리자 권한이 없는 사용자가 관리자 기능 접근 가능하므로 인가 문제
-- 출결 처리 과정을 건너뛰고 결과만 변경 가능 - 인가? 인증?
-    - 로그인은 했는가?
-    - 누가 변경했는가? (학생 / 교사 / 외부인)
-    - 원래 이 기능을 쓸 수 있는 권한이 있는가?
-
-- 일반 사원이 다른 팀원의 인사평가 점수를 조회·수정 → 자기 권한을 넘어선 행동으로 인가 문제
-- 로그인 없이 급여 입력 페이지 접근 가능 → 아예 로그인(신원 확인) 절차가 없으므로 인증 문제
-- 일반 사원이 관리자 메뉴(사내 시스템 설정) 접근 가능 → 로그인은 했지만 관리자 권한이 없는 사용자가 관리자 기능에 접근 가능하므로 인가 문제
-- 결재 승인 과정을 건너뛰고 결과(승인 상태)만 변경 가능 → 인가? 인증?
-    - 로그인은 했는가?
-    - 누가 변경했는가? (일반 사원 / 팀장 / 결재권자 / 외부인)
-    - 원래 이 기능(결재 승인 처리)을 쓸 수 있는 권한이 있는가?
-
-### 다양한 시나리오
-
----
-
-1. 다른 사용자 게시물 수정 및 삭제 여부
-    - 다른 사용자의 게시물을 수정하거나 삭제할 수 있는지 여부.
-    - 해당 페이지에 개인정보가 포함되어 있는지 여부.
-2. 다른 사용자 개인정보 수정 페이지 접근 가능 여부
-    - 다른 사용자의 개인정보 수정 페이지에 접근할 수 있는지 여부.
-    - 이력서 서비스, Q&A 상담글, 1:1 문의 게시물 등도 동일한 프로세스.
-3. 비밀글 접근 가능 여부
-    - 비밀글(상담글 등)에 접근할 수 있는지 여부.
-    - 사용자가 비밀글을 체크한 이유를 고려한 접근 가능성.
-4. 상품 결제 금액 조작 여부
-    - 상품 결제 금액, 할인율, 쿠폰, 카드 할인율, 배송비 등을 조작할 수 있는지 여부.
-    - 금액 조작뿐만 아니라 배송 프로세스까지의 관리적인 문제 도출 가능성.
-5. 쿠키 세션 정보를 이용한 권한 상승 여부
-    - 쿠키 세션 정보를 이용해 권한 상승이 가능한지 여부.
-    - 획득한 세션 정보로 접근할 수 없던 관리자 페이지에 접근 가능 여부.
-    - 회원 관리, 게시판 관리 등 다양한 접근 시나리오 구상 가능성.
-6. 공인인증서 우회를 통한 권한 획득 여부
-    - 공인인증서 로그인 과정에서 타인의 정보를 이용해 권한 우회가 가능한지 여부.
-7. 다른 사용자의 온라인 증명서 발급 가능 여부
-    - 발급 페이지 솔루션의 인증 처리를 우회하여 다른 사용자의 개인정보가 포함된 증명서 발급 가능 여부.
-8. 유료 콘텐츠 접근 가능 여부
-    - 유료 서비스를 신청한 사용자에 대한 체크 권한을 우회하여 유료 콘텐츠에 마음대로 접근 및 다운로드 가능한지 여부.
-9. 회원 가입 과정에서 자바스크립트 우회
-
-### 대응 방안
-
----
-
-- 접근제어가 필요한 중요한 페이지는 세션을 통한 인증 등 통제수단 구현 필요
-- 페이지별 권한을 지정하여 접근제어가 모든 페이지에서 권한 체크가 이뤄지도록 구현 필요
-- 결제 상품과 금액에 대한 서버 측에서 무결성 검증 필요
-- 클라이언트 측에서 검증하는 경우 동일한 역할을 하는 검증 로직이 서버 측에서도 필요
-
-```jsp
-// JSP
-String userID = request.getParameter("userid"); 
-HttpSession session = request.getSession(true); 
-String sessionID = session.getAttribute("userID");
- 
-// 사용자 검증 : 세션 정보와 사용자ID 파라미터 값 비교
-if ( !sessionID.equals(userID) ) { 
-      ... 
-      //  인증  실패
-} 
-```
-
 ### kali linux 실습
 
 bee-box 로그인
 
 #### A2 > Broken Authentication - Insecure Login Forms
 
+로그인에 성공하면 된다.
 ![1797577103965](image/application_security/1797577103965.png)
-
-2. 로그인에 성공하면 된다.
-
-0b
-1a
-2s
-3h
-4
-5u
-6p
-7d
-8a
-9t
-10e
-11
-12k
-13i
-14l
-15l
-16e
-17d
-18
-19m
-20y
-21
-22s
-23h
-24e
-25l
-26l
-27s
-28!
 
 #### burp 설정
 
@@ -3954,6 +3796,10 @@ test / test
 - private window에서 관리자 계정으로 로그인하면 문제가 풀린다.
 
 #### A4 > Insecure DOR (Order Tickets)
+
+Insecure Direct Object Reference
+- 안전하지 않은 직접 객체 참조
+- 요청에 들어 있는 id 같은 값만 바꿔서 남의 데이터에 접근할 수 있는 취약점
 
 ##### level: medium
 
@@ -4296,9 +4142,7 @@ http://example.com/search?q=<script>alert('XSS');</script>
 
 ## Win7 실습
 
-
-
-1. Win7 import하기
+1. Win7 import하기<br>
     ![1797838198578](image/application_security/1797838198578.png)
 
 2. Memory 2GB, Processors: 2로 설정
@@ -4326,7 +4170,7 @@ http://example.com/search?q=<script>alert('XSS');</script>
 9. 스크립트가 어디에서 확인되는지 확인하기
     ![1797839852560](image/application_security/1797839852560.png)
     - 자유게시판 목록에 들어가면 title과 name과 관련된 스크립트가 실행된다.
-    - 자유게시판 상세 페이지에서는 title, name, content이 실행된다.
+    - 자유게시판 상세 페이지에서는 title, name, content가 실행된다.
 
 10. `sudo apt install beef-xss -y` 실행
 
@@ -4426,7 +4270,7 @@ http://example.com/search?q=<script>alert('XSS');</script>
 `<script>alert(1)</script>` 입력
 ![1797903750741](image/application_security/1797903750741.png)
 
-삽입된 스크립트가 응답으로 바로 온다. Reflect를 사용할 때 Repeater가 유용한다. 원래는 파라미터의 값에 인코딩을 해서 넣어주지만 문자로 넣어도 브라우저의 성능이 좋아져서 정상 작동한다.
+삽입된 스크립트가 응답으로 바로 온다. Reflect를 사용할 때 Repeater가 유용하다. 원래는 파라미터의 값에 인코딩을 해서 넣어주지만 문자로 넣어도 브라우저의 성능이 좋아져서 정상 작동한다.
 
 ![1797903872132](image/application_security/1797903872132.png)
 HTML Entity로 한 번 치환해서 온다.
@@ -4548,13 +4392,12 @@ SQL Injection할 때 싱글 쿼터(')를 자주 사용한다.
         - 데이터베이스 확인: `database()`
 5. mysql database 정보 확인하기
     - `show databases`를 통해 데이터베이스로 무엇이 있는지 확인한다.
-    - mysql database를 쓰면 무조건 information_schema가 있다. mysql database에 대한 메타 데이터가 있다. mysql database가 가지고 있는 데이터베이스 이름, 테이블 이름, 컬럼 이름을 가지고 있다.
+    - mysql database를 쓰면 무조건 information_schema가 있다. information_schema에는 mysql database에 대한 메타 데이터가 있다. 그리고 mysql database가 가지고 있는 데이터베이스 이름, 테이블 이름, 컬럼 이름을 가지고 있다.
     ![2026-12-26_113153](image/application_security/2026-12-26_113153.png)<br>
 
-    - information_schemas에 tables라는 테이블이 있다.
+    - information_schema 데이터베이스에 tables 테이블이 존재한다.<br>
     ![2026-12-26_113532](image/application_security/2026-12-26_113532.png)
     
-    - information_schema 데이터베이스에 tables 테이블이 존재한다.
     - TABLES 테이블에 TABLE_SCHEMA와 TABLE_NAME 컬럼이 존재한다.
     ![2026-12-26_114144](image/application_security/2026-12-26_114144.png)
 
@@ -4631,18 +4474,21 @@ SQL Injection할 때 싱글 쿼터(')를 자주 사용한다.
         ```sql
         http://192.168.189.130/bWAPP/sqli_2.php?movie=0%20union%20select%201,2,3,4,5,6,7%23&action=go
         ```
-        ![1797922089095](image/application_security/1797922089095.png)
+        ![2026-12-27_233735](image/application_security/2026-12-27_233735.png)
     - 테이블 정보 확인하는 방법
-        ```sql
+        ![2026-12-27_234237](image/application_security/2026-12-27_234237.png)
+        ```
         192.168.189.130/bWAPP/sqli_2.php?movie=0 UNION SELECT 1,TABLE_SCHEMA,TABLE_NAME,4,5,6,7 FROM information_schema.TABLES WHERE TABLE_SCHEMA='bWAPP' LIMIT 2,1 %23&action=go
         ```
     - 컬럼 정보 확인하는 방법
-        ```sql
-        192.168.189.130/bWAPP/sqli_2.php?movie=0 UNION SELECT 1,TABLE_SCHEMA,TABLE_NAME,4,5,6,7 FROM information_schema.TABLES WHERE TABLE_SCHEMA='bWAPP' LIMIT 1,1 %23&action=go
+        ![2026-12-27_234554](image/application_security/2026-12-27_234554.png)
+        ```
+        192.168.189.130/bWAPP/sqli_2.php?movie=0%20UNION%20SELECT%201,TABLE_SCHEMA,COLUMN_NAME,4,5,6,7%20FROM%20information_schema.COLUMNS%20WHERE%20TABLE_SCHEMA=%27bWAPP%27%20LIMIT%203,1%20%23&action=go
         ```
     - user 정보 확인하기
-        ```sql
-        192.168.189.130/bWAPP/sqli_2.php?movie=0 UNION SELECT 1,login,password,4,admin,6,7 FROM bWAPP.users LIMIT 2,1 %23&action=go
+        ![2026-12-27_234709](image/application_security/2026-12-27_234709.png)
+        ```
+        192.168.189.130/bWAPP/sqli_2.php?movie=0 UNION SELECT 1,login,password,4,admin,6,7 FROM bWAPP.users LIMIT 3,1 %23&action=go
         ```
 
 ### A1 > SQL Injection - Blind - Boolean-Based
@@ -4708,7 +4554,7 @@ SQL Injection할 때 싱글 쿼터(')를 자주 사용한다.
         - [ASCII Table](https://www.ascii-code.com/)
         - 자동화 도구: `sqlmap`, python
 
-##### `sqlmap`을 이용한 SQL Injection
+### `sqlmap`을 이용한 SQL Injection
 
 1. sqlmap 접속: `sudo sqlmap -h` 
     - 더 자세한 내용: `sudo sqlmap -hh`
@@ -4739,10 +4585,12 @@ sudo sqlmap -h
     users 테이블의 컬럼 출력하기.<br>
     ![1797927217842](image/application_security/1797927217842.png)
     ![1797927247888](image/application_security/1797927247888.png)
+    - --columns: "이 테이블에 id, login, password, email … 이런 칸들이 있구나" (구조 파악)
 
     덤프 떠보기
     ![1797927284324](image/application_security/1797927284324.png)
     ![1797927340287](image/application_security/1797927340287.png)
+    - --dump: "그 칸에 실제로 들어 있는 값(계정, 비밀번호 해시 등)을 다 뽑아라" (데이터 탈취)
 
     어떤 sql 구문으로 공격하는지 알 수 있다.
     ![1797927565504](image/application_security/1797927565504.png)
@@ -4751,7 +4599,7 @@ sudo sqlmap -h
     - 함수에 NULL을 넣으면 결과도 NULL이 나오는 규칙을 이용해, 해당 함수가 존재하면 조건이 항상 참(true)이 되도록 만든 테스트 구문이다.
     - 함수가 없으면 SQL 에러가 발생해 응답이 달라지므로, 이 차이로 sqlmap이 백엔드 DBMS 종류를 자동으로 판별(fingerprinting)한다.
 
-##### 포트폴리오 준비
+**포트폴리오 준비**
 
 1. Union 기법 
 2. Blind 기법
@@ -4781,12 +4629,13 @@ sudo sqlmap -h
        ```sql
        TEST' OR length(database())=5 AND sleep(1)#
        ```
-       - 응답이 오래 걸린다.
+       - 참 구문인 경우 응답이 오래 걸린다.
        - 취약점이 발생한 경로는 sqli_15.php이며, 취약한 파라미터는 title이다.
     - 거짓 구문
        ```sql
        SELECT * FROM movies WHERE title = 'test' or 1=2 and sleep(2)# %';
        ```
+        - 거짓 구문인 경우 응답이 짧게 걸린다.
 
 ## 굿모닝샵 실습
 
@@ -5031,36 +4880,39 @@ https://github.com/tennc/webshell
 
 - 파일 다운로드 기능에서 사용자가 지정한 경로 또는 파일명 파라미터에 대한 검증이 미흡하여, 서버가 **허용한 범위를 벗어난 내부 파일에 접근 및 탈취**할 수 있는 취약점
 - 주로 URL 파라미터를 통해 파일 경로 또는 파일명을 직접 지정하는 기능에서 발생
-- 이때 상위 디렉터리로 이동해 인가되지 않은 경로에 접근하는 기법을 **경로 조작(Path Traversal / Directory Traversal)**이라 하며, 공격자는 `../`, `..\`, `/` 등을 이용해 지정된 다운로드 경로를 벗어나 접근을 시도함
+- 이때 상위 디렉터리로 이동해 인가되지 않은 경로에 접근하는 기법을 **경로 조작(Path Traversal / Directory Traversal)** 이라 하며, 공격자는 `../`, `..\`, `/` 등을 이용해 지정된 다운로드 경로를 벗어나 접근을 시도함
 
 ![1797985981432](image/application_security/1797985981432.png)
 
 ## **공격 방식**
 
 ### **상대 경로 조작**
-    - `../`, `..\` 등을 사용해 상위 디렉터리로 이동하며, 다운로드 대상 디렉터리를 벗어나 서버 내 임의의 파일에 접근함
-    
-    ```
-    download.php?file=../../../../etc/passwd
-    ```
+
+- `../`, `..\` 등을 사용해 상위 디렉터리로 이동하며, 다운로드 대상 디렉터리를 벗어나 서버 내 임의의 파일에 접근함
+
+```
+download.php?file=../../../../etc/passwd
+```
     
 ### **절대 경로 조작**
-    - 파라미터에 내부 파일의 절대경로를 직접 삽입 (`/etc/passwd` 등).
-    
-    ```
-    download.php?file=/etc/passwd
-    ```
+
+- 파라미터에 내부 파일의 절대경로를 직접 삽입 (`/etc/passwd` 등).
+
+```
+download.php?file=/etc/passwd
+```
     
 ### **파일 이름 + 경로 분리 구조 악용**
-    - 경로와 파일 이름이 분리되어 전달되는 경우, 각각 독립적으로 조작 가능성이 존재
-    
-    ```
-    download.php?file_path=upload&file_name=../../../config.php
-    ```
+
+- 경로와 파일 이름이 분리되어 전달되는 경우, 각각 독립적으로 조작 가능성이 존재
+
+```
+download.php?file_path=upload&file_name=../../../config.php
+```
 
 ## 🐝 bee-box 실습
 
-- ../ 여러 번 입력하면 root directory로 이동한다.
+- ../ 여러 번 입력하면 root directory로 이동한다.<br>
     ![1797992058836](image/application_security/1797992058836.png)
 
 ### A7 > Directory Traversal - Files
