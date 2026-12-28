@@ -36,16 +36,16 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ## AWS 개요
 
-- AWS(Amazon Web Service)
-    - Amazon에서 제공하는 클라우드 컴퓨팅 서비스
+- AWS는 Amazon Web Service사가 제공하는 클라우드 플랫폼이다.
+- 애플리케이션을 구축하고 운영하는 환경을 **인프라스트럭처**(infrastructure)라고 부른다. AWS는 이러한 인프라스트럭처를 구축하는 다양한 **AWS서비스**(기능 그룹)를 제공한다.
 
 ![1798432616252](image/cloud_security/1798432616252.png)
 
-- 클라우드 컴퓨팅 서비스
-    - Internet
-    - IT 리소스
-    - On-demand
-    - 종량 요금제
+- 클라우드 컴퓨팅 서비스 ★
+    - **인터넷 기반의 IT 리소스** 접근
+    - 다양한 **하드웨어 및 소프트웨어 리소스** 제공
+    - **온디맨드(On-Demand) 방식**의 신속한 리소스 배포
+    - 사용량 기반의 **종량 요금제(Pay-as-you-go)**
 
 > ※ 용어: 온프레미스<br>
 > - 서버 같은 장비를 회사가 직접 사서 회사 안(자체 전산실이나 데이터센터)에 두고 운영하는 방식<br>
@@ -54,14 +54,31 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ## 클라우드
 
+**클라우드**(cloud; **클라우드 컴퓨팅**)는 인터넷 등 네트워크를 통해 서버, 스토리지, 네트워크와 같은 컴퓨터 리소스를 서비스로 제공하는 비즈니스를 말한다.
+
 ### AWS vs On-premise
 
-- 소유(온프레미스)
+| 구분 | 온프레미스 | 클라우드 |
+| --- | --- | --- |
+| 인프라 | 직접 소유 및 관리 | 서비스 제공업체의 인프라 활용 |
+| 리소스 확보 | 계획, 구매 및 설치 | 온디맨드 방식의 신속한 배포 |
+| 용량 산정 | 미래 수요를 예측하여 사전 확보 | 수요에 따른 유연한 리소스 조정 |
+| 비용 구조 | 초기 투자 비용(CapEx) 중심 | 운영 비용(OpEx) 중심 |
+| 물리적 인프라 관리 | 고객이 직접 관리 | 클라우드 제공업체가 관리 |
+| 비즈니스 민첩성 | 상대적으로 제한적 | 신속한 요구사항 대응 가능 |
 
+### 소유(온프레미스)
+
+**소유**는 모든 리소스를 기업 안에서 관리하는 방식이다.
 ![1798432599111](image/cloud_security/1798432599111.png)
 
-- 클라우드
+### 임대
 
+컴퓨터 리소스를 소유하기란 매우 어려운 만큼 대안으로 **임대**(rent)라는 형태가 등장했다.
+
+### 클라우드
+
+**클라우드**를 이용하면 컴퓨터 리소스를 시간 단위 또는 분 단위로 임대할 수 있다.
 ![1798432584489](image/cloud_security/1798432584489.png)
 
 ### 컴퓨터 리소스 확보 방법 비교
@@ -74,28 +91,52 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 | **운용 후 증감** | 어려움 | 약간 어려움 | **간단함** |
 | **독립성** | **높음** | 약간 낮음 | 약간 낮음 |
 
+### 클라우드의 장점
+
+#### 고정 비용 → 변동 비용
+소유 형태에서는 초기에 수천만 원에서 수억 원에 달하는 투자를 하고 3~5년에 걸쳐 투자 비용을 회수했다. 그러나 클라우드 형태에서는 매월 수십만 원에서 수백만 원만 지불한다. 
+
+#### 규모의 경제
+클라우드 제공자는 이용자를 모아 거대한 시스템을 구축한다. 기기를 대량 구매할 수 있으므로 개별 이용자의 비용은 낮아진다.
+
+#### 성장을 고려한 용량 예측 불필요
+
+클라우드는 기기를 간단히 늘리고 줄일 수 있다. 처음엔 작은 규모로 시작했다가 사업의 성장과 함께 규모를 늘릴 수 있어 불필요한 낭비가 사라진다.
+
+#### 검증 및 개발 기간 단축
+
+#### 데이터센터 유지 보수 불필요
+
+#### 글로벌 전개 가능
+
 ### 클라우드 컴퓨팅 서비스 모델
 
 ![1798432548998](image/cloud_security/1798432548998.png)
 
-- SaaS 예시: SNS, G Suite, Dropbox
+| 구분 | 주요 개념 | AWS 서비스 예시 |
+| --- | --- | --- |
+| IaaS | 서버, 네트워크, 스토리지 등 인프라 제공 | EC2, EBS, VPC |
+| PaaS | 애플리케이션 실행 및 개발을 위한 관리형 플랫폼 제공 | Elastic Beanstalk |
+| SaaS | 완성된 소프트웨어를 서비스 형태로 제공 | Amazon QuickSight |
 
-- 서비스 모델별 제공 범위
-
+클라우드라고 해도 제공하는 서비스 수준에 따라 그 형태는 다양하다.
 ![1798432531310](image/cloud_security/1798432531310.png)
 
-- IaaS(인프라스트럭처만 제공)
-    - 색칠한 부분이 제공되는 영역이다.
+#### IaaS
+
+IaaS(Infrastructure as a Service)는 인프라스트럭처 부분, 다시 말해 서버나 네트워크를 임대 형식과 마찬가지의 서비스로 제공한다.
 
 ![1798432517264](image/cloud_security/1798432517264.png)
 
-- PaaS(인프라스트럭처/OS/미들웨어 제공)
-    - PaaS 플랫폼: 웹, 데이터베이스
+#### PaaS
+
+PaaS(Platform as a Service)는 애플리케이션을 작동하는 데 필요한 플랫폼(웹 서버, 데이터베이스 등) 자체를 서비스로 제공한다.
 
 ![1798432475562](image/cloud_security/1798432475562.png)
 
-- SaaS(모두 제공)
-    - SaaS 플랫폼: 애플리케이션
+#### SaaS
+
+SaaS(Software as a Service)는 클라우드 제공자가 전용 애플리케이션까지 제공한다.
 
 ![1798432466425](image/cloud_security/1798432466425.png)
 
@@ -105,17 +146,21 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ## AWS 제공 솔루션
 
+AWS가 제공하는 문서에는 IT 시스템의 종류를 솔루션이라 정의한다.
+
 ### 엔터프라이즈 애플리케이션
 
+**엔터프라이즈 애플리케이션**(enterprise application)이란 서버, 데이터베이스, 네트워크 장비 등을 조합해서 만든 하나의 대규모 시스템이다. 
 ![1798432385125](image/cloud_security/1798432385125.png)
 
 ### 서버리스 애플리케이션
 
+서버리스 애플리케이션(serverless application)은 애플리케이션을 움직이는 인프라스트럭처를 AWS 기능으로 모두 관리하는 시스템이다.
 ![1798432408591](image/cloud_security/1798432408591.png)
 
 ### AI와 머신러닝
 
-
+AI나 머신러닝에서는 대량의 데이터를 고성능 서버로 분석하고 특정한 문제를 해결하는 모델을 만든다.
 ![1798432306822](image/cloud_security/1798432306822.png)
 
 ### 이 책에서 다루는 AWS 서비스 목록
@@ -150,10 +195,15 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ![1798432104008](image/cloud_security/1798432104008.png)
 
-## AWS Global 인프라
+## AWS Global 인프라 ★
 
-- 리전: 가용 영역을 2개 이상 모아 놓은 것
-- 가용 영역: 데이터 센터를 1개 이상 모아 놓은 것
+- AWS 글로벌 데이터센터의 구성 및 운영 방식
+- 리전(Region)과 가용 영역(Availability Zone, AZ)의 개념 및 관계
+    - 리전: 가용 영역을 2개 이상 모아 놓은 것
+    - 가용 영역: 데이터 센터를 1개 이상 모아 놓은 것
+- 물리적으로 분리된 가용 영역을 기반으로 하는 인프라 구성
+- AWS Management Console을 통한 리전 선택 및 리소스 배포
+- 서비스 이용자의 위치와 네트워크 지연 시간(Latency)을 고려한 리전 선정
 
 ### 각 리전에는 여러 가용 영역이 있다
 
@@ -166,10 +216,10 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 ### 리전 선택의 기준
 
 - 우리는 왜 서울 리전을 선택할까?
-    - 지연시간
-    - 법적인 문제
-    - 가용서비스
-    - 비용
+    - **지연 시간(Latency):** 서비스 이용자와 물리적으로 가까운 리전 선정
+    - **컴플라이언스(Compliance):** 국가별 법률, 규제 및 데이터 관리 요구사항 고려
+    - **서비스 가용 여부:** 리전별 AWS 서비스 및 기능 지원 여부 확인
+    - **비용(Cost):** 동일 서비스에 대한 리전별 요금 차이 고려
 
 ### 글로벌 시스템 구축 가능
 
@@ -207,8 +257,12 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ### AWS 글로벌 인프라
 
-- 리전
-- 가용 영역
+- 리전, 가용 영역 및 데이터센터 간의 계층적 구성 관계
+- AWS 글로벌 인프라를 활용한 신속한 서비스 배포 및 글로벌 비즈니스 확장
+- 리전 및 가용 영역의 식별 코드 체계
+    - 서울 리전: **`ap-northeast-2`**
+    - 도쿄 리전: **`ap-northeast-1`**
+    - 서울 가용 영역: **`ap-northeast-2a`** ~ **`ap-northeast-2d`**
 - 데이터센터
 - 엣지 로케이션
 
@@ -223,10 +277,14 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 - 정리하여 이야기해보기: AWS 장점
     - 초기 대규모 투자비용 불필요: 종량 요금제
     - 유지관리에 드는 비용 및 관리 노력
-    - 규모의 경제로 얻는 비용 절감
+        - 다양한 사전 구축 서비스를 활용한 개발 시간 및 비용 절감
+    - 규모의 경제(Economies of Scale)를 통한 비용 절감
     - 전세계 원하는 곳에
+        - 글로벌 인프라를 활용한 신속한 서비스 배포
     - 빠르게 서비스 배포
-    - 유연한 용량 계획
+    - 유연한 용량 계획 ★
+        - 수요 변화에 따른 유연한 리소스 확장 및 축소
+    - 과다·과소 프로비저닝(Over/Under Provisioning) 문제 완화
 
 ### 참조 사이트
 
@@ -254,13 +312,18 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 ## AWS 계정이란?
 
-계정별로 독립된 환경
+AWS 계정은 AWS의 리소스르 관리하는 데 사용한다. 서로 다른 AWS 계정 사이에는 AWS 리소스를 공유할 수 없다.
 ![1798431182786](image/cloud_security/1798431182786.png)
+
+### AWS 계정 생성 시 준비물
+![1798431214077](image/cloud_security/1798431214077.png)
+
+### 루트 사용자
+
+AWS 계정을 처음에 생성하면 사용자도 자동으로 만들어진다. 이 사용자를 **루트 사용자**라고 부른다. 루트 사용자는 AWS 계정에 관한 모든 AWS 서비스를 조작할 수 있는 강력한 권한을 가진다. 따라서 일반적으로는 AWS 계정 안에 개발자에게 필요한 권한만 가지는 별고 사용자를 만들고, 이 사용자로 개발을 진행한다.
 
 ## AWS 계정 생성하기
 
-- AWS 계정 생성에 필요한 요소
-    ![1798431214077](image/cloud_security/1798431214077.png)
 - 프리티어 계정 및 제한
 
 ### 계정 생성 순서
@@ -288,6 +351,7 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 1. 화면 오른쪽 위에서 리전 이름을 확인한다.
 2. 리전 이름을 눌러 `아시아 태평양(서울) ap-northeast-2`를 선택한다.
+    - 실습에서는 부여된 리전으로 접속해야 한다.
 3. `서비스` 메뉴를 누른다.
 4. 로그아웃할 때는 화면 오른쪽 위의 계정 이름을 누르고 `로그아웃`을 누른다.
 
@@ -295,22 +359,20 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 - 관리 콘솔
 - CLI
-    - 장점
-        - 반복적인 업무 자동화
+    - 장점: 반복적인 업무 자동화
 
 - SDK
 
 1. i-123456780이라는 이름의 EC2 인스턴스를 시작한다.
-
-```bash
-aws ec2 start-instances --instance-ids i-12345678
-```
+    ```bash
+    aws ec2 start-instances --instance-ids i-12345678
+    ```
 
 2. S3 패키지의 목록을 표시한다.
 
-```bash
-aws s3 ls
-```
+    ```bash
+    aws s3 ls
+    ```
 
 ## 실습1 - AWS 콘솔 살펴보기
 
@@ -1611,37 +1673,25 @@ flowchart TB
 
 - EC2(Elastic Compute Cloud): AWS 컴퓨팅 플랫폼 기본
     - 컴퓨팅 리소스(CPU, 메모리 등)를 가진 서버 노드 기능, 인스턴스
+        - 인스턴스: 가상 머신과 유사한 기능
+        - 러닝하는 시간에 비례해서 비용을 지불한다.
     - 지원 운영 체제: Linux, Windows, Mac OS
     - 실행 중일 때만 비용이 발생
 
 ### 임대 서버와 클라우드의 차이
 
-```mermaid
-flowchart LR
-    subgraph rent["임대 서버의 경우"]
-        u1["👤 사용자"] -->|"서버를 빌려주세요"| sv["서버"]
-    end
-    subgraph cloud["클라우드의 경우"]
-        u2["👤 사용자"] -->|"어떤 도구를 빌려서<br>서버를 만들까"| tools["AWS"]
-    end
-```
+![1798440437133](image/cloud_security/1798440437133.png)
 
 ### 서버와 인스턴스
 
 - 인스턴스란 가상 서버를 말한다. (서버 = EC2 인스턴스)
+![1798440449501](image/cloud_security/1798440449501.png)
 
 ### 온프레미스와 EC2
 
 - EC2에서는 하드웨어와 OS가 준비된 상태로 시작한다.
 
-| 계층 | 온프레미스 | EC2 |
-| :---: | :---: | :---: |
-| 응용 프로그램 | 사용자 | 사용자 |
-| 확장성 및 가용성 관리 | 사용자 | 사용자 |
-| OS 설정 | 사용자 | 사용자 (사용자는 OS 설정부터 실시) |
-| OS 설치 | 사용자 | AWS |
-| 서버 하드웨어 | 사용자 | AWS |
-| 데이터 센터, 전원, 네트워크 | 사용자 | AWS |
+![1798440472972](image/cloud_security/1798440472972.png)
 
 | 구분 | 온프레미스 서버 | EC2 |
 | :---: | --- | --- |
@@ -1652,103 +1702,47 @@ flowchart LR
 
 ### AWS 상의 가상 서버를 구축하는 절차
 
-```mermaid
-flowchart TB
-    s1["① AWS에 로그인한다<br>리전을 선택하고 관리 콘솔을 연다<br>EC2 대시보드를 연다"]
-    s2["② EC2 인스턴스를 생성한다<br>AMI를 선택한다<br>인스턴스 유형을 선택한다<br>네트워크와 IP 주소를 할당한다<br>스토리지를 추가한다<br>보안 그룹을 설정한다<br>키 페어를 선택(작성)한다"]
-    s3["③ EC2에 접속한다<br>SSH로 EC2에 접속한다"]
-    s4["④ 소프트웨어를 설치하고 설정한다<br>소프트웨어 설치<br>소프트웨어 설정"]
-
-    s1 --> s2 --> s3 --> s4
-```
+![1798440489143](image/cloud_security/1798440489143.png)
 
 ### EC2 인스턴스 Launch 시 설정하는 주요 내용
 
-```mermaid
-flowchart LR
-    ami["AMI"] --- type["Instance type"] --- key["key pair"] --- net["Network"] --- sto["Storage"] --- adv["Advanced Setting"] ==> ec2["EC2 Instance"]
-    ec2 -.->|"사용자 지정 AMI"| ami
-```
+![1798440508893](image/cloud_security/1798440508893.png)
 
-| 항목 | 설정 내용 |
-| :---: | --- |
-| AMI | AWS, 3rd Party, Community, 사용자 지정 |
-| Instance type | Type, Size |
-| key pair | Public/Private key |
-| Network | VPC, Subnets, Security group, Auto-assign public IP |
-| Storage | EBS(root & Data volume), Instance store |
-| Advanced Setting | Tenancy, Instance Profile, Spot Instance 요청, 배치 그룹, user data |
+### 인스턴스 주요 요소
 
-- Advanced Setting은 사용자 지정 설정(APP, 내부도구, 보안패키지 및 구성)이다.
+![1798440519515](image/cloud_security/1798440519515.png)
 
-## EC2 개요 - 인스턴스 주요 요소
-
-```mermaid
-flowchart TB
-    server["Yellow Server"]
-    ami["AMI<br>Amazon Linux 2"] --- server
-    type["인스턴스 유형<br>t2.micro"] --- server
-    region["리전<br>서울"] --- server
-    server --- net["네트워크<br>기본 VPC<br>(서브넷 우선순위 없음)"]
-    server --- sto["스토리지<br>8GB SSD"]
-```
-
-## EC2 개요 - AMI와 인스턴스 유형
-
-### AMI
+### AMI와 인스턴스 유형 ★
 
 - AMI(Amazon Machine Image): 루트 볼륨 템플릿
     - OS + α
 - 고객 생성 AMI
-- AMI는 인스턴스를 생성하기 위한 금형과 같은 것이다. AMI에서 같은 인스턴스를 생성할 수 있다.
+- AMI는 인스턴스를 생성하기 위한 금형과 같은 것이다.
 
-```mermaid
-flowchart LR
-    ami["AMI"] --> i["인스턴스 × N"]
-```
+![1798440543542](image/cloud_security/1798440543542.png)
 
 ### AMI 활용
 
 - AMI에서는 같은 설정의 서버를 얼마든지 생성할 수 있다.
 - AMI가 없었다면 한 대씩 설정해야 한다. (OS 설치 → 아파치 설치 → 소프트웨어 설치)
 
-```mermaid
-flowchart LR
-    ami["AMI"] --> i1["인스턴스 ①"]
-    ami --> i2["인스턴스 ②"]
-    ami --> i3["인스턴스 ③"]
-    ami --> i4["인스턴스 ④"]
-```
+![1798440576095](image/cloud_security/1798440576095.png)
 
 - 개인이 만든 AMI는 복제와 배포가 가능하다.
 
-```mermaid
-flowchart LR
-    ami["AMI"] --> base["기본이 되는 인스턴스"]
-    base -->|"개조"| mine["개인 취향의 인스턴스"]
-    mine -->|"내보내기"| org["원본 AMI"]
-    org -->|"배포"| market["마켓플레이스"]
-    org -->|"복제"| copies["인스턴스 × 3"]
-```
+![1798440597594](image/cloud_security/1798440597594.png)
 
 ### 인스턴스 유형
 
 - 인스턴스 유형: 인스턴스의 용량(크기)
 
-```mermaid
-flowchart LR
-    root["인스턴스 유형"]
-    root --- a["범용"] --- a1["A1, T3, T2, M5,<br>M5a, M4, T3a"]
-    root --- b["컴퓨팅 최적화"] --- b1["C5, C5n, C4"]
-    root --- c["메모리 최적화"] --- c1["R5, R5a, R4, X1e, X1,<br>고성능 메모리, z1d"]
-    root --- d["가속화된 컴퓨팅 최적화"] --- d1["P3, P2, G3, F1"]
-    root --- e["스토리지 최적화"] --- e1["H1, I3, D2"]
-```
+![1798440632269](image/cloud_security/1798440632269.png)
 
 - 인스턴스 유형(type)
     - 인스턴스 유형에 따라 인스턴스에 사용되는 호스트 컴퓨터의 하드웨어가 결정
     - 각 인스턴스 유형은 서로 다른 컴퓨팅, 메모리 및 스토리지 기능을 제공
-- 인스턴스 유형의 선택
+- 인스턴스 유형의 선택<br>
+    ![1798440662170](image/cloud_security/1798440662170.png)
     - 표기 예시 `t2.micro`: `t2`는 인스턴스 유형(대략적인 용도), `micro`는 인스턴스 크기(CPU나 탑재 메모리의 용량 등의 성능)이다.
     - t2: 버스트 가능한 범용 유형의 2번째 세대
     - 인스턴스 크기: nano, micro, small, medium, large, xlarge, 2xlarge, 4xlarge, …
@@ -1759,68 +1753,67 @@ flowchart LR
     - 예약
     - 스팟
 
-## 실습2 - 간단한 EC2 인스턴스 생성
+### 실습2 - 간단한 EC2 인스턴스 생성
 
 1. 콘솔 > EC2에서 EC2를 생성한다. **(할당 리전 확인)**
-    - Amazon Linux2 (Amazon Linux2023)
-    - t2.micro (t3.micro)
-    - Default VPC: 없으면 간단히 네트워크 환경 만들기
-    - 공인 IP 자동 할당: 활성화
-2. EC2 생성 후, 상세 내용을 살펴본다.
-3. 실습 마무리: EC2를 종료(삭제)한다.
+    - 이름 입력<br>
+    ![1798436495768](image/cloud_security/1798436495768.png)
+    - 애플리케이션 선택: Amazon Linux2 (Amazon Linux2023)<br>
+    ![1798436509688](image/cloud_security/1798436509688.png)
+    - 인스턴스 유형: t2.micro (t3.micro)<br>
+    ![1798436531292](image/cloud_security/1798436531292.png)
+    - 키 페어 없이 계속 진행<br>
+    ![1798436544977](image/cloud_security/1798436544977.png)
+        - ssh remote login을 하려면 키 페어가 필요하다.
+    - `새 기본 VPC생성` 클릭: Default VPC가 없으면 간단히 네트워크 환경 만들기<br>
+    ![1798436637193](image/cloud_security/1798436637193.png)
+    - 기본 VPC 설정 클릭<br>
+    ![1798436661937](image/cloud_security/1798436661937.png)
+    - 기본 설정된 VPC 확인<br>
+    ![1798436694096](image/cloud_security/1798436694096.png)
+    - `편집` 버튼 클릭<br>
+    ![2026-12-28_145413](image/cloud_security/2026-12-28_145413.png)
+    - VPC, 서브넷(아무거나), 퍼블릭 IP 자동할당 `활성화` 확인<br>
+    ![1798436867454](image/cloud_security/1798436867454.png)
+        - 공인 IP 자동 할당: 활성화
+    - 인스턴스 시작 클릭<br>
+    ![2026-12-28_144934](image/cloud_security/2026-12-28_144934.png)
 
-## EC2 개요 - User Data
+2. EC2 생성 후, 상세 내용을 살펴본다.
+    - `모든 인스턴스 보기` 클릭
+3. 실습 마무리: EC2를 종료(삭제)한다.
+    - 인스턴스 종료하기
+        ![2026-12-28_145122](image/cloud_security/2026-12-28_145122.png)
+        - `종료중` → `종료됨`
+        - 종료하면 더 이상 과금되지 않는다.
+
+### User Data
 
 - 인스턴스 생성시 일반적인 구성 작업을 자동으로 수행하는 스크립트
+    ```bash
+    #!/bin/bash
+    yum update -y
+    service httpd start
+    chkconfig httpd on
+    ```
+    - 리눅스 쉘 스크립트이다.
 
-```bash
-#!/bin/bash
-yum update -y
-service httpd start
-chkconfig httpd on
-```
-
-## EC2 개요 - 인스턴스 수명 주기
-
+### 인스턴스 수명 주기
+- instance life cycle
 - 인스턴스의 상태 전환
 
-```mermaid
-stateDiagram-v2
-    state "shutting-down" as sd
-
-    [*] --> pending: Launch (AMI)
-    pending --> running
-    running --> rebooting: Reboot
-    rebooting --> running
-    running --> stopping: Stop / Stop-Hibernate
-    stopping --> stopped
-    stopped --> pending: Start
-    running --> sd: Terminate
-    sd --> terminated
-    stopped --> terminated: Terminate
-```
-
-- `stopping`, `stopped`, `Start`는 EBS-backed instances only이다.
+![1798440704626](image/cloud_security/1798440704626.png)
 
 > ※ 그림 출처: AWS Document(docs.aws.amazon.com)
 
-## EC2 개요 - Amazon EBS와 스냅샷
+### Amazon EBS와 스냅샷
 
-- EBS(Elastic Block Store) 기능
-    - EC2의 스토리지
+#### EBS(Elastic Block Store) 기능
 
-### HDD와 SSD의 차이
+- EC2의 스토리지
 
-| 구분 | HDD(Hard Disk Drive) | SSD(Solid State Drive) |
-| :---: | :---: | :---: |
-| 읽기 쓰기 속도 | 보통 | 빠르다 |
-| 가격 | 보통 | 높다 |
-| 소비 전력 | 조금 높다 | 보통 |
-| 내구성 | 약하다 | 강하다 |
-| 고장 | 이중화되어 있다 | 이중화되어 있다 |
-
-### EBS 유형
-
+#### EBS 유형<br>
+![1798440884122](image/cloud_security/1798440884122.png)
 - 애플리케이션이 필요한 스토리지 성능에 따라 볼륨 유형을 선택 가능
 - EBS의 읽기/쓰기 성능은 IOPS(Input/Output Per Second) 단위 사용
 
@@ -1831,44 +1824,34 @@ stateDiagram-v2
 | 처리량 최적화 HDD(st1) | 저비용 마그네틱 스토리지 |
 | Cold HDD(sc1) | st1보다 훨씬 저렴한 비용의 마그네틱 스토리지. 접근 빈도가 낮을 때 사용 |
 
-### 스토리지 볼륨 설정
+#### EC2 생성 시 EBS 생성: 스토리지 볼륨 설정
 
-- EC2 생성 시 EBS 생성: 스토리지 볼륨 설정
-    - 루트 볼륨(OS 볼륨) 유형과 크기
-    - 데이터 볼륨 추가 가능: 루트 볼륨 외 데이터를 저장할 볼륨
+- 루트 볼륨(OS 볼륨) 유형과 크기
+- 데이터 볼륨 추가 가능: 루트 볼륨 외 데이터를 저장할 볼륨
 
-### EBS 백업: 스냅샷
+#### EBS 백업: 스냅샷
 
 - 스냅샷은 특정 시점의 서버 상태이다.
 
-```mermaid
-flowchart LR
-    s["서버"] --> a["📷 10월 1일"]
-    s --> b["📷 10월 2일"]
-    s --> c["📷 10월 3일"]
-```
+![1798441023885](image/cloud_security/1798441023885.png)
 
-## EC2 개요 - Amazon EC2 연결 접근
+### Amazon EC2 연결 접근
 
 - EC2 연결 방법: SSH
+    - 서버에 SSH로 접속한다.
+        ![1798441205232](image/cloud_security/1798441205232.png)
+    - 키 페어를 사용해서 서버에 로그인한다.
+        ![1798441210394](image/cloud_security/1798441210394.png)
 
-```mermaid
-flowchart LR
-    client["클라이언트쪽<br>👤 SSH (Putty나 Tera Term 등)"]
-    net(("🌐"))
-    server["서버쪽<br>ssh 데몬"]
+## [점프] 서버란?
 
-    client --- net --- server
-```
+리소스에 대한 설정을 모든 리소스에 수행하기란 매우 어려우며 설정이 누락될 가능성도 높다. 따라서 모든 리소스에 접속할 수 있는 입구인 **점프 서버**를 준비하고, 해당 서버를 경유해야만 각 리소스에 접속할 수 있는 방식을 많이 사용한다.
 
-- 키 페어를 사용해서 서버에 로그인한다.
-
-```mermaid
-flowchart LR
-    client["클라이언트쪽<br>🔑 비밀"] -->|"SSH"| server["서버쪽<br>🔑 공개"]
-```
+점프 서버는 EC2(Amazon Elastic Compute Cloud, Amazon EC2)를 이용해 구축할 수 있다. 점프 서버 자체는 목적한 리소스로의 통로 이외의 용도는 없다. 점프 서버로의 접속 방법은 OS 종류에 따라 다양하지만 실습에서는 SSH(Secure Shell)를 이용해 접속한다. SSH를 경유하려면 비밀 키와 공개 키라는 키 페어를 준비해야 한다.
 
 ## SSH 접속에 필요한 키 페어 준비하기
+
+윈도우 10 이전의 윈도우 OS에서는 PuTTY라는 오픈 소스 SSH 클라이언트가 널리 사용되었다. 이때는 ppk형식을 이용한다. 한편 윈도우 10이나 맥, 리눅스 등의 OS에서는 ssh 명령어를 제공한다. 이때는 pem형식을 이용한다.
 
 1. EC2 대시보드의 `네트워크 및 보안` → `키 페어`를 선택하고 `키 페어 생성`을 누른다.
 2. 키 페어 정보를 입력한다.
@@ -1879,25 +1862,15 @@ flowchart LR
 
 ## [점프] 서버 준비하기
 
-### AMI 선택 목록
-
-| 탭 이름 | 설명 |
-| :---: | --- |
-| 나의 AMI | 생성한 EC2 인스턴스의 백업(백업은 운용자가 자유롭게 만들 수 있음) |
-| AWS Marketplace | AWS에 등록된 서드 파티 AMI |
-| 커뮤니티 AMI | 커뮤니티에서 생성한 AMI |
-
-### 설정할 보안 그룹
-
-| 보안 그룹 | 설명 |
-| :---: | --- |
-| default | VPC 안의 모든 리소스로부터 통신을 허가 |
-| sample-sg-bastion | 임의의 외부로부터 SSH 통신을 허가 |
-
-### 점프 서버 생성
-
 1. EC2 대시보드에서 `인스턴스`를 선택하고 `인스턴스 시작`을 누른다.
 2. AMI 선택: `Amazon Linux 2 AMI (HVM)`을 선택한다.
+    - **AMI 선택 목록**
+
+    | 탭 이름 | 설명 |
+    | :---: | --- |
+    | 나의 AMI | 생성한 EC2 인스턴스의 백업(백업은 운용자가 자유롭게 만들 수 있음) |
+    | AWS Marketplace | AWS에 등록된 서드 파티 AMI |
+    | 커뮤니티 AMI | 커뮤니티에서 생성한 AMI |
 3. 인스턴스 유형 선택: `t2.micro`(프리 티어 사용 가능)를 선택한다.
 4. 인스턴스 세부 정보를 구성하고 `다음: 스토리지 추가`를 누른다.
     - 네트워크: `sample-vpc`
@@ -1905,17 +1878,24 @@ flowchart LR
     - 퍼블릭 IP 자동 할당: 활성화
 5. 스토리지를 확인(루트 8GiB, 범용 SSD)하고 `다음: 태그 추가`를 누른다.
 6. 보안 그룹 구성: `기존 보안 그룹 선택`에서 `default`, `sample-sg-bastion`을 선택한다.
+    - 일반적으로 보안 그룹은 용도별로 생성한 뒤 이들을 조합해 리소스에 설정한다. 
+    - **설정할 보안 그룹**
+        | 보안 그룹 | 설명 |
+        | :---: | --- |
+        | default | VPC 안의 모든 리소스로부터 통신을 허가 |
+        | sample-sg-bastion | 임의의 외부로부터 SSH 통신을 허가 |
 7. 검토 화면에서 `시작하기`를 누른다.
 
-## 접속 확인하기
+### 접속 확인하기
 
 1. 인스턴스(`sample-ec2-bastion`) 요약 화면에서 `연결`을 누른다.
 2. `EC2 인스턴스 연결` 탭에서 퍼블릭 IP 주소와 사용자 이름(`ec2-user`)을 확인한다.
 3. `연결`을 누른다.
 
-## Tagging
+### Tagging
 
 - 생각해 보기: 태그는 꼭 필요할까?, 태그의 의미는 무엇일까?
+    - 여러 EC2 인스턴스를 만들면 어떤 인스턴스가 어떤 용도로 쓰이는지 파악하기 어려워진다. 따라서 인스턴스를 식별하는 정보로 태그를 이용한다.
 - Tag
     - 리소스 구성의 위한 메타데이터 키페어(예: Name=WebServer1, Team=Prod1)
     - 리소스 이름, 별명, 팀 구분 등을 위해 사용
@@ -1927,31 +1907,49 @@ flowchart LR
     - 비용 관리 용이
 - 태그 편집기
 
-> ※ 그림 출처: AWS Document(docs.aws.amazon.com)
 
-## 실습3 - 인스턴스 생성 및 연결
+### 실습3 - 인스턴스 생성 및 연결
 
 1. 콘솔 > EC2에서 EC2를 생성한다.
+    - 인스턴스 시작
+        ![2026-12-28_161218](image/cloud_security/2026-12-28_161218.png)
+    - 이름 입력: MyTestServer02
     - Amazon Linux2023
     - t2.micro (t3.micro)
+    - 키페어 생성
+        ![2026-12-28_161319](image/cloud_security/2026-12-28_161319.png)
+        - 키 이름 입력 후 키페어 생성
+            ![2026-12-28_161640](image/cloud_security/2026-12-28_161640.png)
     - Default VPC
+    - 서브넷: `편집` 눌러서 서브넷 아무거나 하나 선택
     - 공인 IP 자동할당: 활성화
     - 보안 그룹: 22
-    - 키페어 생성
+    - `인스턴스 시작` 버튼 클릭
 2. EC2 생성 후, 상세 내용을 살펴본다.
+    - `모든 인스턴스 보기` 클릭
 3. EC2에 연결하여 명령쉘로 들어간다.
+    - 연결 선택<br>
+    ![2026-12-28_163020](image/cloud_security/2026-12-28_163020.png)
+    - `EC2 인스턴스 연결` > `연결` 클릭<br>
+    ![2026-12-28_163103](image/cloud_security/2026-12-28_163103.png)
 4. SSH로 연결한다. (SSM Session Manager로 연결)
+    - 시작에서 `git bash` 입력
+        ```bash
+        EZ@DESKTOP-UB7JF3T UCRT64 ~
+        $ cd Downloads
 
-```bash
-ssh -i MyKP001.pem ec2-user@<퍼블릭 IP>
-```
-
-- 처음 접속하면 `Are you sure you want to continue connecting`에 `yes`를 입력한다.
-- PuTTY를 사용할 때는 Host Name에 `ec2-user@<퍼블릭 IP>`, Port에 `22`, Connection type에 `SSH`를 설정하고 `Open`을 누른다.
-
+        EZ@DESKTOP-UB7JF3T UCRT64 ~/Downloads
+        $ ls *KP*
+        MyKP001.pem
+        ```
+    - 퍼블릭 IPv4 주소 복사
+    ![2026-12-28_162636](image/cloud_security/2026-12-28_162636.png)
+        ```bash
+        ssh -i MyKP001.pem ec2-user@35.87.205.12
+        ```
 5. 실습 마무리: EC2를 종료(삭제)한다.
-
-### Key pair 선택 (참조)
+    - 점프 서버의 연결을 끊을 때는 `logout` 또는 `exit` 명령을 입력하거나 키보드에서 `Ctrl+D`키를 누른다.
+#### Key pair 선택 (참조)
 
 - 생성된 EC2 인스턴스에 SSH로 접근(Login)은 keypair를 이용
     - ※ 일반적인 SSH 인증 방식: ID/패스워드, Public/Private key pair
@@ -1961,36 +1959,26 @@ ssh -i MyKP001.pem ec2-user@<퍼블릭 IP>
     - EC2 Instance profile에 SSM 권한이 부여되어 있어야 함
     - 예) AWS 관리형 정책: `AmazonSSMManagedInstanceCore`
 
-```mermaid
-flowchart LR
-    user["🧑 사용자<br>(생성 후 인스턴스에 연결해 구성 작업을 실시한다)"]
-    subgraph aws["AWS"]
-        ec2["EC2 인스턴스"]
-        ssm["AWS Systems Manager"]
-    end
+![1798441238225](image/cloud_security/1798441238225.png)
 
-    user -->|"SSH 또는 원격 데스크톱"| ec2
-    user -->|"Systems Manager 기능 사용"| ssm --> ec2
-```
-
-## 실습4 - EBS 생성 및 연결(EC2에 디스크 추가)
+### 실습4 - EBS 생성 및 연결(EC2에 디스크 추가)
 
 1. 만들어져있는 EC2가 존재하는지 확인한다.
 2. 콘솔 > EC2 > EBS > 볼륨 > 볼륨 생성에서 EBS(1G, gp3)를 생성한다.
 3. EBS 연결: 볼륨 선택 → 작업 > 볼륨 연결(인스턴스 선택)
 4. EC2에 연결하여(connect or ssh) File system으로 사용한다.
 
-```bash
-df -k
-sudo mkfs /dev/sdf
-sudo mkdir /appdir
-sudo mount /dev/sdf /appdir
-df -k
-cd /appdir
-sudo touch a b c d
-sudo mkdir A B C D
-ls
-```
+    ```bash
+    df -k
+    sudo mkfs /dev/sdf
+    sudo mkdir /appdir
+    sudo mount /dev/sdf /appdir
+    df -k
+    cd /appdir
+    sudo touch a b c d
+    sudo mkdir A B C D
+    ls
+    ```
 
 5. 실습 마무리
     - EC2 중지(stop)
