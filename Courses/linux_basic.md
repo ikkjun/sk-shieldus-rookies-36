@@ -208,18 +208,18 @@ sudo apt install open-vm-tools-desktop -y
 4. 패치 후 Show Application 버튼 클릭
 5. "region" 검색 후 Region & Language 선택
 6. Manage Installed Languages 선택
-7. ibus 클릭 후 fcitx로 변경
+7. Keyboard input method system: IBus 선택
 8. Install / Remove Languages 버튼 클릭
 9. Korean 선택 후 Apply 버튼 클릭
 10. 암호 입력 후 Authenticate 버튼 클릭
 11. "Ctrl + Alt + T" 후 reboot 명령 실행하여 시스템 리부팅
-12. 우측 상단 네모 아이콘 클릭 후 Configure Current Input Method 선택
-13. 좌측 하단 +(더하기) 버튼 클릭
-14. Only Show Current Language 체크 해제
-15. 검색창에 hangul 입력 후 선택한 다음 OK 버튼 클릭
-16. Global Config 탭 클릭
-17. Trigger Input Method 확인 후 창 닫기 (Ctrl+Space : 한글 입력 전환키)
-18. 터미널 창을 실행해서 한글 입력이 잘 되는지 확인
+12. "Ctrl + Alt + T"로 터미널을 열고 `sudo apt install ibus-hangul -y` 실행
+13. `sudo reboot` 명령으로 재부팅
+14. 로그인 후 우측 상단 톱니바퀴(설정) 아이콘 클릭 → Keyboard 선택
+15. Input Sources에서 Add Input Source 클릭
+16. Korean → Korean (Hangul) 선택 후 Add 클릭
+17. 입력 소스를 Korean (Hangul)로 선택 (Super(Windows 키)+Space : 입력 소스 전환키)
+18. 터미널 창에서 Shift+Space로 한글/영어를 전환하며 입력이 잘 되는지 확인
 
 ### VMnet 어댑터
 
