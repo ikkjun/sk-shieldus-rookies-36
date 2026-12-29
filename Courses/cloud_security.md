@@ -966,122 +966,34 @@ flowchart LR
 
 ## 네트워크
 
+여기에서 **네트워크**(network)를 '인프라스트럭처 관라지가 주체가 되어 관리하는 장소'라 정의한다. 네트워크 내의 기기는 서로 자유롭게 통신할 수 있다. 이런 네트워크를 **LAN**(local area network)이라 부른다.
+
 ### 4장에서 만드는 리소스
 
-```mermaid
-flowchart TB
-    subgraph scope["인프라스트럭처 설정 범위 (Region)"]
-        subgraph vpc["VPC"]
-            igw["Internet gateway"]
-            sgweb["Security group for WebService"]
-            router(("Router"))
-            subgraph az1["Availability Zone 1"]
-                subgraph pub1["Public subnet"]
-                    nat1["NAT gateway 1"]
-                    sgadmin["Security group for Admin"]
-                end
-                pri1["Private subnet"]
-            end
-            subgraph az2["Availability Zone 2"]
-                subgraph pub2["Public subnet"]
-                    nat2["NAT gateway 2"]
-                end
-                pri2["Private subnet"]
-            end
-        end
-    end
-```
+![1798527182269](image/cloud_security/1798527182269.png)
 
 ### 네트워크 중요 용어
 
 - On-Premise Network
 
-```mermaid
-flowchart TB
-    net(("☁️ 인터넷"))
-    subgraph dc["데이터센터"]
-        router["Router"]
-        core["백본장비"]
-        subgraph fe["Frontend"]
-            fw["🧱 Firewall"]
-            l4["L4장비"]
-            web["WEB × 3"]
-        end
-        subgraph be1["Backend"]
-            sw1["Switch"]
-            app1["APP × 3"]
-        end
-        subgraph be2["Backend"]
-            sw2["Switch"]
-            app2["APP × 3"]
-        end
-        subgraph dbz["DataBase"]
-            sw3["Switch"]
-            act[("Active")]
-            stb[("Standby")]
-        end
-    end
-
-    net --- router
-    router --- fw --- l4 --- web
-    router --- core
-    core --- sw1 --- app1
-    core --- sw2 --- app2
-    core --- sw3
-    sw3 --- act
-    sw3 --- stb
-```
+![1798527205574](image/cloud_security/1798527205574.png)
 
 - AWS VPC Network
 
-```mermaid
-flowchart TB
-    net(("☁️ 인터넷"))
-    subgraph region["AWS 리전"]
-        subgraph vpc["VPC"]
-            igw["Internet gateway"]
-            alb["Application 로드밸런서"]
-            router(("Router"))
-            subgraph aza["가용영역 A"]
-                subgraph puba["Public subnet"]
-                    nacl["NACL"]
-                    ec2a["보안그룹 - EC2"]
-                end
-                subgraph pria["Private subnet"]
-                    appa["APP"]
-                    dba[("RDS - DB Active")]
-                end
-            end
-            subgraph azb["가용영역 B"]
-                subgraph pubb["Public subnet"]
-                    nat["NAT gateway"]
-                end
-                subgraph prib["Private subnet"]
-                    appb["APP"]
-                    dbb[("RDS - Standby")]
-                end
-            end
-        end
-    end
-
-    net --- igw
-    igw --- nacl --- ec2a
-    igw --- alb --- router
-    ec2a --- appa
-    router --- appa --- dba
-    router --- appb --- dbb
-    appb -.-> nat -.-> igw
-```
+![1798527218322](image/cloud_security/1798527218322.png)
 
 ## VPC
 
-- VPC(Virtual Private Cloud)
-    - AWS에서 생성할 수 있는 프라이빗 가상 네트워크
-    - 단일 리전에 연결
-    - 사설IP CIDR 블록을 지정. 충분한 IP 개수를 갖도록 설정해야 한다.
-        - 10.0.0.0 ~ 10.255.255.255 (10.0.0.0/8)
-        - 172.16.0.0 ~ 172.31.255.255 (172.16.0.0/12)
-        - 192.168.0.0 ~ 192.168.255.255 (192.168.0.0/16)
+### VPC(Virtual Private Cloud)란?
+
+- AWS에서 생성할 수 있는 프라이빗 가상 네트워크
+    - AWS의 데이터센터에 있는 전용기기에서 서버나 네트워크 장비가 가진 기능을 에뮬레이션하는 소프트웨어를 작동시켜, 물리적인 기기를 사용하지 않고 가상의 네트워크를 구축할 수 있다.
+- VPC끼리는 독립적이므로 서로 영향을 미치지 않는다.
+- 단일 리전에 연결
+- 사설IP CIDR 블록을 지정. 충분한 IP 개수를 갖도록 설정해야 한다.
+    - 10.0.0.0 ~ 10.255.255.255 (10.0.0.0/8)
+    - 172.16.0.0 ~ 172.31.255.255 (172.16.0.0/12)
+    - 192.168.0.0 ~ 192.168.255.255 (192.168.0.0/16)
 - 네트워크 장비에 해당하는 리소스를 VPC 안에 추가해나간다.
 
 ### VPC 생성
@@ -1094,57 +1006,56 @@ flowchart TB
     - 테넌시: 기본값
 3. 생성된 VPC를 확인한다.
 
+#### 이름 태그
+VPC를 쉽게 식별하고자 알기 쉬운 이름을 붙인다.
+
+#### IPv4 CIDR 블록
+프라이빗 네트워크에서 이용할 수 있는 IP 주소 범위는 다음 세 가지로 제공된다.
+- 24비트 블록: 10.0.0.0 ~ 10.255.255.255 (10.0.0.0/8)
+- 20비트 블록: 172.16.0.0 ~ 172.31.255.255 (172.16.0.0/12)
+- 16비트 블록: 192.168.0.0 ~ 192.168.255.255 (192.168.0.0/16)
+
+일반적으로는 IP 주소의 범위가 넓은 편이 같은 네트워크 안에 많은 IP 주소를 제공할 수 있다. 하지만 VPC로 지정할 수 있는 서브넷 마스크는 **최대 16비트까지**이므로 어떤 범위를 이용해도 달라지는 점은 없다.
+
+#### IPv6 CIDR 블록
+
+특별한 의도가 없는 한 '없음'을 선택한다.
+
+#### 테넌시(Tenancy)
+'기본(default)'으로 설정하면 다른 AWS 계정과 하드웨어 리소스를 공유하도록 선택하는 것과 같다. 일반적인 이용일 때는 크게 문제가 없지만, 신뢰성이 매우 중요한 시스템의 경우에는 '전용'으로 설정하는 것을 검토해도 좋다.
+
 ### 기본 VPC
 
 - 기본 VPC를 사용하면 간단히 네트워크를 구성할 수 있다.
 
-```mermaid
-flowchart LR
-    subgraph aws["AWS"]
-        igw["인터넷 게이트웨이"]
-        subgraph vpc["VPC"]
-            router(("라우터"))
-            subgraph az1["가용 영역"]
-                subgraph s1["서브넷 ①"]
-                    e1["EC2 인스턴스"]
-                end
-            end
-            subgraph az2["가용 영역"]
-                subgraph s2["서브넷 ②"]
-                    e2["EC2 인스턴스"]
-                end
-            end
-        end
-    end
-    net(("🌐 인터넷"))
-
-    e1 --- router
-    e2 --- router
-    router --- igw --- net
-```
+![1798527909775](image/cloud_security/1798527909775.png)
 
 ## 서브넷과 가용 영역
+
+### 서브넷과 가용 영역이란?
+
+VPC 안에는 하나 이상의 서브넷을 만들어야 한다. 서브넷(subnet)은 VPC의 IP주소 범위를 나누는 단위이다.
 
 - 서브넷
     - VPC를 더 작은 단위로 분할한 하위 네트워크
         - 서브넷 CIDR 블록은 사용할 IP 개수를 고려 결정
         - 서브넷 CIDR 블록은 VPC CIDR블록의 하위 조각
-    - 서브넷은 하나의 가용영역(AZ)에 속함
+    - 서브넷은 하나의 가용영역(AZ)에 속한다. 여러 AZ를 거쳐서 만들 수는 없다.
     - 서브넷간 IP 주소는 중복될 수 없음
 - 서브넷을 나눠서 서브넷별로 역할을 다르게 할 수 있다.
+![1798527932830](image/cloud_security/1798527932830.png)
 
-```mermaid
-flowchart LR
-    subgraph aws["AWS"]
-        subgraph v1["VPC ①"]
-            a["서브넷 A"]
-            b["서브넷 B"]
-        end
-        subgraph v2["VPC ②"]
-            c["서브넷 C"]
-        end
-    end
-```
+#### IP 주소 범위를 나누는 대표적인 이유
+
+**역할 분리**
+
+리소스가 담당하는 역할에 따라 분리한다.
+
+**기기 분리**
+
+AWS안에서의 물리적인 이중화(다중화)를 수행한다. **내결함성**(fault tolerance)을 높이기 위해 기기를 분리한다. 내결함성이란 하드웨어 고장 등 예측할 수 없는 사태가 발생했을 때 시스템 자체를 사용하지 못하게 되는 것을 방지하는 능력이다.
+
+VPC에는 **가용 영역**(availability zone; 리전 안의 여러 독립된 위치)이라는 개념이 존재한다. 가용 영역이 다르면 독립되었음을 보장할 수 있으므로, 가용 영역별로 서브넷을 제공하면 여러 서브넷을 동시에 이용하지 못하는 가능성을 낮출 수 있다.
 
 - 서브넷: VPC 세그먼트(VPC 네트워크 쪼갠 단위)
     - Public Subnet
@@ -1154,67 +1065,52 @@ flowchart LR
         - 연결된 라우팅 테이블에 Internet gateway 항목이 없음
         - 외부 접근 차단 노드 배포
 
-```mermaid
-flowchart TB
-    subgraph region["리전"]
-        subgraph vpc["VPC 10.1.0.0/16 (주소 65,536개)"]
-            subgraph az1["가용 영역 1"]
-                p1["퍼블릭 서브넷<br>10.1.0.0/20<br>(주소 4,096개)"]
-                v1["프라이빗 서브넷<br>10.1.32.0/20<br>(주소 4,096개)"]
-            end
-            subgraph az2["가용 영역 2"]
-                p2["퍼블릭 서브넷<br>10.1.16.0/20<br>(주소 4,096개)"]
-                v2["프라이빗 서브넷<br>10.1.48.0/20<br>(주소 4,096개)"]
-            end
-        end
-    end
-```
+![1798527975325](image/cloud_security/1798527975325.png)
 
 ### 서브넷 구성 권장 가이드
 
 - 다중화를 위해 두 개 이상의 가용 영역을 이용한다.
 - 하나의 가용 영역 안에 Public과 Private이라는 두 개의 역할을 가진 서브넷을 생성한다.
+- 최소 두 개의 가용 영역에 서브넷을 중복 배포하는 것을 권장한다.
 
-```mermaid
-flowchart TB
-    net(("☁️ Internet"))
-    subgraph region["Seoul Region (ap-northeast-2)"]
-        subgraph vpc["VPC"]
-            igw["Internet Gateway"]
-            subgraph a["Availability Zone (ap-northeast-2a)"]
-                pa["Public subnet A"]
-                va["Private subnet A"]
-            end
-            subgraph c["Availability Zone (ap-northeast-2c)"]
-                pc["Public subnet C"]
-                vc["Private subnet C"]
-            end
-        end
-    end
+Q. EC2 배포할 때 Public subnet에 배포하는 것이 좋은지 Private subnet에 배포하는 것이 좋은가?<br>
+A. 최대한 Private에 할 수 있으면 Private에 배포하는 것을 권장한다.
 
-    net --- igw
-```
+![1798528009107](image/cloud_security/1798528009107.png)
 
+![1798528044680](image/cloud_security/1798528044680.png)
 > ※ 그림 출처: AWS(aws.amazon.com)
 
-### CIDR
+### CIDR(Classless Inter-Domain Routing)
 
-| 구분 | 표기 |
-| :---: | --- |
-| 네트워크 범위 표기 | `172.31.0.0/16` (범위 내에 가장 첫 번째 IP 주소 / CIDR) |
-| 범위 | 172.31.0.0 ~ 172.31.255.255 (65,536개분) |
-| CIDR 표기 | /16 |
-| 서브넷 마스크 표기 | 255.255.0.0 |
-| 10진수 | 2의 16승 = 65536 (32 - 16 = 16) |
+**Q.** CIDR을 사용하는 이유?<br>
+**A.** IPv4는 클래스가 정해져 있고, 클래스마다 호스트에게 부여할 수 있는 IP의 개수가 고정되어 있다. CIDR은 클래스에 얽매이지 않고 원하는 규모의 네트워크를 구성할 수 있게 하는 방식이다.
+
+![1798528093414](image/cloud_security/1798528093414.png)
 
 - /24의 경우: 2^8 = 256 (32 - 네트워크 길이 = 32 - 24 = 8)
+- AWS는 앞에서부터 4개, 끝에 1개가 reserved되어 있기 때문에 256개에서 5개를 뺀 251개가 실제로 사용할 수 있는 unique한 IP 주소이다.
 
-| CIDR | 2진수 | 네트워크 주소 | 호스트 주소 |
-| :---: | --- | :---: | :---: |
-| 10.0.0.0/16 | `00001010 00000000` `00000000 00000000` | /16 | 2^16 = **65,536**개 |
-| 10.0.0.0/28 | `00001010 00000000 00000000 0000` `0000` | /28 | 2^4 = **16**개 |
+    | 예(`10.10.1.0/24`) | 용도 |
+    | --- | --- |
+    | `10.10.1.0` | 네트워크 주소 |
+    | `10.10.1.1` | VPC 라우터 |
+    | `10.10.1.2` | DNS 서버용 예약(실제 DNS 주소는 VPC 대역의 시작 주소 + 2) |
+    | `10.10.1.3` | AWS가 나중에 사용하기 위한 예약 |
+    | `10.10.1.255` | 브로드캐스트 주소(VPC는 브로드캐스트를 지원하지 않지만 예약한다) |
 
-### 서브넷의 CIDR 설계 방법 예
+- 서브넷 주소를 변경할 수 없다. 그래서 따로 EC2를 만들어서 옮겨야 한다. 그래서 /24이상의 CIDR주소를 주는 것을 권장한다.(e.g. `/22`, `/23`)
+
+### IPv4 CIDR 설계 방법
+
+서브넷을 한번 만들면 해당 서브넷이 이용하는 CIDR 블록은 변경할 수 없다. 설계할 때는 다음 두 가지 항목을 고려한다. 
+
+- 생성할 서브넷의 수
+- 서브넷 안에 생성할 리소스 수
+
+이 두 항목은 트레이드오프 관계이다.
+
+#### 서브넷의 CIDR 설계 방법 예
 
 | 서브넷의 CIDR 블록 | 구성 | 서브넷 수 | 리소스 수 |
 | --- | --- | :---: | :---: |
@@ -1222,53 +1118,13 @@ flowchart TB
 | `00001010.00000000.XXXX XXXX.XXXXXXXX` | VPC 16비트 + 서브넷 4비트 + 리소스 12비트 | 16 | 4091 |
 | `00001010.00000000.XX XXXXXX.XXXXXXXX` | VPC 16비트 + 서브넷 2비트 + 리소스 14비트 | 4 | 16379 |
 
-- Master CIDR Block: `10.10.0.0/16`
-    - Subnet 1: 10.10.1.0/24
-    - Subnet 2: 10.10.2.0/24
-    - Subnet 3: 10.10.3.0/24
-    - Subnet 4: 10.10.4.0/24
-    - Subnet 5: 10.10.5.0/24
+![1798528223896](image/cloud_security/1798528223896.png)
 
-### 가용 영역과 ID
-
-| 가용 영역 | ID |
-| :---: | :---: |
-| ap-northeast-2a | apne2-az1 |
-| ap-northeast-2b | apne2-az2 |
-| ap-northeast-2c | apne2-az3 |
-| ap-northeast-2d | apne2-az4 |
-
-### 서브넷 생성
-
-1. VPC 대시보드에서 `서브넷`을 선택하고 `서브넷 생성`을 누른다.
-2. 서브넷 생성 정보를 입력한다.
-    - VPC ID: `sample-vpc`
-    - 서브넷 이름: `sample-subnet-public01`
-    - 가용 영역: `ap-northeast-2a`
-    - IPv4 CIDR 블록: `10.0.0.0/20`
-3. 생성한 서브넷을 확인한다.
-4. 같은 방법으로 서브넷 4개를 생성한다.
-
-| 서브넷 이름 | IPv4 CIDR |
-| --- | :---: |
-| sample-subnet-public01 | 10.0.0.0/20 |
-| sample-subnet-public02 | 10.0.16.0/20 |
-| sample-subnet-private01 | 10.0.64.0/20 |
-| sample-subnet-private02 | 10.0.80.0/20 |
-
-## Amazon 네트워크 환경의 생성
+### Amazon 네트워크 환경의 생성
 
 - VPC 사용 절차
 
-```mermaid
-flowchart TB
-    s1["① AWS에 로그인한다<br>리전을 선택하고 관리 콘솔에 접속한다<br>VPC 대시보드에 접속한다"]
-    s2["② VPC를 생성한다<br>VPC 이름을 정한다<br>CIDR 블록을 설정한다<br>테넌시(하드웨어의 점유 여부)를 선택한다"]
-    s3["③ 서브넷을 설정한다<br>서브넷 이름을 정한다<br>대상 VPC를 선택한다<br>가용 영역을 선택한다<br>CIDR 블록(서브넷)을 설정한다"]
-    s4["④ 인터넷에 연결한다<br>인터넷 게이트웨이(IGW)를 생성한다<br>IGW와 VPC를 연결한다<br>라우팅을 설정(라우팅 테이블을 생성하고 설정)한다"]
-
-    s1 --> s2 --> s3 --> s4
-```
+![1798528452762](image/cloud_security/1798528452762.png)
 
 ## 인터넷 게이트웨이
 
@@ -1276,25 +1132,7 @@ flowchart TB
     - VPC와 인터넷간 통신 가능하게 하는 관리형 게이트웨이 서비스
     - IPv4, IPv6 지원
 
-```mermaid
-flowchart TB
-    net(("☁️ Internet"))
-    subgraph vpc["VPC"]
-        igw["Internet gateway"]
-        subgraph az1["Availability Zone 1"]
-            p1["Public subnet"]
-            v1["Private subnet"]
-        end
-        subgraph az2["Availability Zone 2"]
-            p2["Public subnet"]
-            v2["Private subnet"]
-        end
-    end
-
-    net <-->|"패킷 경로"| igw
-    igw <--> v1
-    igw <--> v2
-```
+![1798531172069](image/cloud_security/1798531172069.png)
 
 ### 인터넷 게이트웨이 생성
 
@@ -1310,28 +1148,7 @@ flowchart TB
     - NAT(네트워크 주소 변환) 서비스
     - 프라이빗 인스턴스가 VPC 외부로 통신 가능, VPC 외부에서 프라이빗 인스턴스와의 연결 불가
 
-```mermaid
-flowchart BT
-    subgraph vpc["VPC"]
-        subgraph az1["Availability Zone 1"]
-            v1["Private subnet"]
-            subgraph p1["Public subnet"]
-                n1["NAT gateway"]
-            end
-        end
-        subgraph az2["Availability Zone 2"]
-            v2["Private subnet"]
-            subgraph p2["Public subnet"]
-                n2["NAT gateway"]
-            end
-        end
-        igw["Internet gateway"]
-    end
-    net(("☁️ Internet"))
-
-    v1 -->|"패킷 경로"| n1 --> net
-    v2 --> n2 --> net
-```
+![1798528558096](image/cloud_security/1798528558096.png)
 
 ### NAT 게이트웨이 생성
 
@@ -1350,57 +1167,35 @@ flowchart BT
     - 패킷을 전달하는 경로를 설정하는 이정표 역할
 - 라우팅 테이블에는 어떤 주소(CIDR 블록)와 통신하기 위해서는 어떤 대상에게 데이터를 전달해야 하는지가 적혀있다.
 
-| 도착지 | 대상 |
-| --- | --- |
-| 172.31.0.0/16 | local |
-| 0.0.0.0/0 | igw-xxxxxxxxxxxxxxxx |
-
-- 도착지: 목적지 IP 주소(CIDR 블록)에 대응하는 대상(출발지)을 정의한다.
-- 기본 VPC의 경우 VPC CIDR 주소의 범위는 모두 로컬 통신이 된다.
-- 인터넷과 통신하는 경우는 인터넷 게이트웨이(igw)를 대상으로 한다.
-- 0.0.0.0/0은 전체 네트워크를 의미하며 첫 번째 줄의 172.31.0.0/16 이외의 통신을 여기서 정의할 대상(인터넷 게이트웨이)에 할당한다.
+![1798528657872](image/cloud_security/1798528657872.png)
 
 ### 라우팅 테이블이 가진 정보
 
-| 속한 서브넷 | 송신 대상지 | 타깃 | 용도 |
-| :---: | :---: | :---: | --- |
-| Public Subnet 1, Public Subnet 2 | 10.0.0.0/16 | Local | VPC 안의 다른 리소스 |
-| Public Subnet 1, Public Subnet 2 | 0.0.0.0/0 | Internet Gateway | 기타 모든 통신 대상지 |
-| Private Subnet 1 | 10.0.0.0/16 | Local | VPC 안의 다른 리소스 |
-| Private Subnet 1 | 0.0.0.0/0 | NAT Gateway 1 | 기타 모든 통신 대상지 |
-| Private Subnet 2 | 10.0.0.0/16 | Local | VPC 안의 다른 리소스 |
-| Private Subnet 2 | 0.0.0.0/0 | NAT Gateway 2 | 기타 모든 통신 대상지 |
+<table>
+    <tr>
+        <th>속한 서브넷</th>
+        <th colspan="2" align="left">Public Subnet 1, Public Subnet 2</th>
+    </tr>
+    <tr>
+        <th>송신 대상지</th>
+        <th>타깃</th>
+        <th>용도</th>
+    </tr>
+    <tr>
+        <td align="center">10.0.0.0/16</td>
+        <td align="center">Local</td>
+        <td align="center">VPC 안의 다른 리소스</td>
+    </tr>
+    <tr>
+        <td align="center">0.0.0.0/0</td>
+        <td align="center">Internet Gateway</td>
+        <td align="center">기타 모든 통신 대상지</td>
+    </tr>
+</table>
 
 ### 라우팅 테이블이 있을 경우
 
-```mermaid
-flowchart BT
-    subgraph vpc["VPC"]
-        subgraph az1["Availability Zone 1"]
-            subgraph v1["Private subnet 1"]
-                a2["A'"]
-                b["B"]
-            end
-            subgraph p1["Public subnet 1"]
-                a["A"]
-                n1["NAT gateway 1"]
-            end
-        end
-        subgraph az2["Availability Zone 2"]
-            subgraph v2["Private subnet 2"]
-                c["C"]
-            end
-            subgraph p2["Public subnet 2"]
-                n2["NAT gateway 2"]
-            end
-        end
-    end
-    x["X (Internet)"]
-
-    a -->|"①"| a2
-    b -->|"②"| n1 --> x
-    c -->|"③"| n2 --> x
-```
+![1798528867608](image/cloud_security/1798528867608.png)
 
 ### 라우팅 테이블 생성
 
@@ -1413,7 +1208,7 @@ flowchart BT
 7. `sample-subnet-public01`, `sample-subnet-public02`를 선택하고 `연결 저장`을 누른다.
 8. 라우팅 테이블(`sample-rt-public`, `sample-rt-private01`, `sample-rt-private02`)의 서브넷 연결을 확인한다.
 
-## ENI & EIP
+### ENI & EIP ★
 
 - ENI(Elastic Network Interface)
     - VPC에서 가상 네트워크 카드를 나타내는 논리적 네트워킹 구성 요소
@@ -1424,60 +1219,36 @@ flowchart BT
 - EIP(Elastic IP)
     - 고정 공인 IP
     - EC2나 ENI 연결
+    - public한 IP를 갖게 하는 방법 중 하나
+        1. EC2 생성할 때 공인 IP 자동할당
+        2. EIP
 
-```mermaid
-flowchart LR
-    eth0["eth0"]
-    eth1["eth1<br>Security Group 1"]
-    eth2["eth2<br>Security Group 2"]
-    subgraph ec2["EC2 instance"]
-        ip1["ip 172.31.1.6"]
-        ip2["ip 172.31.1.69"]
-        ip3["ip 172.31.1.156"]
-    end
+![1798528901973](image/cloud_security/1798528901973.png)
 
-    eth0 -.-> ip1
-    eth1 -.-> ip2
-    eth2 -.-> ip3
-```
+- EC2 인스턴스 하나에 ENI를 여러 개 연결할 수 있다.
+    - eth0: 인스턴스 생성 시 만들어지는 기본 인터페이스이며 분리할 수 없다.
+    - eth1, eth2: 추가로 연결한 인터페이스이며 분리해서 같은 가용 영역의 다른 인스턴스에 연결할 수 있다.
+- ENI마다 사설 IP 주소를 가진다.(172.31.1.6, 172.31.1.69, 172.31.1.156)
+- 보안 그룹은 ENI 단위로 적용되어 인터페이스마다 다른 규칙을 설정할 수 있다.
 
-## 보안 그룹과 NACL
+## 보안 그룹
 
-### 보안그룹
+- 인바운드(Inbound): 외부에서 내 리소스로 들어오는 트래픽이다.
+    - 예) 사용자가 웹 서버에 접속한다.
+- 아웃바운드(Outbound): 내 리소스에서 외부로 나가는 트래픽이다.
+    - 예) 웹 서버가 업데이트 파일을 내려받는다.
+- 방향은 연결을 먼저 시작한 쪽을 기준으로 판단한다.
 
-- 보안그룹
-    - 인스턴스 레벨의 가상 방화벽
-    - 기본값
-        - 인바운드 모두 허락 X
-        - 아웃바운드 모두 허락
+- 인스턴스 레벨의 가상 방화벽
+- 기본값
+    - 인바운드 모두 허락 X
+    - 아웃바운드 모두 허락
 
-```mermaid
-flowchart TB
-    admin["관리자<br>👥 Users, 💻 Client<br>IP 주소 x.x.x.x"]
-    general["일반<br>💻 Client, 📱 Mobile client, 👥 Users"]
-    net(("☁️ Internet"))
-    subgraph vpc["VPC"]
-        igw["Internet gateway"]
-        sgadmin["Security group for Admin<br>(IP 주소 x.x.x.x)"]
-        sgweb["Security group for WebService<br>(포트 80, 443)"]
-        w1["Availability Zone 1<br>Private subnet - 웹 서버"]
-        w2["Availability Zone 2<br>Private subnet - 웹 서버"]
-    end
-
-    admin -.-> net
-    general --> net
-    net --> igw
-    igw -.-> sgadmin
-    igw --> sgweb
-    sgadmin -.-> w1
-    sgadmin -.-> w2
-    sgweb --> w1
-    sgweb --> w2
-```
+![1798529267475](image/cloud_security/1798529267475.png)
 
 ### 보안 그룹 예
 
-- 점프 서버용 보안 그룹 설정 항목
+#### 점프 서버용 보안 그룹 설정 항목
 
 | 항목 | 값 | 설명 |
 | :---: | --- | --- |
@@ -1486,7 +1257,7 @@ flowchart TB
 | VPC | sample-vpc | 보안 그룹을 생성할 VPC |
 | 인바운드 규칙 | 유형: SSH<br>소스: 0.0.0.0/0 | 유형에는 외부로부터의 접속을 허가하는 포트 번호 또는 프로토콜을 지정<br>소스에는 외부로부터의 접속을 허가하는 IP 주소를 지정<br>0.0.0.0/0은 임의의 위치(즉, 모든 위치)로부터의 접속을 허가 |
 
-- 로드 밸런서용 보안 그룹 설정 항목
+#### 로드 밸런서용 보안 그룹 설정 항목
 
 | 항목 | 값 | 설명 |
 | :---: | --- | --- |
@@ -1508,154 +1279,93 @@ flowchart TB
 
 ### 체인 다이어그램
 
-```mermaid
-flowchart TB
-    dns["Amazon DNS Route53"]
-    users["👥 Users making HTTP & HTTPS request<br>to the Web Servers via the ELB"]
-    elb["Elastic Load Balancer(ELB)"]
-    web["3 Web-Server EC2 Instances<br>Subnet: 10.0.0.0/24<br>Availability Zone: us-west-2a"]
-
-    dns <--> users
-    dns <--> elb
-    elb <--> web
-```
-
-- Security Group for the ELB (Incoming Traffic)
-
-| Type | Protocol | Port Range | Source |
-| :---: | :---: | :---: | --- |
-| HTTP | TCP | 80 | 0.0.0.0/0 |
-| Custom TCP Rule | TCP | 3000 | 10.0.0.0/16 |
-| HTTPS | TCP | 443 | 0.0.0.0/0 |
-
-- Web Server Security Group (Incoming Traffic)
-
-| Type | Protocol | Port Range | Source |
-| :---: | :---: | :---: | --- |
-| HTTP | TCP | 80 | sg-fe949b9b (ELB Security Group) |
-| SSH | TCP | 22 | 205.251.233.55/32 |
-| Custom TCP Rule | TCP | 3000 | sg-fe949b9b (ELB Security Group) |
+![1798529562250](image/cloud_security/1798529562250.png)
 
 > ※ 그림 출처: AWS(aws.amazon.com)
 
 ### NACL
 
-- NACL
-    - 서브넷 단위의 네트워크 방화벽
-    - 기본값
-        - 인바운드, 아웃바운드 모두 허락
+- 서브넷 단위의 네트워크 방화벽
+- 기본값
+  - 인바운드, 아웃바운드 모두 허락
 
-```mermaid
-flowchart TB
-    out(("외부"))
-    subgraph vpc["VPC"]
-        router(("Router"))
-        aclA["Network ACL A"]
-        aclB["Network ACL B"]
-        s1["Subnet 1"]
-        s2["Subnet 2"]
-    end
+![1798529583073](image/cloud_security/1798529583073.png)
 
-    out <--> router
-    router <--> aclA <--> s1
-    router <--> aclB <--> s2
-```
+#### 보안 그룹과 NACL 비교
 
-```mermaid
-flowchart LR
-    pc["💻 172.31.1.2/32"]
-    other["💻 Other traffic"]
-    subgraph vpc["VPC 10.0.1.0/16"]
-        sub["Subnet 10.0.1.0/24<br>EC2"]
-    end
+- 보안 그룹(상태 저장, Stateful): 연결을 기억한다.
+    - 인바운드로 명시적으로 허락한 요청의 응답은 아웃바운드 규칙과 상관없이 자동으로 나간다.
+    - 반대로 아웃바운드로 명시적으로 허락한 요청의 응답은 인바운드 규칙과 상관없이 자동으로 들어온다.
+    - 인스턴스(ENI) 단위로 적용하며, 명시적 허락 규칙만 설정할 수 있다. 명시적으로 허락하지 않은 통신은 모두 차단된다(암묵적 거부).
+    - 모든 규칙을 종합해서 허락 여부를 판단한다.
+- NACL(상태 비저장, Stateless): 연결을 기억하지 않는다.
+    - 요청과 응답을 따로 검사하므로 인바운드와 아웃바운드를 둘 다 명시적으로 허락해야 한다.
+    - 서브넷 단위로 적용하며, 명시적 허락 규칙과 명시적 거부 규칙을 모두 설정할 수 있다.
+    - 번호가 낮은 규칙부터 평가하고, 먼저 일치하는 규칙을 적용한다. 일치하는 규칙이 없으면 차단된다.
+- 예) 사용자가 웹 서버(HTTPS)에 접속하는 경우
+    - 보안 그룹: 인바운드 443만 명시적으로 허락하면 된다.
+    - NACL: 인바운드 443과 아웃바운드 1024~65535를 명시적으로 허락해야 한다. 응답이 사용자의 임시 포트로 돌아가기 때문이다.
+- 트래픽이 거치는 순서
+    - 들어올 때: 인터넷 → 인터넷 게이트웨이 → 라우팅 → NACL(서브넷) → 보안 그룹(인스턴스) → EC2
+    - 나갈 때: EC2 → 보안 그룹 → NACL → 라우팅 → 인터넷 게이트웨이 → 인터넷
+- NACL과 보안 그룹을 모두 통과해야 EC2에 접속할 수 있다.
 
-    pc --- sub
-    other --x sub
-```
+| NACL | 보안 그룹 | 결과 |
+| :---: | :---: | --- |
+| 허락 | 허락 | EC2에 접속된다. |
+| 허락 | 허락 안 함 | 서브넷까지 들어오고 EC2 앞에서 차단된다. |
+| 거부 | 허락 | 서브넷 입구에서 차단된다. |
+| 거부 | 허락 안 함 | 서브넷 입구에서 차단된다. |
 
-- NACL 규칙(Inbound, Outbound 동일)
+- 두 개를 함께 사용하는 이유
+    - 특정 IP 차단: 보안 그룹에는 거부 규칙이 없으므로 NACL로 차단한다.
+    - 실수 대비: 보안 그룹을 `0.0.0.0/0`으로 열어도 NACL이 한 번 더 막을 수 있다.
+
+#### NACL 규칙(Inbound, Outbound 동일)
 
 | Rule number | Type | Protocol | Port range | Source / Destination | Allow/Deny |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 100 | All traffic | All | All | 0.0.0.0/0 | Allow |
 | * | All traffic | All | All | 0.0.0.0/0 | Deny |
 
-```mermaid
-flowchart TB
-    subgraph vpc["VPC 10.0.0.0/16"]
-        i1["Instance"] <--> sg1["Security Group"]
-        i2["Instance"] <--> sg1
-        i3["Instance"] <--> sg2["Security Group"]
-        i4["Instance"] <--> sg3["Security Group"]
-        sg1 <--> sn1["Subnet 10.0.0.0/24"]
-        sg2 <--> sn2["Subnet 10.0.1.0/24"]
-        sg3 <--> sn2
-        sn1 <--> acl1["Network ACL"] <--> rt1["Routing Table"] <--> router(("Router"))
-        sn2 <--> acl2["Network ACL"] <--> rt2["Routing Table"] <--> router
-    end
-    router <--> vpg["Virtual Private Gateway"]
-    router <--> igw["Internet Gateway"]
-```
+#### 네트워크 ACL과 보안 그룹
 
-- 네트워크 ACL과 보안 그룹
+![1798529637133](image/cloud_security/1798529637133.png)
 
-```mermaid
-flowchart TB
-    in(("⬇️"))
-    subgraph vpc["VPC"]
-        subgraph acl["네트워크 ACL (기본 설정)"]
-            subgraph pub["Public subnet"]
-                subgraph sg1["보안 그룹 1 (세부 설정)"]
-                    e1["EC2 × 2"]
-                end
-                subgraph sg2["보안 그룹 2 (세부 설정)"]
-                    e2["EC2"]
-                end
-            end
-        end
-    end
-
-    in --> sg1
-    in --> sg2
-```
-
-## 실습10 - AWS 네트워크 구성
+### 실습10 - AWS 네트워크 구성
 
 - 다음과 같은 네트워크를 구성한다. (콘솔 > VPC)
 
-```mermaid
-flowchart TB
-    subgraph region["Seoul Region (ap-northeast-2)"]
-        subgraph vpc["MyVPC (10.0.0.0/16)"]
-            igw["Internet Gateway"]
-            subgraph a["Availability Zone (ap-northeast-2a)"]
-                p1["MyPubSubnet (10.0.1.0/24)<br>NAT Gateway"]
-                v1["MyPriSubnet (10.0.3.0/24)"]
-            end
-            subgraph c["Availability Zone (ap-northeast-2c)"]
-                p2["MyPubSubnet2 (10.0.2.0/24)"]
-                v2["MyPriSubnet2 (10.0.4.0/24)"]
-            end
-        end
-    end
-```
+![1798529742716](image/cloud_security/1798529742716.png)
 
 1. 기본 VPC(Default VPC)를 삭제한다.
+    - 체크 > 작업 > VPC 삭제
+        ![2026-12-29_144344](image/cloud_security/2026-12-29_144344.png)
+
 2. 주어진 리전에서 VPC(`MyVPC`), Subnet(2개의 AZ에 퍼블릭 서브넷, 프라이빗 서브넷 하나씩)을 생성한다. (위 그림 참조)
-3. IGW를 생성하여 VPC에 연결한다. → 라우팅 테이블을 생성한다. → 라우팅 테이블을 퍼블릭 서브넷에 연결한다.
+    - 서브넷을 만들어주지만, 학습을 하기 위해 서브넷을 삭제한다.
+3. 인터넷 게이트웨이(`MyIGW`)를 생성하여 VPC에 연결한다(작업 → VPC에 연결). → 라우팅 테이블을 생성한다(`MyPubRT`; 라우팅 테이블 템플릿을 만드는 것이다). → 라우팅 테이블을 퍼블릭 서브넷에 연결한다.
+    - 라우팅 편집 
+        - 10.0.0.0/16가 목적지일 경우 MyIGW를 통해서 들어와라.
+        ![2026-12-29_150120](image/cloud_security/2026-12-29_150120.png)
+    - 명시적 서브넷 연결 > 서브넷 연결 편집
+        ![2026-12-29_150422](image/cloud_security/2026-12-29_150422.png)
+    - 서브넷 연결 저장 
+        ![2026-12-29_150321](image/cloud_security/2026-12-29_150321.png)
 4. NAT GW를 `MyPubSubnet`에 생성한다.
+    ![2026-12-29_151117](image/cloud_security/2026-12-29_151117.png)
+    - 레거시한 것은 영역별이다. 하지만 NAT에 대한 가용성을 생각해서 NAT를 다른 가용영역에 중복으로 배포할 수 있다. 이것이 `가용성 모드: 리전별`이다. 관리 오버헤드는 줄일 수 있으나 비용은 추가로 든다.
 5. 라우팅 테이블을 생성하여 프라이빗 서브넷에 연결한다.
-6. 마무리: **NAT, EIP만 삭제(릴리스)**한다. 시간이 조금 걸린다. (그 외 리소스는 유지)
-
-## 요약 키워드
-
-- 네트워크
-- VPC
-- 서브넷과 가용 영역
-- 인터넷 게이트웨이
-- NAT 게이트웨이
-- 라우팅 테이블
-- 보안 그룹과 NACL
+    - 라우팅 테이블 > 라우팅 > 라우팅 편집
+    ![2026-12-29_151451](image/cloud_security/2026-12-29_151451.png)
+    - 라우팅 테이블 > 서브넷 연결 > 명시적 서브넷 연결 > 서브넷 연결 편집
+    ![2026-12-29_151610](image/cloud_security/2026-12-29_151610.png)
+    - 최종 확인: VPC 탭 > `MyVPC` 선택 > 리소스 맵
+    ![2026-12-29_151943](image/cloud_security/2026-12-29_151943.png)
+6. 마무리: **NAT, EIP만 삭제(릴리스)** 한다. 시간이 조금 걸린다. (그 외 리소스는 유지)
+    - NAT, EIP만 삭제하고 VPC는 삭제하지 않는다. 앞으로 계속 쓸 것이기 때문이다. 비용 이슈도 많지 않다. 하지만 NAT는 비용이슈가 있다.
+    - NAT 게이트웨이 탭 > `MyNATGW` 선택 > 작업 > NAT 게이트웨이 삭제
+    - 탄력적 IP 탭 > EIP 선택 > 작업 > 탄력적 IP 주소 릴리즈
 
 # <a id="aws-ec2"></a>5. [점프] 서버 준비하기
 
@@ -1739,13 +1449,23 @@ flowchart TB
 - 인스턴스 유형의 선택<br>
     ![1798440662170](image/cloud_security/1798440662170.png)
     - t2: 버스트 가능한 범용 유형의 2번째 세대
-    - 인스턴스 크기: nano, micro, small, medium, large, xlarge, 2xlarge, 4xlarge, …
-    - ※ 인스턴스 패밀리, 세대 등에 따라 제공되는 인스턴스 유형과 크기가 다를 수 있음
-    - 가상 서버의 성능을 결정하며, 나중에 변경 가능
-- 인스턴스 요금 옵션
-    - 온디맨드
-    - 예약
-    - 스팟
+        - 버스트 가능: 평소에는 낮은 성능으로 동작하다가, 필요할 때 CPU 크레딧을 써서 일시적으로 성능을 높일 수 있음
+- 인스턴스 크기: nano, micro, small, medium, large, xlarge, 2xlarge, 4xlarge, …
+- ※ 인스턴스 패밀리, 세대 등에 따라 제공되는 인스턴스 유형과 크기가 다를 수 있음
+- 가상 서버의 성능을 결정하며, 나중에 변경 가능
+
+#### 인스턴스 요금 옵션
+
+- 온디맨드
+    - 약정 없이 사용한 만큼 요금을 낸다.
+    - 잠깐 쓰거나 사용량을 예측하기 어려울 때 적합하다.
+- 예약
+    - 1년 또는 3년 사용을 약정하고 온디맨드보다 할인받는다.
+    - 오랫동안 꾸준히 실행하는 서버에 적합하다.
+- 스팟
+    - AWS의 남는 용량을 큰 폭으로 할인된 가격에 사용한다.
+    - AWS가 용량을 회수하면 2분 전에 알리고 중단될 수 있다.
+    - 중간에 멈춰도 다시 처리할 수 있는 작업(배치 처리, 테스트)에 적합하다.
 
 ### 실습2 - 간단한 EC2 인스턴스 생성
 
@@ -1809,7 +1529,7 @@ flowchart TB
 #### EBS 유형<br>
 ![1798440884122](image/cloud_security/1798440884122.png)
 - 애플리케이션이 필요한 스토리지 성능에 따라 볼륨 유형을 선택 가능
-- EBS의 읽기/쓰기 성능은 IOPS(Input/Output Per Second) 단위 사용
+- SSD는 IOPS(Input/Output Per Second) 단위를 사용하고, HDD는 MB/s 단위를 사용한다.
 
 | 볼륨 유형 | 개요 |
 | --- | --- |
@@ -1958,8 +1678,19 @@ flowchart TB
 ### 실습4 - EBS 생성 및 연결(EC2에 디스크 추가)
 
 1. 만들어져있는 EC2가 존재하는지 확인한다.
-2. 콘솔 > EC2 > EBS > 볼륨 > 볼륨 생성에서 EBS(1G, gp3)를 생성한다.
-3. EBS 연결: 볼륨 선택 → 작업 > 볼륨 연결(인스턴스 선택)
+![2026-12-29_103543](image/cloud_security/2026-12-29_103543.png)
+    - EC2가 없으면 새로 하나를 만든다.
+    - 키페어 없이 계속 진행.
+    - 서브넷 아무거나 선택
+    - 가용영역 확인
+    ![2026-12-29_104035](image/cloud_security/2026-12-29_104035.png)
+2. 콘솔 > EC2 > EBS > 볼륨 > 볼륨 생성에서 EBS를 생성한다.
+    - 볼륨 유형: 범용 SSD(gp3)
+    - 크기(GiB): 1
+    - EC2 인스턴스와 동일한 가용영역인지 확인
+3. EBS 연결: 볼륨 선택 → 작업 > 볼륨 연결 > 볼륨 상태가 `사용 가능` → `사용 중`으로 변경됨
+    - 인스턴스 선택
+    - 디바이스 장치 파일명 중복되지 않게 선택
 4. EC2에 연결하여(connect or ssh) File system으로 사용한다.
 
     ```bash
@@ -1975,9 +1706,9 @@ flowchart TB
     ```
 
 5. 실습 마무리
-    - EC2 중지(stop)
-    - EBS 연결분리 및 삭제
-    - EC2 종료하기(terminate)
+    - EC2 인스턴스 상태 > 인스턴스 중지(stop) > 인스턴스 상태: 중지 중 → 중지됨
+    - EBS 선택 > 작업 > 연결: 볼륨분리 및 삭제
+    - EC2 종료하기(terminate): 인스턴스 > 인스턴스 > 인스턴스 상태 > 인스턴스 종료
 
 ## 요약 키워드
 
