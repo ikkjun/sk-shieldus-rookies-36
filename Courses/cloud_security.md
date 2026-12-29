@@ -8,7 +8,6 @@
 - 참조 사이트 : AWS 도큐먼트(docs.aws.amazon.com)
 AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
-
 # 📑 목차
 - [1. AWS 시작하기](#aws-start)
 - [2. AWS 계정 만들기](#aws-account)
@@ -29,11 +28,6 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 
 # <a id="aws-start"></a>1. AWS 시작하기
 
-- AWS 개요
-- 클라우드
-- AWS 제공 솔루션
-- AWS Global 인프라
-
 ## AWS 개요
 
 - AWS는 Amazon Web Service사가 제공하는 클라우드 플랫폼이다.
@@ -42,10 +36,10 @@ AWS 자습서(aws.amazon.com/ko/getting-started/hands-on)
 ![1798432616252](image/cloud_security/1798432616252.png)
 
 - 클라우드 컴퓨팅 서비스 ★
-    - **인터넷 기반의 IT 리소스** 접근
-    - 다양한 **하드웨어 및 소프트웨어 리소스** 제공
-    - **온디맨드(On-Demand) 방식**의 신속한 리소스 배포
-    - 사용량 기반의 **종량 요금제(Pay-as-you-go)**
+    - 고객은 **Internet**만 되면 어디서든
+    - 다양한 **IT 리소스**들을
+    - **On-Demand** 방식으로 요구 시 즉시 리소스를 배포하고
+    - 사용한 만큼 **종량 요금제** 로 비용을 지불할 수 있다.
 
 > ※ 용어: 온프레미스<br>
 > - 서버 같은 장비를 회사가 직접 사서 회사 안(자체 전산실이나 데이터센터)에 두고 운영하는 방식<br>
@@ -258,13 +252,15 @@ AI나 머신러닝에서는 대량의 데이터를 고성능 서버로 분석하
 ### AWS 글로벌 인프라
 
 - 리전, 가용 영역 및 데이터센터 간의 계층적 구성 관계
+    - DCs < AZs < Region
+    - DCs < Edge Location
 - AWS 글로벌 인프라를 활용한 신속한 서비스 배포 및 글로벌 비즈니스 확장
 - 리전 및 가용 영역의 식별 코드 체계
     - 서울 리전: **`ap-northeast-2`**
     - 도쿄 리전: **`ap-northeast-1`**
     - 서울 가용 영역: **`ap-northeast-2a`** ~ **`ap-northeast-2d`**
 - 데이터센터
-- 엣지 로케이션
+- 엣지 로케이션: 사용자와 가까운 곳에서 콘텐츠를 캐싱해 전달하는 거점 (CloudFront: AWS의 캐싱 서비스 등)
 
 ![1798431254335](image/cloud_security/1798431254335.png)
 
