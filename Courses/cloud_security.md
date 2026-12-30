@@ -344,6 +344,10 @@ AI나 머신러닝에서는 대량의 데이터를 고성능 서버로 분석하
     - 처음에는 캐싱 용도로 만들어졌다.
     - S3가 원본이면 S3에서 CloudFront로 보내는 데이터 전송 비용이 무료다.
     - Shield, WAF, Route 53도 엣지 로케이션을 기반으로 한다.
+- 고객 요구에 따라 로컬 영역(Local Zones), Wavelength, Outposts 같은 인프라도 제공한다.
+    - 로컬 영역: 특정 도시에서 가용 영역처럼 사용한다.
+    - Wavelength: 통신사와 협력해 애플리케이션에 빠른 속도를 지원한다.
+    - Outposts: 장비가 고객 전산실에 있어야 할 때 AWS 장비를 배달해 준다.
 
 ![1798431254335](image/cloud_security/1798431254335.png)
 
@@ -410,6 +414,8 @@ AI나 머신러닝에서는 대량의 데이터를 고성능 서버로 분석하
 
 AWS 계정은 AWS의 리소스를 관리하는 데 사용한다. 서로 다른 AWS 계정 사이에는 AWS 리소스를 공유할 수 없다.
 ![1798431182786](image/cloud_security/1798431182786.png)
+
+- AWS는 계정을 만들 때 12자리 계정 ID(Account ID)를 부여하며, 계정은 요금을 청구하는 단위이다.
 
 ### AWS 계정 생성 시 준비물
 ![1798431214077](image/cloud_security/1798431214077.png)
@@ -503,48 +509,29 @@ AWS 계정을 처음에 생성하면 사용자도 자동으로 만들어진다. 
 ### AWS 접근 도구
 
 - 관리 콘솔
-    - 서비스 설정 화면이다. 웹 브라우저에서 사용할 수 있다.
 - CLI
-    - 명령어로 조작 가능한 명령줄 도구이다. 관리 콘솔에서 할 수 없는 것도 가능하다.
 - SDK
-- IAM
-    - 서비스를 사용하기 위한 사용자 계정이다. 그룹이나 정책 등을 일괄로 관리할 수 있다.
+- 콘솔, CLI, SDK 어느 방식이든 권한이 있어야 작업할 수 있다. 권한이 없으면 권한 에러(Authorization Error)가 발생한다.
 
-- AWS CLI에 대한 명령어 예
+**서비스 관리가 가능한 여러 가지 기능**
+![1798605707229](image/cloud_security/1798605707229.png)
 
+**AWS CLI에 대한 명령어 예**
 1. i-12345678이라는 이름의 EC2 인스턴스를 시작한다.
-
-```bash
-aws ec2 start-instances --instance-ids i-12345678
-```
-
+    ```bash
+    aws ec2 start-instances --instance-ids i-12345678
+    ```
 2. S3 버킷의 목록을 표시한다.
+    ```bash
+    aws s3 ls
+    ```
 
-```bash
-aws s3 ls
-```
-
-### root 사용자
+### root 사용자 ★
 
 - AWS 계정 생성 email
-- 무한 권한
+- 무한(절대) 권한: 뭐든지 만들 수 있고, 뭐든지 삭제할 수 있다.
 
-```mermaid
-flowchart LR
-    root["AWS 계정<br>(root 사용자)"]
-    mail["이메일 주소"]
-    pw["암호"]
-    contact["연락처"]
-    pay["결제 정보"]
-    auth["웹 브라우저에서 이러한 정보를 입력하여 인증하고,<br>AWS의 각종 기능을 설정한다"]
-
-    root --- mail
-    root --- pw
-    root --- contact
-    root --- pay
-    mail --> auth
-    pw --> auth
-```
+![1798605743431](image/cloud_security/1798605743431.png)
 
 ## IAM - 루트 사용자
 
@@ -563,205 +550,108 @@ flowchart LR
 > - IAM 서비스 이용 권한을 갖는 IAM 사용자는 목적에 맞는 IAM 사용자를 생성하고 권한을 부여한 후
 > - IAM 사용자를 통해 일상적인 작업을 실행
 
+- 자격 증명(Credential): 아이디·패스워드나 특정 키처럼 인증에 쓰는 정보이다.
+- 루트 사용자의 이메일 주소와 패스워드를 다른 사람과 공유하면 위험하다.
+    - 비싼 리소스를 만들면 비용이 발생하고, 운영 중인 중요한 서비스를 삭제할 수도 있다.
+- 계정 관리자도 루트 대신 관리 권한이 있는 IAM 사용자로 로그인한다.
+
 ## IAM: 인증 및 권한 제어
+
+- IAM(Identity and Access Management): 인증과 인가를 설정하는 AWS 서비스이다.
+    - 인증(Authentication): 계정을 사용할 수 있는 유효한 사용자인지 확인한다.
+    - 인가(Authorization): 인증된 사용자가 어떤 작업을 할 수 있는지 정책으로 제어한다.
+- AWS 리소스를 보호하는 일차적인 보안 설정 도구이다.
+    - 서비스별 보안 가이드에서도 정책 기반의 권한 제어를 첫 번째로 권장한다.
 
 ### 인증
 
-```mermaid
-sequenceDiagram
-    participant U as 👤 사용자
-    participant A as AWS
-
-    rect rgb(225, 239, 255)
-        U->>A: 내 ID는 'alice'입니다. 비밀번호는 'alicepwd'입니다.
-    end
-    rect rgb(255, 235, 220)
-        A->>U: ID와 비밀번호 조합을 확인했으므로 인증합니다.
-    end
-```
-
-| ID | 비밀번호 |
-| :---: | :---: |
-| **alice** | **alicepwd** |
-| bob | bobpwd |
-| : | : |
+![1798605769647](image/cloud_security/1798605769647.png)
 
 ### 접근 허가
 
-```mermaid
-sequenceDiagram
-    participant A as 👤 alice(일반 사용자)
-    participant W as AWS
-    participant B as 👤 bob(관리자)
-
-    rect rgb(255, 235, 220)
-        A->>W: 서버를 만들어주세요.
-        W->>A: 당신은 그 권한이 없습니다.
-    end
-    rect rgb(225, 245, 225)
-        B->>W: 서버를 만들어주세요.
-        W->>B: 알겠습니다.
-    end
-```
-
-| ID | 정보 |
-| :---: | :---: |
-| alice | 로그인, 열람 |
-| bob | 로그인, 열람, **서버 생성** |
-| : | : |
+![1798605803855](image/cloud_security/1798605803855.png)
 
 ### User, Group, Policy
 
 - User VS. root
 
-```mermaid
-flowchart LR
-    subgraph person["🔑 사람"]
-        a["👤 사용자 A"]
-        b["👤 사용자 B"]
-    end
-    subgraph service["⛑️ 서비스, 애플리케이션"]
-        x["EC2<br>사용자 X"]
-        y["PHP<br>사용자 Y"]
-        z["Apache<br>사용자 Z"]
-    end
-```
+![1798605816533](image/cloud_security/1798605816533.png)
 
 ### 사용자와 그룹
 
-- 개별 접근 허가: 사용자가 많으면 권한 부여가 어렵다.
+- 개별 접근 허가
 
-```mermaid
-flowchart TB
-    root["👤 루트 사용자"]
-    u1["👤 사용자"]
-    u2["👤 사용자"]
-    u3["👤 사용자"]
+![1798605877583](image/cloud_security/1798605877583.png)
 
-    root -->|"허가"| u1
-    root -->|"허가"| u2
-    root -->|"허가"| u3
-```
+- 그룹에 접근 허가
 
-- 그룹에 접근 허가: 그룹에만 권한을 부여하면 되니 편리하다.
-
-```mermaid
-flowchart TB
-    root["👤 루트 사용자"]
-    subgraph group["그룹"]
-        u1["👤 사용자"]
-        u2["👤 사용자"]
-        u3["👤 사용자"]
-    end
-
-    root -->|"허가"| group
-```
+![1798605896041](image/cloud_security/1798605896041.png)
 
 ## IAM - AWS IAM과 접근 권한
 
 ### 다단계 인증과 다요소 인증(MFA)
 
-| 다단계 인증 | 다요소 인증(MFA) |
-| :---: | :---: |
-| 종류를 따지지 않고 2번 이상 인증한다 | 두 종류 이상의 인증을 사용한다 |
+![1798605934833](image/cloud_security/1798605934833.png)
+
+- MFA(Multi-Factor Authentication)는 암호 외에 인증 수단을 한 번 더 확인하는 방식이다.
+    - 루트 사용자는 무한 권한을 가지므로 MFA 설정을 권장한다. 기본으로는 설정되어 있지 않다.
+    - 관리 권한이 있는 중요한 IAM 사용자도 설정을 권장한다.
+    - 하드웨어 OTP 토큰(Gemalto, 현재 Thales), 보안 키(YubiKey), 스마트폰 인증 앱(Google Authenticator 등)을 지원한다.
+    - 사용하려면 장치를 해당 사용자에게 미리 등록해야 한다.
 
 ### User, Group, Policy
 
-- IAM 정책에 그룹이나 사용자를 연결한다.
-- 정책을 변경하면 연결된 그룹이나 사용자의 권한이 바뀐다.
-
-```mermaid
-flowchart LR
-    subgraph gx["IAM 그룹 X"]
-        a["🔑 IAM 사용자 A"]
-        b["🔑 IAM 사용자 B"]
-        c["🔑 IAM 사용자 C"]
-    end
-    d["🔑 IAM 사용자 D"]
-    e["🔑 IAM 사용자 E"]
-    i["🔑 IAM 사용자 I"]
-    p1["📄 정책 ①"]
-    p2["📄 정책 ②"]
-    subgraph gy["IAM 그룹 Y"]
-        f["🔑 IAM 사용자 F"]
-        g["🔑 IAM 사용자 G"]
-        h["🔑 IAM 사용자 H"]
-    end
-
-    gx --- p1
-    d --- p1
-    e --- p1
-    p1 --- gy
-    e --- p2
-    i --- p2
-    p2 --- gy
-```
+![1798605961144](image/cloud_security/1798605961144.png)
 
 ### IAM 사용자
 
 - AWS 계정내에서 만들어진 사용자
 - 개별 사용자는 고유한 자격증명을 소유
     - 관리콘솔: 사용자이름/암호
-    - CLI/SDK: Access key ID/Security Access key
+    - CLI/SDK: Access key ID/Secret Access Key
 - 부여된 권한의 범위내에서만 AWS 작업 가능
     - IAM사용자의 업무 역할에 따라 권한을 부여
 
-```mermaid
-flowchart LR
-    admin["👤 관리자"]
-    dev["👤 개발자"]
-    audit["👤 보안감사자"]
-    ec2["Instance"]
-    s3["S3"]
-    trail["AWS CloudTrail"]
-
-    admin --> ec2
-    admin --> s3
-    admin --> trail
-    dev --> ec2
-    audit -.-> s3
-    audit -.-> trail
-```
+![1798605983542](image/cloud_security/1798605983542.png)
 
 ### IAM 그룹
 
 - 권한을 그룹에 연결하면 그룹내 사용자들에게 상속의 방식으로 부여
 - IAM 사용자는 여러 그룹의 멤버 가능
 
-```mermaid
-flowchart TB
-    admins["👥 Admins"] --> ag
-    devs["👥 Developers"] --> dg
-    sec["👥 Security"] --> sg
-
-    subgraph ag[" "]
-        a1["관리자A"]
-        a2["관리자B"]
-    end
-    subgraph dg[" "]
-        d1["개발자A"]
-        d2["개발자B"]
-        d3["개발자C"]
-    end
-    subgraph sg[" "]
-        s1["감사자A"]
-        s2["감사자B"]
-    end
-```
+![1798605994133](image/cloud_security/1798605994133.png)
 
 ## IAM - AWS IAM 정책
 
-### 정책
+### 정책 ★
 
 - 정책: 어떤 서비스 기능에 어떤 조작을 할 수 있는지 정의
     - IAM 사용자, 그룹 및 IAM 역할, AWS 리소스에 정책을 연결
     - JSON 형식의 정책문서
+    - 먼저 사용자에게 필요한 작업과 리소스를 식별하고, 그에 맞는 정책을 만들어 부여한다.
 - 관리형 정책: 재사용 가능
     - AWS 관리형 정책: AWS 제공 → 사용이 편하다
+        - 이름은 주로 `Amazon서비스이름FullAccess`, `Amazon서비스이름ReadOnlyAccess` 같은 형식이다.
+        - `AmazonS3ReadOnlyAccess`는 목록 보기와 다운로드는 되지만 버킷 생성·삭제와 업로드는 안 된다.
     - 고객 관리형 정책: 고객이 직접 생성 → 세밀한 권한 설정이 가능하다.
+        - 정책 생성기(Policy Generator)에서 항목을 선택하면 JSON이 만들어진다.
+        - AWS 관리형 정책을 복사해 일부만 수정해서 만들 수도 있다.
 - inline 정책: 싱글 identity(IAM 사용자, 그룹, 역할)에 연결(policy:identity = 1:1)
+    - 개체(사용자, 그룹, 역할)에 포함되는 일회성 정책이다.
+    - 사용자를 삭제하면 인라인 정책도 함께 삭제된다.
+    - 관리형 정책은 사용자를 삭제해도 없어지지 않는다.
 
-### 정책 문서의 구성 요소
+### AWS 리소스 권한 제어 방식
+
+- 자격 증명 기반: IAM 정책
+- 리소스 기반: S3, Glacier, KMS, SQS 등
+- IAM 정책은 자격 증명 기반(사용자 중심 기반)이며, 모든 AWS 서비스의 권한을 제어할 수 있다.
+- 리소스 기반 정책은 일부 서비스만 지원한다. 만든 리소스(S3 버킷, 백업 볼트, KMS 키, SQS 큐)의 화면에 들어가서 만든다.
+- S3는 IAM 정책과 버킷 정책 둘 다로 권한을 제어할 수 있다.
+    - 버킷 정책은 선택 사항이며, 필요하면 만든다.
+    - 두 정책의 JSON 형식은 거의 같고, 버킷 정책에는 대상을 지정하는 `Principal`이 추가된다.
+
+### 정책 문서의 필수 구성 요소
 
 | 요소 | 설명 |
 | :---: | --- |
@@ -769,6 +659,13 @@ flowchart TB
 | **Action** | 서비스 특정 작업 |
 | **Resource** | 리소스 이름(ARN) |
 
+- 정책은 권한 세트의 집합이며, 하나의 정책에 여러 권한 세트를 넣을 수 있다.
+- Effect, Action, Resource는 필수이며 순서는 상관없다.
+- Action은 `서비스:작업` 형식이다. `*`는 모든 작업을 뜻한다. 예) `ec2:*`
+- Resource의 `*`는 Action에서 지정한 서비스의 모든 리소스를 뜻한다.
+- ARN(Amazon Resource Name): 특정 리소스를 지정하는 이름 형식이다.
+    - `arn:aws:서비스:리전코드:계정ID:리소스`
+    - 계정 ID는 AWS가 계정마다 부여하는 12자리 숫자이다.
 - 허용 예
 
 ```json
@@ -842,56 +739,40 @@ flowchart TB
 }
 ```
 
+- Condition은 선택 요소이며, 조건이 참일 때만 정책을 적용한다.
+    - 위 예는 리전이 `us-east-2`인 EC2의 생성, 시작, 중지, 재부팅만 허용한다.
+    - Condition이 없으면 모든 리전에 적용된다.
+    - IAM은 계정 단위(글로벌) 서비스이므로, 리전을 제한하려면 Condition을 사용한다.
+
+보안상 권장하는 내용은 *을 사용하지 않고, Condition을 쓰는 것을 추천한다.
+
+- 최소 권한 부여는 권한 설정의 기본 원칙이다. 필요한 작업을 먼저 식별하고 꼭 필요한 권한만 허용한다.
+    - `*`보다는 허용할 작업을 하나씩 명시한다.
+
 > ※ 자료 출처: AWS Document(docs.aws.amazon.com)
 
 ### 정책 평가 우선순위
 
-```mermaid
-flowchart TB
-    start{{"Decision starts with Deny"}}
-    eval["Evaluate all applicable policies"]
-    q1{"Is there an explicit deny?"}
-    d1(["Final decision: Deny<br>(explicit deny)"])
-    q2{"Is there an Allow?"}
-    allow(["Final decision is Allow"])
-    d2(["Final decision is Deny<br>(implicit deny)"])
+![1798606031638](image/cloud_security/1798606031638.png)
 
-    start --> eval --> q1
-    q1 -->|"Yes"| d1
-    q1 -->|"No"| q2
-    q2 -->|"Yes"| allow
-    q2 -->|"No"| d2
+1. 명시적 deny
+2. 명시적 allow
+3. 암시적 deny
 
-    classDef deny fill:#f08080,stroke:#a33,color:#000
-    classDef ok fill:#a8d88a,stroke:#484,color:#000
-    class d1,d2 deny
-    class allow ok
-```
+- 사용자에게 직접 부여한 정책과 그룹에서 상속받은 정책, 대상 리소스의 정책을 모두 합쳐서 평가한다.
+    - 명시적 deny가 하나라도 있으면 다른 allow와 상관없이 거부한다.
+    - deny가 없고 명시적 allow가 있으면 허용한다.
+    - 둘 다 없으면 암시적 deny로 거부한다.
+- 명시적 deny는 다른 정책에서 allow가 부여되는 경우를 미리 막을 때 사용한다.
 
 ### IAM 작동 방식
 
-```mermaid
-flowchart TB
-    subgraph main["AWS Account ID 123456789012"]
-        principal["Principal<br>User, Role, Federated User, Application"]
-        request["Request<br>Actions/Operations, Resources,<br>Request information"]
-        authz["Authorization<br>Identity-based policies, Other policies,<br>Resource-based policies"]
-        actions["Actions(Console) or Operations(API/CLI)<br>EC2: RunInstances, StartInstances, StopInstances<br>IAM: CreateUser, DeleteUser, GetUser<br>S3: CreateBucket, DeleteBucket, ListBucket"]
-        resources["Resources<br>EC2: Instances, Security groups, Volumes<br>IAM: Groups, Roles, Users<br>S3: Buckets, Objects"]
-    end
-    subgraph other1["AWS Account ID 012345012345"]
-        u1["User"] --> r1["Request"]
-    end
-    subgraph other2["AWS Account ID 112233445566"]
-        u2["User"] --> r2["Request"]
-    end
-
-    principal -->|"Authentication"| request
-    request --> authz --> actions --> resources
-    authz -.- u2
-```
+![1798606088217](image/cloud_security/1798606088217.png)
 
 > 출처: https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html
+
+- 보안 주체(Principal)가 요청하면 먼저 인증하고, 그다음 부여된 정책을 확인해 인가한다.
+    - 인증에는 콘솔은 사용자 이름과 암호, CLI·SDK는 액세스 키와 비밀 액세스 키를 사용한다.
 
 ## IAM 대시보드를 이용해 안전성 확인하기
 
@@ -927,28 +808,45 @@ flowchart TB
 2. 최소 암호 길이를 `10`자로 하고, 소문자와 숫자 필수를 선택한다.
 3. `변경 내용을 저장합니다`를 누른다.
 
-## 실습6 - IAM을 통한 인증 및 권한 제어
+### 실습6 - IAM을 통한 인증 및 권한 제어
 
 1. 관리자 유저로 콘솔에 로그인한다.
-    - skxxxx로 로그인
-2. IAM > User에서 IAM User `testuserxxxxx`를 생성한다.
-    - 정책 부여 X
+    - skxxxx로 로그인 → 관리자로 생각한다.
+2. IAM > IAM User에서 IAM User `testuserxxxxx`를 생성한다.
+    - `AWS Management Console에 대한 사용자 액세스 권한 제공` 체크
+    - `사용자는 다음 로그인 시 새 암호를 생성해야 합니다.` 체크 해제
+    - 정책 부여가 되어 있지 않은 상태
     - 콘솔 로그인 암호 설정
-3. `testuserxxxxx`로 로그인하여 작업을 확인한다. (S3 → X)
+    - 권한 설정 아무것도 안 함
+3. `testuserxxxxx`로 로그인하여 작업을 확인한다. (EC2, S3 → X)
+    - 로그아웃 > IAM username: `testuserxxxxx`, Password 입력
 4. 관리자 유저로 로그인하여 `testuserxxxxx`에 정책(`AmazonS3FullAccess`)을 부여한다.
-5. `testuserxxxxx`로 로그인하여 작업을 확인한다. (S3 → O)
+    - IAM > IAM 사용자 > 자신의 `testuserxxxxx` 선택 > `권한 추가` 클릭 > 직접 정책 연결 > `AmazonS3FullAccess` 검색 > `AmazonS3FullAccess` 체크 > `다음` 클릭 > 권한 추가
+    ![2026-12-30_144544](image/cloud_security/2026-12-30_144544.png)
+5. `testuserxxxxx`로 로그인하여 작업을 확인한다. (S3 → O, EC2 → X)
     - 버킷 생성 및 객체 업로드
+    - `AmazonS3FullAccess`에는 EC2 권한이 없으므로, EC2 작업은 암시적 deny로 계속 거부된다.
+6. 실습 마무리: 만든 사용자와 정책은 삭제하지 않는다.
+    - 한 계정을 여러 명이 쓰므로 다른 사용자와 기존 설정은 변경하거나 삭제하지 않는다.
+    - 원래 보안 가이드에서는 불필요한 사용자와 정책을 삭제한다.
 
-## 실습7 - AWS CLI 접근 및 사용
+### 실습7 - AWS CLI 접근 및 사용
 
-### CLI 접근을 위한 Access key id, Secret access key 생성
+#### CLI 접근을 위한 Access key id, Secret access key 생성
 
-1. IAM > User로 이동한다.
+1. IAM > IAM 사용자로 이동한다.
 2. 유저(`testuserxxxxx`) → `보안 자격 증명` → `액세스 키 만들기`를 누른다.
+    - 사용 사례: Command Line Interface(CLI) 선택 > 다음 클릭 > 액세스 키 만들기
 3. 액세스 키 및 보안 키를 복사한다.
+    - 액세스 키는 이 때만 볼 수 있으므로 잘 복사해서 보관한다.
 4. `aws configure`로 CLI에 접근한다.
+    - aws cli 다운로드 검색 > Window > MSI installer - Current user > `https://awscli.amazonaws.com/AWSCLIV2-User.msi` 클릭해서 다운로드
 
-### AWS CLI 설치 및 경험
+#### AWS CLI 설치 및 경험
+
+[AWS CLI Command Reference](https://docs.aws.amazon.com/cli/latest/)
+
+[s3 Reference](https://docs.aws.amazon.com/cli/latest/reference/s3/)
 
 ```bash
 aws configure
@@ -958,53 +856,36 @@ aws s3 cp s3://bucketname/object .
 ls
 ```
 
+- `aws configure`: 액세스 키와 비밀 액세스 키를 입력해 CLI를 연결한다.
+- `aws s3 ls`: 버킷 목록을 확인한다.
+- `aws s3 ls s3://bucketname`: 버킷의 객체 목록을 확인한다.
+- `aws s3 cp s3://bucketname/object .`: 객체를 현재 로컬 폴더(`.`)로 다운로드한다.
+    - 원본과 대상의 자리를 바꾸면 업로드한다.
+- CLI도 콘솔과 같이 해당 사용자에게 부여된 권한만큼만 작업할 수 있다.
+
 ## IAM - AWS IAM 역할
 
-- 역할(Role): 임시 권한 부여
-    - User의 임시 권한 필요시
-    - 서비스가 서비스를 액세스 할 때
-    - 자격 증명 연동
+- 역할(Role): 임시 권한이 필요할 때 부여한다.
+    - Role을 사용하는 경우 ★
+        - User의 임시 권한 필요시
+            - 영구적으로 권한을 부여하는 것은 최소권한 부여 정책에 맞지 않는다. static한 사용자를 두는 것은 바람직하지 않다.
+        - 서비스가 서비스를 액세스 할 때
+            - 예) EC2가 S3를 건드릴 때, Role을 EC2에게 위임해서 사용해야 한다.
+        - 자격 증명 연동
+            - organization: 다수의 관리를 제어해서 작업할 수 있다
 - 역할에 부여하는 정책
     - 권한 정책
     - 신뢰 정책
 
-```mermaid
-flowchart LR
-    trust["① Trust<br>Who can assume this role<br>(Defined by the role trust policy)"]
-    role["⛑️ IAM Role"]
-    perm["② Permissions<br>What you can do after assuming a role<br>(Defined by IAM permissions policies)"]
-
-    trust --- role --- perm
-```
+![1798607234709](image/cloud_security/1798607234709.png)
 
 ### 서비스가 서비스를 액세스 할 때
 
-```mermaid
-flowchart LR
-    ec2["⛑️ EC2 Instance"]
-    s3["S3 Bucket"]
-
-    ec2 --> s3
-```
+![1798607250659](image/cloud_security/1798607250659.png)
 
 ### 계정간의 AWS 리소스 접근
 
-```mermaid
-sequenceDiagram
-    participant U as 👤 IAM User<br>(Dev Account 111111111111)
-    participant R as ⛑️ IAM/STS Role<br>(Prod Account 999999999999)
-    participant S as Resources<br>(Prod Account)
-
-    rect rgb(225, 239, 255)
-        U->>R: ① API call to STS:AssumeRole
-    end
-    rect rgb(255, 235, 220)
-        R->>U: ② Return temporary security credentials
-    end
-    rect rgb(225, 245, 225)
-        U->>S: ③ Call AWS APIs using temporary security credentials
-    end
-```
+![1798607283054](image/cloud_security/1798607283054.png)
 
 > ※ 그림 출처: AWS(aws.amazon.com)
 
@@ -1017,6 +898,8 @@ sequenceDiagram
 - 권한 위임: role 사용
 - MFA 설정
 - 정책 검증
+    - IAM > 대시보드 > 도구 > 정책 시뮬레이터 > 자격 증명 추가: `testuser` > 작업 추가: s3 > `모든 작업` 체크 > 시뮬레이션 
+    ![2026-12-30_170430](image/cloud_security/2026-12-30_170430.png)
 
 ## IAM - 권한 경계
 
@@ -1025,15 +908,7 @@ sequenceDiagram
     - 유저 혹은 역할에 부여할 수 있는 최대 권한을 설정
     - 자격 증명 기반 정책과 권한 경계 모두에서 허용되는 작업만 수행하도록 허용: 교집합 허용
 
-```mermaid
-flowchart LR
-    boundary["Permissions boundary"]
-    identity["Identity-based policy"]
-    effective["✅ Effective permissions"]
-
-    boundary --> effective
-    identity --> effective
-```
+![1798607306768](image/cloud_security/1798607306768.png)
 
 - 예시
     - 권한 경계: `AmazonS3ReadOnlyAccess`(AWS 관리형)
@@ -1465,8 +1340,22 @@ VPC안의 리소스를 보호하려면 외부로부터의 접근에 제한을 �
 ### 체인 다이어그램
 
 ![1798529562250](image/cloud_security/1798529562250.png)
-
 > ※ 그림 출처: AWS(aws.amazon.com)
+
+- 보안상 0.0.0.0을 사용하는 것은 바람직하지 않다.
+- 체인: 보안 그룹의 소스에 IP 주소 대신 다른 보안 그룹을 지정해 사슬처럼 연결하는 방식이다.
+    - 사용자 → ELB 보안 그룹 → 웹 서버 보안 그룹 순서로 허용한다.
+    - 웹 서버는 ELB 보안 그룹에서 오는 HTTP(80), TCP 3000 요청만 받으므로 사용자가 직접 접속할 수 없다.
+    - ELB의 IP 주소가 바뀌거나 웹 서버가 늘어나도 규칙을 고칠 필요가 없다.
+- SSH(22)는 `205.251.233.55/32`처럼 지정한 IP에서만 허용한다. `/32`는 주소 1개를 뜻한다.
+- 누구나 접속하는 웹 서비스의 ELB는 HTTP(80), HTTPS(443)를 `0.0.0.0/0`으로 연다.
+- 서비스를 생성한 결과물을 리소스라고 하며, AWS는 리소스마다 구분할 수 있는 ID를 붙인다.
+    - 예) 인스턴스 `i-...`, 인터넷 게이트웨이 `igw-...`, 보안 그룹 `sg-...`
+- 3티어(웹 → 애플리케이션 → DB) 구성에서는 각 티어의 소스에 앞단 보안 그룹 ID를 지정한다.
+    - 웹: HTTP(80), HTTPS(443), 소스 `0.0.0.0/0`
+    - 애플리케이션: HTTP(80), 소스는 웹 보안 그룹 ID
+    - DB: MySQL(3306), 소스는 애플리케이션 보안 그룹 ID
+- 소스를 `0.0.0.0/0`으로 해도 서비스는 동작하지만, 앞단 보안 그룹으로 제한하는 것을 권장한다.
 
 ### NACL
 
@@ -1633,6 +1522,10 @@ VPC안의 리소스를 보호하려면 외부로부터의 접근에 제한을 �
 - AWS 관리형 AMI: AWS가 제공하는 템플릿이다. 예) Amazon Linux 2023
 - 고객 생성 AMI
     - 인스턴스에 소프트웨어 설치, 패치, 설정을 한 뒤 그대로 **골든 이미지**를 만든다.
+        - 골든 이미지: 필수 프로그램, 보안 설정, 최신 패치를 적용하고 검증해 표준으로 삼는 서버 이미지이다.
+        - AWS에서는 AMI로 만든다. 다만 모든 AMI가 골든 이미지인 것은 아니다.
+        - 모든 서버가 같은 보안 설정으로 시작할 수 있다.
+        - 패치가 나오면 새로 만들어야 하고, 비밀번호나 액세스 키는 넣지 않는다.
     - 같은 구성의 인스턴스를 반복 작업 없이 찍어낼 수 있다.
     - 인스턴스의 백업본으로도 사용할 수 있다.
 - AWS Marketplace AMI
@@ -2023,25 +1916,8 @@ VPC안의 리소스를 보호하려면 외부로부터의 접근에 제한을 �
 
 ## 웹 서버란?
 
-- 웹 서버의 역할
-
-```mermaid
-flowchart LR
-    client["💻 PC 브라우저<br>📱 모바일 애플리케이션"]
-    subgraph server[" "]
-        web["웹 서버"]
-        html["📄 HTML 파일"]
-        prog["⚙️ 프로그램"]
-    end
-    db[("DB 서버")]
-
-    client -->|"요청"| web
-    web -->|"HTML/JSON 등"| client
-    html -->|"로딩"| web
-    prog -->|"실행 결과"| web
-    prog -->|"SQL"| db
-    db -->|"검색 결과"| prog
-```
+웹 서버의 역할
+![1798595350058](image/cloud_security/1798595350058.png)
 
 ## 웹 서버 준비하기 - EC2 리뷰
 
@@ -2059,49 +1935,53 @@ flowchart LR
 
 1. 이전 실습의 네트워크 환경을 확인한다.
 2. 콘솔 > EC2 > EC2 생성에서 웹서버를 생성한다.
+    - 이름: `WebServer`
     - Amazon Linux2 [Amazon Linux2023]
     - t2.micro [t3.micro]
-    - NW 환경: **MyVPC > MyPubSubnet**
-    - 공인 IP 자동 할당: **활성화**
-    - 보안 그룹: 80, 443 (, 22)
-    - 사용자 데이터(UserData)
+    - 키페어: 키 페어 없이 계속 진행
+    - 네트워크 설정
+        - 서브넷: a로 끝나는 가용영역에 있는 `MyPubSubnet`
+        - 퍼블릭 IP 자동 할당: `활성화`
+        - 보안 그룹 규칙 추가
+            - 유형: HTTP
+            - 소스 유형: 위치 무관
+            - EC2를 만들며 생성하는 보안 그룹에는 SSH(22, `0.0.0.0/0`) 규칙이 기본으로 들어 있다. 필요 없으면 제거한다.
+            - 보안 그룹 메뉴에서 따로 만들면 인바운드 규칙이 비어 있다.
+    - 고급 세부 정보
+        - 사용자 데이터 
+            ```bash
+            #!/bin/sh
 
-```bash
-#!/bin/sh
-
-dnf upgrade -y
-dnf install -y httpd wget php-mysqli php
-echo "My home page Emma" >> /var/www/html/index.html
-systemctl start httpd
-systemctl enable httpd
-```
-
-3. 웹브라우저를 통해 웹서버에 접근한다.
+            dnf upgrade -y
+            dnf install -y httpd wget php-mysqli php
+            echo "My home page 본인이름" >> /var/www/html/index.html
+            systemctl start httpd
+            systemctl enable httpd
+            ```
+            - `dnf`: `yum`의 상위 버전으로, 패키지를 설치하거나 업데이트한다.
+            - `echo 문자열 >> 파일`: 화면에 출력할 내용을 파일에 넣는다. 파일이 없으면 만든다.
+            - `systemctl start httpd`: 웹 서버를 구동한다.
+            - `systemctl enable httpd`: 재부팅할 때마다 웹 서버를 자동으로 구동한다.
+            - 붙여 넣을 때 보이지 않는 문자가 들어가거나 글자가 빠지지 않았는지 확인한다.
+3. 웹브라우저를 통해 웹서버에 접근한다.(`http://퍼블릭IPv4주소`)
 4. Security Group을 변경해 접근해본다. (인바운드룰 80 삭제 후 접근)
-
-```mermaid
-flowchart TB
-    subgraph region["Seoul Region (ap-northeast-2)"]
-        subgraph vpc["MyVPC (10.0.0.0/16)"]
-            igw["Internet Gateway"]
-            subgraph a["Availability Zone (ap-northeast-2a)"]
-                p1["MyPubSubnet (10.0.1.0/24)<br>WebServer (T2)"]
-                v1["MyPriSubnet (10.0.3.0/24)"]
-            end
-            subgraph c["Availability Zone (ap-northeast-2c)"]
-                p2["MyPubSubnet2 (10.0.2.0/24)"]
-                v2["MyPriSubnet2 (10.0.4.0/24)"]
-            end
-        end
-        ami["Amazon Machine Image (Web Application)"]
-    end
-```
-
+    - 보안 > 보안 그룹 > 보안 그룹 편집 > 규칙 저장
+        - 유형: HTTP
+            - 소스 유형: 내 IP
+            - 소스: 네이버에서 `내 IP` 검색
+    - 인바운드 규칙 편집 > HTTP 규칙 삭제
+    - (선택) 보안 그룹의 아웃바운드 규칙을 모두 삭제하고 SSH 접속을 확인한다. (상태 저장)
+    - (선택) NACL의 아웃바운드 허용 규칙을 삭제하고 SSH 접속을 확인한다. (상태 비저장)
 5. 실습 마무리
     - WebServer(EC2) AMI를 생성한다: `myami01`
-    - EC2를 종료한다.
+        - 인스턴스 선택 > 작업 > 이미지 및 템플릿 > 이미지 생성 > 이미지 탭 > AMI > 생성된 AMI 확인
+        - 웹 서버가 제대로 동작하는 것을 확인한 뒤 이미지를 만든다.
+        - AMI 상태가 `대기 중`에서 `사용 가능`이 되면 생성이 끝난 것이다.
+    - EC2를 종료한다. (인스턴스 선택 > 인스턴스 상태 > 인스턴스 종료)
 
 > ※ 다음 실습 활용을 위해 MyVPC와 AMI는 삭제하지 않는다.
+
+![1798595455056](image/cloud_security/1798595455056.png)
 
 ### 웹서버 네트워크 연결 문제시
 
@@ -2110,6 +1990,10 @@ flowchart TB
     - 공인IP 할당
     - 퍼블릭 서브넷에 위치
         - 서브넷에 연결된 라우팅 테이블에 IGW가 있는지
+- 외부에 노출하려면 퍼블릭 서브넷, 퍼블릭 IP, 보안 그룹의 서비스 포트 허용이 모두 필요하다.
+    - 가장 빠르게 확인할 수 있는 보안 그룹부터 본다.
+- AWS 설정이 모두 맞으면 OS 수준을 확인한다.
+    - 패키지 설치, `index.html`, 웹 서버 프로세스를 인스턴스에 접속해 확인한다.
 
 # <a id="aws-elb"></a>7. 로드 밸런서 준비하기
 
@@ -2930,10 +2814,8 @@ flowchart TB
 
 ## 스토리지
 
-- 다양한 데이터 저장 매체
-    - SSD, 하드 디스크
-    - 드롭박스, 원드라이브 등
-    - USB 메모리
+다양한 데이터 저장 매체
+![1798604572464](image/cloud_security/1798604572464.png)
 
 ### 스토리지와 메모리 비교
 
@@ -2949,58 +2831,30 @@ flowchart TB
 
 - S3(Simple Storage Service)
     - **객체기반** 클라우드 스토리지 서비스(데이터 저장 및 관리)
+- AWS는 EC2, S3, SQS 세 가지 서비스로 시작했고, 지금은 300여 개이다.
+- S3는 오래되고 많이 사용하는 서비스라 고객 요구가 반영되어 기능이 많다.
 
 ### S3 조작 범위
 
-| 항목 | 매니지드 서비스(S3) | 독자 도입(EBS 등) |
-| :---: | :---: | :---: |
-| 데이터 관리 | 직접 | 직접 |
-| 모니터링 | S3 조작 범위 | 직접 |
-| 스케일링 | S3 조작 범위 | 직접 |
-| OS | S3 조작 범위 | 직접 |
-
-- S3 조작 범위는 AWS 이용자는 의식할 필요 없다.
+![1798604598086](image/cloud_security/1798604598086.png)
 
 ### 리전 범위 객체 저장소
 
-- VPC와 S3의 관계: S3는 VPC 바깥쪽에 생성
-
-```mermaid
-flowchart TB
-    net(("☁️ Internet"))
-    subgraph vpc["VPC"]
-        alb["Application Load Balancer"]
-        w1["웹 서버"]
-        w2["웹 서버"]
-        db[("데이터베이스 서버")]
-    end
-    s3["S3"]
-
-    net --> alb
-    net -->|"인터넷으로부터 직접 접근"| s3
-    w2 -->|"VPC로부터 접근"| s3
-```
+**VPC와 S3의 관계**
+![1798604629930](image/cloud_security/1798604629930.png)
 
 ### S3 기능: 파일 업로드와 다운로드
 
-```mermaid
-sequenceDiagram
-    participant U as 👤 사용자
-    participant S as 🌐 S3
+- 수신 요청을 보내고 해당 데이터를 다운로드한다.
+![1798604723681](image/cloud_security/1798604723681.png)
 
-    rect rgb(225, 239, 255)
-        U->>S: 이 파일이 필요하다(GET)
-        S->>U: 파일 전송(다운로드)
-    end
-    rect rgb(255, 235, 220)
-        U->>S: 이 파일을 저장한다(PUT)
-        U->>S: 파일 전송(업로드)
-    end
-```
+- 송신 요청을 보내고 해당하는 데이터를 업로드한다.
+![1798604750900](image/cloud_security/1798604750900.png)
 
 ### S3 특징
 
-- S3는 견고한 서비스
+**S3는 견고한 서비스**
+![1798604856968](image/cloud_security/1798604856968.png)
 
 | 특징 | 설명 |
 | :---: | --- |
@@ -3019,20 +2873,14 @@ bucketname.s3.regioncode.amazonaws.com/img01.jpg
 ```
 
 - 버킷: S3에서 관리하는 데이터의 한 단위. 버킷은 여러 개 만들 수 있음
+    - 버킷은 파일을 담는 바구니이며, S3를 만든다는 것은 버킷을 만드는 것이다.
+- 객체(오브젝트): 파일 콘텐츠와 속성 정보를 묶은 저장 단위이다. 파일 형식에 영향을 받지 않는다.
+- 버킷 이름을 기반으로 도메인 이름이 만들어지므로 버킷 이름은 고유해야 한다.
+    - URL로 접근할 수 있어 웹 스토리지라고도 한다.
+- 접근 권한은 본인만, 특정 사용자, 누구나(퍼블릭)로 제어할 수 있다.
+- EBS는 EC2에 종속된 디스크 저장 공간이고, S3는 파일 저장소로 의미가 다르다.
 
-```mermaid
-flowchart TB
-    subgraph s3["S3"]
-        subgraph bucket["버킷"]
-            obj(("객체"))
-            subgraph folder["폴더"]
-                o1(("객체"))
-                o2(("객체"))
-                o3(("객체"))
-            end
-        end
-    end
-```
+![1798607086051](image/cloud_security/1798607086051.png)
 
 ## S3 버킷 생성하기
 
@@ -3047,45 +2895,25 @@ flowchart TB
 
 1. 콘솔 > S3 > 버킷 생성에서 간단한 S3 버킷을 생성한다. (버킷 이름 유일하게)
 2. 버킷 생성 후 파일을 업로드 및 다운로드한다.
+    - 객체 이름을 눌러 URL을 확인한다. `열기`는 브라우저가 읽을 수 있는 형식의 파일에서 사용한다.
+    - 다운로드: 객체 선택 > 작업 > 다운로드
 3. 실습 마무리
     - 객체 삭제
     - 버킷 삭제
+        - 목록에는 계정의 모든 리전 버킷이 보인다. 본인이 만든 버킷만 삭제한다.
+        - 버킷은 객체를 모두 삭제해 비운 뒤에 삭제할 수 있다.
+    - 객체와 버킷을 삭제할 때는 화면에서 요구하는 확인 문구를 입력한다.
 
 ## 버킷 정책과 사용자 정책
 
-- 버킷 정책: 버킷 단위로 설정
-- 사용자 정책: 사용자 단위로 설정
-- ACL
+- 버킷 정책과 사용자 정책
 
-```mermaid
-flowchart BT
-    u1["👤 일반 사용자"]
-    u2["👤 일반 사용자"]
-    admin["👤 관리자"]
-    b1["🪣 버킷 1"]
-    b2["🪣 버킷 2"]
-    b3["🪣 버킷 3"]
-
-    u1 -->|"접속"| b1
-    u1 --x b2
-    u2 -->|"접속"| b2
-    admin -->|"접속"| b1
-    admin -->|"접속"| b2
-    admin -->|"접속"| b3
-```
+    ![1798605044053](image/cloud_security/1798605044053.png)
 
 - S3에 대한 액세스 제한을 설정할 수 있다.
     - 보안 주체(누가), 작업(무엇을), 리소스(어떤 것에 대해), 효과(가능 or 불가능)
 
-```mermaid
-flowchart LR
-    u["👤 일반 사용자<br>보안 주체(누가)"]
-    r1["🪣 리소스 (어떤 것에 대해)"]
-    r2["🪣 리소스"]
-
-    u -->|"⭕ GET 작업(무엇을)"| r1
-    u --x|"불가능"| r2
-```
+    ![1798605111288](image/cloud_security/1798605111288.png)
 
 ### 버킷 정책 예
 
@@ -3129,10 +2957,16 @@ flowchart LR
 
 1. 콘솔 > S3 > 버킷 생성에서 S3 버킷을 생성한다. (버킷 이름 유일하게)
 2. 버킷 생성 후 파일을 업로드 및 다운로드한다.
+    - 업로드 > 파일 추가 > 업로드 > 닫기
 3. 퍼블릭 권한 주기: 버킷 > 권한 > 버킷정책
-4. 실습 마무리
+    - 파일 선택 > `열기` 클릭
+    - 다운로드: 버킷 > 생성한 버킷 > 객체 선택 > `다운로드` 클릭
+    ![2026-12-30_112330](image/cloud_security/2026-12-30_112330.png)
+1. 실습 마무리
     - 객체 삭제
+        - 객체 선택 > 삭제 클릭 > 객체 삭제 > 닫기
     - 버킷 삭제
+        - 버킷 선택 > 삭제
 
 ## 생각해보기 - 어떻게 접근 권한을 제어하면 좋을까?
 
@@ -3148,9 +2982,7 @@ flowchart LR
 
 ## S3 비용
 
-- S3 요금 = 저장 용량 + 전송량
-    - 저장 용량: 데이터를 저장한 양에 따라 과금 (데이터 저장 요금)
-    - 전송량: 데이터를 주고받은 전송량에 따라 과금 (데이터 전송 요금)
+![1798605186168](image/cloud_security/1798605186168.png)
 
 ## 스토리지 클래스 및 수명주기
 
@@ -3158,19 +2990,11 @@ flowchart LR
 
 - 스토리지 클래스는 사용자의 사용 목적에 따라 선택할 수 있다.
 
-| 클래스 | 설명 |
-| :---: | --- |
-| Standard | Standard |
-| IT | 상황에 따라서 계층을 바꿀 수 있다 |
-| IA | 저장 비용은 싸지만 전송량에 대한 비용이 비싸다 |
-| Glacier | 아카이브를 사용하는 데 적합하다 |
+![1798605216298](image/cloud_security/1798605216298.png)
 
 - 액세스 빈도에 따라 두 계층을 이동한다.
 
-```mermaid
-flowchart LR
-    hot["빈번한 액세스 계층"] <-->|"액세스 빈도에 따라 계층을 이동한다"| cold["간헐적 액세스 계층"]
-```
+![1798611487303](image/cloud_security/1798611487303.png)
 
 | 구분 | Standard | Standard - Infrequent Access | Reduced Redundancy Storage |
 | :---: | :---: | :---: | :---: |
@@ -3179,60 +3003,26 @@ flowchart LR
 
 - Standard 클래스와 Glacier 클래스의 차이
 
-```mermaid
-flowchart LR
-    subgraph normal["일반적인 스토리지 클래스"]
-        u1["👤 사용자"] <--> s["일반적인 스토리지 클래스"]
-    end
-    subgraph gl["Glacier"]
-        files["📦 파일"] --> g["❄️ Glacier"] -->|"다른 버킷으로 옮긴다"| b["🪣 버킷"] --> u2["👤 사용자"]
-    end
-```
+![1798605256536](image/cloud_security/1798605256536.png)
 
 ### S3 수명주기
 
 - 객체가 정기적으로 수행할 작업을 설정할 수 있다.
 
-```mermaid
-flowchart LR
-    std["표준 클래스"] -->|"다른 클래스로 이동"| low["적은 비용의 클래스"] -->|"다른 클래스로 이동"| arc["아카이브용 클래스"]
-    std -->|"유지 기간 종료"| t1["🗑️ 쓰레기통"]
-    low -->|"유지 기간 종료"| t2["🗑️ 쓰레기통"]
-    arc -->|"유지 기간 종료"| t3["🗑️ 쓰레기통"]
-```
+![1798605284289](image/cloud_security/1798605284289.png)
 
 ## S3 웹 사이트 호스팅
 
 - S3 추가 기능: 정적 웹 사이트 호스팅
 - S3를 웹 서버로 사용한다.
 
-```mermaid
-flowchart LR
-    subgraph file["파일 서버로 사용한다"]
-        u0["👤 일반 사용자"] --> f["🪣 버킷"]
-    end
-    subgraph web["웹 서버로 사용한다"]
-        u1["👤 일반 사용자"] --> w["🌐🪣 버킷"]
-        u2["👤 일반 사용자"] --> w
-        u3["👤 일반 사용자"] --> w
-    end
-```
-
-- 버킷명과 URL: `http://gihyo.bucket.marvelous.sample`에서 `gihyo.bucket.marvelous.sample` 부분을 버킷명으로 지정한다.
+![1798605316550](image/cloud_security/1798605316550.png)
 
 ## S3 버전 관리
 
 - 버전 관리의 의미: 버전 관리를 통해 파일 복원
 
-```mermaid
-flowchart LR
-    keep["버전을 관리한다<br>ver1, ver2, …, 바로 이전 버전, 최신 버전"]
-    copy["바로 이전 버전을 복사한다"]
-    del["최신 버전을 삭제한다"]
-
-    keep -->|"복원하려면"| copy
-    keep -->|"복원하려면"| del
-```
+![1798605401788](image/cloud_security/1798605401788.png)
 
 ## Glacier
 
@@ -3242,10 +3032,7 @@ flowchart LR
     - 안전성, 내구성
     - 복원 시간
 
-```mermaid
-flowchart LR
-    s3["S3"] --> gl["Glacier"]
-```
+![1798605421650](image/cloud_security/1798605421650.png)
 
 ## 실습9 - S3를 이용한 정적 웹사이트 호스팅 및 버전관리
 
@@ -3264,28 +3051,14 @@ flowchart LR
 - S3 복제의 의미: 다른 리전의 버킷에 객체를 복사한다.
 - 해외에 데이터를 보존할 때는 주의가 필요하다.
 
-```mermaid
-flowchart LR
-    subgraph seoul["서울 리전"]
-        a["🪣 버킷"]
-    end
-    subgraph use["미국 동부 리전"]
-        b["🪣 버킷"]
-    end
-
-    a --> b
-```
+![1798605438088](image/cloud_security/1798605438088.png)
 
 ## 데이터 분석 서비스와 연계
 
 - S3 활용 예: 분석을 위한 데이터 저장소
 
-```mermaid
-flowchart LR
-    athena["Athena"] <--> bucket["🪣 버킷 (객체)"]
-    red["Redshift (SELECT)"] <--> bucket
-    select["S3 Select"] <--> bucket
-```
+AWS의 데이터 분석 서비스
+![1798605457094](image/cloud_security/1798605457094.png)
 
 ## CloudFront - S3와 연계
 
@@ -3295,26 +3068,12 @@ flowchart LR
         - 데이터 사용량이 많은 애플리케이션의 웹페이지 로드 속도를 높이기 위한 서버들의 네트워크
     - 캐시의 장점
         - 서버 로드 줄이고, 지연시간 단축
-- 엣지 서버에 의해 웹 콘텐츠를 캐시한다.
 
-```mermaid
-flowchart LR
-    u["👤 일반 사용자"]
-    edge["엣지 서버<br>(캐시)"]
-    s3["🌐 S3<br>(원본)"]
+엣지 서버에 의해 웹 콘텐츠를 캐시한다.
+![1798605484916](image/cloud_security/1798605484916.png)
 
-    u -->|"이 페이지가 보고 싶다"| edge
-    edge --> u
-    s3 --> edge
-```
-
-### Amazon CloudFront의 요금
-
-- HTTP인지 HTTPS인지에 따라 요금이 다르다.
-- 요청은 1만건 단위로 과금된다.
-- 전송량(GB) 단위로 과금한다.
-- S3에서 엣지 서버로의 전송은 무료이다.
-- 캐시 삭제는 1,000건까지 무료이다.
+Amazon CloudFront의 요금
+![1798605518519](image/cloud_security/1798605518519.png)
 
 ## 요약 키워드
 
