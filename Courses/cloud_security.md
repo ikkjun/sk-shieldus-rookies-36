@@ -2086,66 +2086,26 @@ VPC안의 리소스를 보호하려면 외부로부터의 접근에 제한을 �
 
 - ELB 기능
     - 클라이언트 요청 트래픽들을 여러 대상들에게 자동 분산
+- ELB는 온프레미스의 L4, L7 스위치와 같은 역할을 한다.
+- 고사양 서버 한 대만 두면 부하가 집중되고, 장애가 나면 서비스가 중단된다.
+    - 같은 기능의 서버를 여러 대 두면 한 대에 장애가 나도 서비스를 계속할 수 있다.
 
-### 한줄서기
+**한 줄 서기**
+![1798699557930](image/cloud_security/1798699557930.png)
 
-- 여러 계산대에 사람이 한 줄로 서 있다가, 가장 앞에 있는 빈 계산대로 이동 = 한줄서기
-- 비슷한 작동: 요청을 균등하게 여러 웹 서버에 분산 = 로드 밸런서
-
-```mermaid
-flowchart LR
-    q["👥 계산 대기자(요청)"]
-    c1["계산대(웹 서버)"]
-    c2["계산대(웹 서버)"]
-    c3["계산대(웹 서버)"]
-    c4["계산대(웹 서버)"]
-
-    q --> c1
-    q --> c2
-    q --> c3
-    q --> c4
-```
-
-### 로드 밸런서에 의한 트래픽 분산
-
-```mermaid
-flowchart LR
-    subgraph before["로드 밸런서가 없을 때"]
-        u1["👥 일반 사용자"] -->|"트래픽 집중"| s0["서버"]
-    end
-    subgraph after["로드 밸런서가 있을 때"]
-        u2["👥 일반 사용자"] --> lb["로드 밸런서<br>(잘 분배하므로 트래픽이 집중되지 않는다)"]
-        lb --> s1["서버"]
-        lb --> s2["서버"]
-        lb --> s3["서버"]
-    end
-```
+**로드 밸런서에 의한 트래픽 분산**
+![1798699580771](image/cloud_security/1798699580771.png)
 
 ### ELB 장점
 
 - 상태 확인을 통한 애플리케이션 고가용성
-- HTTPS 지원
+- HTTPS 전송 중 암호화 지원
 - 애플리케이션 자동 크기 조정 지원
+    - ELB 자체만으로 제공하는 기능은 아니다.
+- ELB는 HTTP 등의 요청을 보내 응답이 오는지 확인하며, 비정상인 서버는 분산 대상에서 뺀다.
+- ACM(AWS Certificate Manager)에서 인증서를 무료로 발급받아 ELB에 적용하면 전송 중 암호화를 할 수 있다.
 
-```mermaid
-flowchart LR
-    pc["💻 PC 브라우저"]
-    mobile["📱 모바일 애플리케이션"]
-    bad["👤 부정 사용자"]
-    lb["로드 밸런서<br>② SSL 처리"]
-    w1["웹 서버"]
-    w2["웹 서버"]
-    w3["웹 서버"]
-    w4["웹 서버 ❌"]
-
-    pc -->|"대량 요청"| lb
-    mobile --> lb
-    bad --x|"③ 부정 요청 대응"| lb
-    lb -->|"① 요청 분산"| w1
-    lb --> w2
-    lb --> w3
-    lb --x w4
-```
+![1798699610528](image/cloud_security/1798699610528.png)
 
 ### ELB 종류
 
@@ -2153,9 +2113,13 @@ flowchart LR
     - L7 레이어의 애플리케이션 컨텐츠 기반 로드 분산
     - HTTP, HTTPS 기반
     - 추가적인 보안 계층
+        - 내부적으로는 인스턴스 형태로 배포된다.
 - NLB(Network Load Balancer)
     - L4 레이어의 IP, Port 기반 로드 분산
     - TCP, UDP 기반
+- CLB(Classic Load Balancer)는 처음 나온 로드 밸런서이며, 기존 사용자를 위해 남아 있다.
+    - 새 기술이 적용되지 않고 비용도 더 싸지 않으므로, 새로 만들 때는 ALB나 NLB를 권장한다.
+- GLB(Gateway Load Balancer)는 방화벽 같은 보안 장비로 트래픽을 분산할 때 사용한다.
 
 | 유형 | 특징 | 용도 |
 | :---: | --- | --- |
@@ -2163,66 +2127,28 @@ flowchart LR
 | **Network Load Balancer** | 다양한 통신에 대응할 수 있음 | 게임, 채팅 등 |
 | **Classic Load Balancer** | 앞의 두 로드 밸런서가 등장하기 전에 사용됨 | 특별히 Classic Load Balancer를 선택해야 하는 경우는 거의 없음 |
 
-## Elastic Load Balancing
+### Elastic Load Balancing
 
 - ALB: 애플리케이션 컨텐츠 기반 로드 분산
     - URL, HTTP 헤더 조건(예, Host) 및 메서드, 소스 IP 주소 등 기반으로 규칙을 구성하여 요청을 라우팅
 
-```mermaid
-flowchart LR
-    user["👤 사용자"] --> alb["ALB"]
-    alb -->|"example.com/blog"| g1["대상 그룹"]
-    alb -->|"example.com/cafe"| g2["대상 그룹"]
-    alb -->|"example.com/game"| g3["대상 그룹"]
-```
+![1798699635598](image/cloud_security/1798699635598.png)
+
+- 경로 기반 라우팅은 `example.com/blog`, `/cafe`, `/game`처럼 URL 경로에 따라 다른 대상 그룹으로 요청을 보낸다.
+    - 리스너에서 구성한다.
 
 ## 로드 밸런서 생성하기
 
-### 가용 영역 지정
+**가용 영역 지정**
+![1798699663987](image/cloud_security/1798699663987.png)
 
-- 로드 밸런서가 이용하는 가용 영역에 포함된 퍼블릭 서브넷을 지정한다.
+**로드 밸런서와 대상 그룹**
 
-```mermaid
-flowchart TB
-    net(("☁️ Internet"))
-    subgraph vpc["VPC"]
-        alb["Application Load Balancer"]
-        subgraph az1["Availability Zone 1"]
-            p1["Public subnet"]
-            subgraph v1["Private subnet"]
-                w1["웹 서버"]
-            end
-        end
-        subgraph az2["Availability Zone 2"]
-            p2["Public subnet"]
-            subgraph v2["Private subnet"]
-                w2["웹 서버"]
-            end
-        end
-    end
+![1798699694096](image/cloud_security/1798699694096.png)
 
-    net --> alb
-    alb --> w1
-    alb --> w2
-```
-
-### 로드 밸런서와 대상 그룹
-
-```mermaid
-flowchart LR
-    client["💻📱 클라이언트"]
-    subgraph lbs["로드 밸런서 설정"]
-        lb["로드 밸런서 sample-elb<br>HTTP, HTTPS"]
-    end
-    subgraph tg["대상 그룹 설정"]
-        t1["Target group 1"]
-        t2["Target group 2"]
-    end
-
-    client --> lb
-    lb -->|"조건-1"| t1
-    lb -->|"조건-2"| t2
-```
+- 대상 그룹(Target Group)은 요청을 분산할 서버들의 논리적인 집합이다.
+    - ALB 하나에 대상 그룹을 여러 개 지정할 수 있다.
+- 리스너는 `HTTP:80` 같은 요청이 오면 어느 대상 그룹에 보낼지 정한다.
 
 ### 생성 순서
 
@@ -2236,6 +2162,7 @@ flowchart LR
 5. 대상 그룹의 Health checks를 설정하고 `Next`를 누른다.
     - Health check protocol: `HTTP`
     - Health check path: `/`
+    - 고급 상태 확인 설정에서 요청 간격, 성공 코드(200), 연속 성공·실패 횟수를 정해 정상 여부를 판단한다.
 6. 타깃으로 웹 서버 인스턴스 2대를 선택하고 포트(`3000`)를 입력한 후 `Include as pending below` → `Create target group`을 누른다.
 
 ### 작동 확인
@@ -2244,7 +2171,7 @@ flowchart LR
 2. `로드밸런서` → `설명` 탭에서 DNS 이름을 복사한다.
 3. 웹 브라우저로 DNS 이름에 접속하여 `hello world`가 표시되는지 확인한다.
 
-## ELB(추가)
+### ELB(추가)
 
 - 관리형 서비스
     - Load Balancer 설정, 운영, 확장, 관리를 AWS가 대신 처리
@@ -2262,44 +2189,27 @@ flowchart LR
         - 가중치 무작위(Weighted Random)
     - NLB
         - 흐름 해시 알고리즘(Flow Hash Algorithm)
+- ELB를 사용할 때의 보안 고려 사항
+    - ALB는 서브넷에 내부적으로 인스턴스 형태로 배포되며, 중복과 확장은 AWS가 관리한다.
+    - ALB에도 보안 그룹을 연결해 요청을 한 번 걸러 준다.
+    - 웹 서버의 보안 그룹은 소스에 ALB 보안 그룹 ID를 지정한다.
+    - 웹 서버는 퍼블릭 서브넷에 둘 필요가 없으며, 프라이빗 서브넷에 두는 것이 권장 사항이다.
+    - 클라이언트에는 ALB 엔드포인트만 노출되므로 DDoS 공격 완화에 도움이 된다.
 
 ## EC2 오토 스케일링
 
 ### 오토 스케일링의 필요
 
-- 요일별 필요 용량(Capacity). 막대 높이는 그림을 보고 옮긴 상대값이다.
-
-```mermaid
-xychart-beta
-    title "Capacity by Day of the Week"
-    x-axis [Su, M, T, W, Th, F, Sa]
-    y-axis "Capacity" 0 --> 100
-    bar [25, 75, 93, 100, 50, 62, 15]
-```
+![1798699739209](image/cloud_security/1798699739209.png)
 
 - 고정 용량: 최대치에 맞추면 남는 부분이 Unused Capacity가 된다.
 - Auto Scaling: 필요에 따라 용량을 조정한다. (Auto Scaling adjusting capacity as needed)
 
 > ※ 그림 출처: AWS Document(docs.aws.amazon.com)
 
-### 로드 처리를 위해 EC2의 개수 자동 조정
+**로드 처리를 위해 EC2의 개수 자동 조정**
 
-```mermaid
-flowchart LR
-    subgraph low["액세스가 적어질 때 - 서버를 줄여서 비용을 감소"]
-        u1["👥 일반 사용자"] --> e1["ELB"] --> s1["서버"]
-        a1["Auto Scaling"] --- s1
-    end
-    subgraph high["액세스가 많아질 때 - 서버를 늘려서 액세스에 대응"]
-        u2["👥 일반 사용자"] --> e2["ELB"]
-        e2 --> s2["서버"]
-        e2 --> n1["NEW! 서버"]
-        e2 --> n2["NEW! 서버"]
-        a2["Auto Scaling"] --- s2
-        a2 --- n1
-        a2 --- n2
-    end
-```
+![1798699769488](image/cloud_security/1798699769488.png)
 
 ### AmazonEC2 Auto Scaling란?
 
@@ -2308,21 +2218,13 @@ flowchart LR
 > ※ 확장 / 축소 개념
 > - Scale-out vs Scale-in
 > - Scale-up vs Scale-down
+> - Scale-up/down은 수직 확장·축소로, 인스턴스 유형을 바꿔 CPU와 메모리를 조정한다.
+> - Scale-out/in은 수평 확장·축소로, 구성이 같은 EC2의 개수를 조정한다.
+> - 오토 스케일링은 DynamoDB처럼 EC2가 아닌 서비스에서도 제공한다.
+> - DB 서버처럼 한 서버의 성능을 높여야 하면 인스턴스 유형과 EBS 크기를 늘리는 수직 확장을 주로 한다.
+> - 웹 서버나 애플리케이션 서버는 같은 기능의 EC2 개수를 조정하는 수평 확장을 주로 한다.
 
-```mermaid
-flowchart TB
-    subgraph asg["Auto Scaling group"]
-        subgraph max["Maximum size"]
-            subgraph des["Desired capacity"]
-                subgraph min["Minimum size"]
-                    m["🟧 인스턴스"]
-                end
-                d["🟧 인스턴스"]
-            end
-            x["⬜ Scale out as needed"]
-        end
-    end
-```
+![1798699851130](image/cloud_security/1798699851130.png)
 
 ### 오토 스케일링 장점과 요소
 
@@ -2332,106 +2234,140 @@ flowchart TB
 - 오토 스케일링 요소
     - ASG(Auto Scaling Group)
         - min/max/desired
+            - min은 최소한 유지할 개수이며, 가용성을 기준으로 정하고 0도 가능하다.
+            - max는 늘어날 수 있는 상한이며, 감당할 수 있는 비용을 기준으로 정한다.
+            - desired는 그룹을 생성할 때 처음 구동하는 개수이며, 이후에는 정책에 따라 min과 max 사이에서 바뀐다.
     - 시작 템플릿: 인스턴스 구성 정보 지정
         - AMI, 인스턴스 유형, 보안그룹, 키페어 등
     - 오토스케일링 정책
 
+![1798699917762](image/cloud_security/1798699917762.png)
+
 ### 오토 스케일링 정책
 
 - 수동
+    - desired 값을 직접 바꿔 바로 늘리거나 줄인다.
+    - desired는 현재 떠 있어야 하는 개수이며, 정책에 따라 늘고 줄면 값도 함께 바뀐다.
+    - 수동보다 자동으로 조정하는 것이 권장 사항이다.
 - 자동
     - 예약된 일정
+        - 사용 패턴을 분석해 매주, 매월 말, 분기별처럼 정해진 시점의 개수를 예약한다.
     - 초기값 유지
+        - min, max, desired를 같은 값으로 지정해 개수를 계속 유지한다.
+            - 2:2:2이면 인스턴스 하나를 종료해도 새 인스턴스를 자동으로 시작한다.
     - 동적 조정정책
+        - CloudWatch와 함께 동작하며, CloudWatch가 CPU 사용률 같은 지표를 모니터링한다.
         - 단순 조정정책
-        - 단계 조정정책
+            - 조건 하나에 조정 하나를 지정한다. (예: CPU 60% 이상이면 1대 추가)
+        - 단계 조정정책 ★
+            - 여러 단계를 하나의 정책에 넣는다.
+                - 예) CPU 60% 이상이면 1대, 80% 이상이면 2대를 추가하고, 40% 이하면 1대, 20% 이하면 2대를 줄인다.
         - 대상추적 조정정책
+            - 지표의 목표값을 정하면 그 값을 유지하도록 EC2 개수를 자동으로 조정한다.
+                - 예) min 1, max 5에서 CPU 사용률 목표값을 60%로 정하면, 높을 때는 늘리고 낮을 때는 줄인다.
 - 예측 기반
+    - 머신러닝을 기반으로 개수를 자동으로 조정하므로 조건을 직접 지정하지 않아도 된다.
 
-## ELB, 오토 스케일링 & CloudWatch
+### ELB, 오토 스케일링 & CloudWatch
 
-```mermaid
-flowchart TB
-    users["👥 Users"]
-    subgraph cloud["Amazon Web Services Cloud"]
-        subgraph region["Region"]
-            subgraph vpc["VPC"]
-                alb["Application Load Balancer"]
-                subgraph asg["Auto Scaling group"]
-                    subgraph sg["Amazon EC2 security group"]
-                        i1["Availability Zone<br>Subnet - Instances"]
-                        i2["Availability Zone<br>Subnet - Instances"]
-                        i3["Availability Zone<br>Subnet - Instances"]
-                    end
-                end
-            end
-        end
-    end
+![1798699957675](image/cloud_security/1798699957675.png)
 
-    users -->|"HTTP/S requests"| alb
-    alb --> asg
-```
-
-```mermaid
-flowchart LR
-    elb["ELB<br>Auto Scaling Group(Amazon EC2)"]
-    cw["CloudWatch"]
-    as["Auto Scaling"]
-
-    elb ==> cw ==> as ==> elb
-```
+![1798699980943](image/cloud_security/1798699980943.png)
 
 > ※ 그림 출처: AWS Document(docs.aws.amazon.com)
+
+- ASG의 상태 확인은 인스턴스가 살아 있는지 확인해 desired 개수를 맞춘다.
+    - ELB 상태 확인은 HTTP 200 응답까지 확인해 더 세밀하므로 함께 적용한다.
+- 가용 영역에 장애가 나면 정상 가용 영역의 서버로 요청을 분산한다.
+    - 최소 2개의 가용 영역을 사용하며, 3개를 사용하면 가용성이 더 높아진다.
 
 ## 실습12 - ELB & ASG의 활용을 통한 고가용성
 
 1. 기존 NW 환경을 확인한다.
 2. 보안그룹을 생성한다: `sgalb`, `sgweb`
+    - 새 보안 그룹은 기본적으로 인바운드 규칙이 없고, 아웃바운드는 모두 허용한다.
+    - 보안 그룹 이름: `sgalb`
+        - 설명: `sg for elb`
+        - VPC: `MyVPC`
+        - 인바운드 규칙 > 규칙 추가
+            - 유형: `HTTP`
+            - 소스 유형: Anywhere-IPv4
+    - 보안 그룹 이름: `sgweb`
+        - 설명: `sg for server`
+        - VPC: `MyVPC`
+        - 인바운드 규칙 > 규칙 추가
+            - 유형: `HTTP`
+            - 소스 유형: 사용자 지정
+            - 소스: sgalb 검색
 3. 대상그룹을 생성한다: 콘솔 > EC2 > 대상그룹 - `mytg`
+    1. `대상 그룹 생성` 클릭
+    2. 대상 그룹 이름: `mytg`
+    3. VPC: `MyVPC`
+    - 대상은 등록하지 않고 빈 대상 그룹을 만든다. ASG가 시작하는 인스턴스가 자동으로 등록된다.
+        - ASG 없이 ELB만 쓸 때는 실행 중인 인스턴스를 직접 등록한다.
+    - 고급 상태 검사 기본값: 30초 간격, 연속 5번 성공하면 healthy, 연속 2번 실패하면 unhealthy이다.
 4. ELB를 생성한다: 콘솔 > EC2 > ELB - `myalb`
     - ALB 선택: 두개의 퍼블릭 서브넷에 외부 ELB
+    1. 로드 밸런싱 탭 > 로드 밸런서 > `로드 밸런서 생성` 클릭
+    2. `Application Load Balancer` 생성 클릭
+        - 로드 밸런서 이름: myalb
+        - VPC: MyVPC
+        - a영역 서브넷, c영역 서브넷 체크
+        - default 보안그룹 지우고 `sgalb` 추가
+        - 리스너 및 라우팅 > 기본 작업 > 대상 그룹: mytg
+    - 외부 요청을 받으므로 `인터넷 경계(Internet-facing)`를 선택한다.
+        - `내부(Internal)` ELB는 웹과 애플리케이션 사이처럼 내부에서만 요청을 분산할 때 사용한다.
+    - 가용 영역의 서브넷이 안 보이면 리전과 `MyVPC`의 리소스 맵을 확인한다.
 5. 런치템플릿을 생성한다: 콘솔 > EC2 > 런치 템플릿 - `xxxxlt`(`emmalt`)
-    - AMI(이전 실습에서 만든 고객 생성 AMI), t2.micro, 보안그룹
+    - 인스턴스 탭 > 시작 템플릿 > `시작 템플릿 생성` 클릭
+    - 시작 템플릿 이름: junlt
+    - AMI > 내 AMI > myami01
+    - 인스턴스 유형: t3.micro
+    - 보안 그룹: sgweb
+    - 키 페어는 설정하지 않는다.
+    - `myami01`은 앞에서 만든 웹 서버 AMI이므로, 새 인스턴스도 같은 웹 페이지를 제공한다.
 6. AutoScaling 그룹을 생성한다: 콘솔 > EC2 > AutoScaling 그룹 - `myasg`
-    - 초기값유지(2:2:2), ALB 대상 그룹으로 연동, ELB로 상태확인
+    - Auto Scaling > Auto Scaling 그룹 > Auto Scaling 그룹 생성 클릭
+    - Auto Scaling 그룹 이름: `myasg`
+    - 시작 템플릿: `junlt`
+    - VPC: MyVPC
+    - 가용 영역 및 서브넷: MyPriSubnet, MyPriSubnet2
+        - Public은 보안상 권장하지 않는다.
+    - 기존 로드 밸런서에 연결 > 로드 밸런서 대상 그룹에서 선택 > mytg 선택
+    - 상태 확인 > Elastic Load Balancer 상태 확인 켜기
+    - 상태 확인 유예 기간은 기본값 300초로 둔다. 새 인스턴스가 올라올 시간을 기다리는 것이다.
+    - 알림(SNS)을 설정하면 확장·축소가 일어날 때 메일이나 문자를 받는다. 이번 실습에서는 설정하지 않는다.
+    - 원하는 용량: 2, 원하는 최소 용량: 2, 원하는 최대 용량: 2
 7. 대상 그룹 상태를 확인한다. (상태 확인: healthy)
+    - 로드 밸런싱 탭 > 대상 그룹 > 대상 그룹(mytg) 선택 > 대상 탭
+        - 안 보이면 새로고침
+    - a 영역과 c 영역에 인스턴스가 하나씩 생성되고, 대상 그룹에 자동 등록되어 healthy 상태가 된다.
+    - 로드 밸런싱 탭 > 로드밸런서 > myalb 선택 > DNS 이름 복사 > 주소창에 붙여넣기
+        - https가 아니라 http로 제대로 검색됐는지 확인하기
+    - 접속이나 구성이 안 될 때 확인할 것
+        - `sgalb`, `sgweb`의 규칙이 맞고, 런치 템플릿에 `sgweb`이 등록됐는지 확인한다.
+        - `myami01`을 만들 때 웹 서버가 제대로 동작했는지 확인한다.
+        - 해결되지 않으면 처음부터 다시 구성하는 것도 빠른 방법이다.
 8. 확장을 확인한다. (EC2 종료 후 확장 확인)
-9. 마무리
+    - 인스턴스 탭 > 인스턴스 > 인스턴스 아무거나 선택 > 인스턴스 상태 > 인스턴스 종료
+        ![2026-12-31_165556](image/cloud_security/2026-12-31_165556.png)
+    - Auto Scaling > Auto Scaling 그룹 > Auto Scaling 그룹 선택 > 활동 > 작업기록
+    - 인스턴스를 종료하면 desired 2를 유지하기 위해 새 인스턴스가 시작되고, 대상 그룹에 자동 등록된다.
+    - `활동` 탭에서 어떤 인스턴스가 제거되고 새 인스턴스로 대체됐는지 기록을 확인한다.
+9.  마무리
+    - 리소스는 만든 순서의 반대로 삭제한다.
     - ASG & ELB 삭제
     - 대상 그룹 삭제
     - AMI 등록 취소 & AMI 스냅샷 삭제
+        - Elastic Block Store 탭 > 스냅샷 > 작업 > 스냅샷 삭제
     - 실행 중 인스턴스 삭제
+    - ASG를 삭제하면 ASG의 EC2도 함께 종료되며, 시간이 걸린다.
+    - ELB를 삭제해도 대상 그룹은 남으므로 따로 삭제한다.
+        - 대상 그룹을 삭제해도 등록된 EC2는 삭제되지 않는다.
+    - AMI의 실제 데이터는 스냅샷으로 저장되므로 스냅샷까지 삭제한다.
+        - 등록을 취소할 때 `연결된 스냅샷 삭제`를 체크하면 함께 삭제된다.
 
-```mermaid
-flowchart TB
-    subgraph region["Seoul Region (ap-northeast-2)"]
-        subgraph vpc["MyVPC (10.0.0.0/16)"]
-            igw["Internet Gateway"]
-            alb["Application Load Balancer<br>myelb01.elb.amazonaws.com"]
-            subgraph a["Availability Zone (ap-northeast-2a)"]
-                p1["MyPubSubnet (10.0.1.0/24)"]
-                v1["MyPriSubnet (10.0.3.0/24)"]
-            end
-            subgraph c["Availability Zone (ap-northeast-2c)"]
-                p2["MyPubSubnet2 (10.0.2.0/24)"]
-                v2["MyPriSubnet2 (10.0.4.0/24)"]
-            end
-            subgraph asg["Auto Scaling group"]
-                w1["Web Instance"]
-                w2["Web Instance"]
-            end
-        end
-        ami["Amazon Machine Image (Web Application)"]
-    end
-
-    igw --> alb --> asg
-```
-
-## 요약 키워드
-
-- 로드 밸런서 기능 및 종류
-- 로드 밸런서 생성 및 작동 확인
-- EC2 AutoScaling
+![1798700495289](image/cloud_security/1798700495289.png)
 
 # <a id="aws-db"></a>8. 데이터베이스 서버 준비하기
 
@@ -2958,6 +2894,7 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 - URL로 접근할 수 있어 웹 스토리지라고도 한다.
 - 접근 권한은 본인만, 특정 사용자, 누구나(퍼블릭)로 제어할 수 있다.
 - EBS는 EC2에 종속된 디스크 저장 공간이고, S3는 파일 저장소로 의미가 다르다.
+- 폴더 안의 객체는 `버킷이름.s3.리전코드.amazonaws.com/폴더이름/파일이름` 형태의 URL을 사용한다.
 
 ![1798607086051](image/cloud_security/1798607086051.png)
 
@@ -2989,6 +2926,7 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 - 저장하는 객체 수와 버킷 용량에 제한이 없고, 사용한 만큼 GB당 비용을 낸다.
     - EBS는 크기 제한이 있고, 실제 사용량과 상관없이 프로비저닝한 크기만큼 비용을 낸다.
 - 다른 AWS 서비스의 로그 저장 공간이나 빅데이터 도구의 원천 데이터 저장소로 많이 사용한다.
+- S3는 REST API를 지원해 애플리케이션의 파일 저장소로 연동해 개발하기 편하다.
 
 ## S3 버킷 생성하기
 
@@ -3122,6 +3060,14 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 - 최소 권한의 원칙
 - 퍼블릭 권한은 꼭 필요한 경우에만 주고, 꼭 필요한 보안 주체의 작업만 허용한다.
     - 조직에 따라 S3의 퍼블릭 권한을 규정으로 엄격히 제한하기도 하며, 그때는 다른 방법을 사용해야 한다.
+- 버킷 정책은 버킷 하나에 하나만 만들 수 있다.
+    - 정책 하나에 `Effect`, `Action`, `Resource` 묶음을 여러 개 넣어 폴더마다 권한을 다르게 줄 수 있다.
+    - 액세스 포인트 정책을 사용하면 버킷 안의 객체를 나눠 더 세부적으로 권한을 제어할 수 있다.
+- 버킷을 나눌지 폴더로 나눌지는 애플리케이션 로직과 관리 편의를 고려해 정한다.
+    - 버킷이 많아지면 버킷별로 관리해야 해 부담이 생긴다.
+    - 하나의 버킷에 폴더를 만들어 권한을 제어해도 된다.
+    - 다른 애플리케이션에서도 함께 쓰는 등 구분할 이유가 있으면 버킷을 나눌 수 있다.
+- ACL(XML 형식)은 IAM보다 먼저 나온 레거시 방식이며, 지원은 하지만 권장하지 않는다. 지금은 JSON 형식의 버킷 정책을 권장한다.
 
 > ※ S3 데이터 보호 및 가용성
 > - 암호화: 저장 중 암호화를 지원한다. 저장 데이터를 반드시 암호화해야 하는 규정에 대응할 수 있다.
@@ -3133,17 +3079,30 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 
 ![1798605186168](image/cloud_security/1798605186168.png)
 
+- S3의 기본 요금은 저장 비용(GB당), 데이터 전송 비용, 요청(작업) 비용으로 구성된다.
+    - 업로드할 때는 데이터 전송 비용이 없다.
+    - 같은 리전에서 다운로드하면 전송 비용이 없고, 다른 리전에서 다운로드하면 GB당 비용이 든다.
+    - 인터넷으로 내려받을 때도 데이터 전송 비용이 든다.
+    - 목록 보기, 업로드, 다운로드 같은 작업은 요청 건수에 따라 비용이 든다.
+    - 추가 기능을 활성화하면 비용이 더 들 수 있다.
+
 ## 스토리지 클래스 및 수명주기
 
 ### S3 수명 주기
 
 - 스토리지 클래스는 사용자의 사용 목적에 따라 선택할 수 있다.
+    - 클래스를 지정하는 단위는 객체이다.
 - 스토리지 클래스를 바꾸는 목적은 비용을 효율적으로 사용하는 것이다.
+    - Intelligent-Tiering(IT) 클래스로 설정하면 AWS의 머신러닝을 활용해서 알아서 설정해준다.
+- 객체를 업로드할 때의 기본 클래스는 Standard이다.
+- Standard-IA(Infrequent Access)는 가끔 액세스하는 데이터에 사용한다.
+    - Standard보다 저장 단가는 싸고 작업 단가는 비싸다.
+    - 액세스가 적으면 작업 횟수가 적으므로 저장 비용을 아낄 수 있다.
+- Intelligent-Tiering은 액세스 패턴을 직접 분석할 필요가 없지만 분석 비용이 추가된다.
 
 ![1798605216298](image/cloud_security/1798605216298.png)
 
-- 액세스 빈도에 따라 두 계층을 이동한다.
-
+**액세스 빈도에 따라 두 계층을 이동한다.**
 ![1798611487303](image/cloud_security/1798611487303.png)
 
 | 구분 | Standard | Standard - Infrequent Access | Reduced Redundancy Storage |
@@ -3151,15 +3110,16 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 | 내구성 | 높다 (99.999999999%) | 높다 (99.999999999%) | 낮다 (99.99%) |
 | 가용성 | 높다 (99.99%) | 조금 낮다 (99.9%) | 높다 (99.99%) |
 
-- Standard 클래스와 Glacier 클래스의 차이
-
-![1798605256536](image/cloud_security/1798605256536.png)
+**Standard 클래스와 Glacier 클래스의 차이**
+![1798693805734](image/cloud_security/1798693805734.png)
 
 ### S3 수명주기
 
-- 객체가 정기적으로 수행할 작업을 설정할 수 있다.
-
+**객체가 정기적으로 수행할 작업을 설정할 수 있다.**
 ![1798605284289](image/cloud_security/1798605284289.png)
+
+- 액세스 패턴을 분석한 뒤 `관리` 탭의 수명 주기 규칙으로 클래스 전환을 예약할 수 있다.
+    - 예) 30일이 지나면 Standard-IA, 90일이 지나면 Glacier로 옮기고, 1년이 지나면 삭제한다.
 
 ## S3 웹 사이트 호스팅
 
@@ -3194,7 +3154,13 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
     - 저렴한 데이터 보관 및 장기 백업
         - 몇 개월, 몇 년 또는 수십 년 동안 데이터를 비용 효율적으로 저장 가능
     - 안전성, 내구성
-    - 복원 시간
+    - 복원 시간이 오래 걸린다. 자주 사용하는 파일은 Glacier에 두는 것이 아니다.
+- S3 Glacier는 별도의 AWS 서비스이면서 S3 스토리지 클래스의 하나이며, S3처럼 객체 단위로 저장한다.
+- 지금은 쓰지 않지만 1년, 3년처럼 보관 규정 때문에 남겨야 하는 데이터를 저렴하게 백업한다.
+- 복원 시간은 복원 옵션에 따라 다르다. (S3 Glacier Flexible Retrieval 기준)
+    - 신속 검색은 보통 1~5분이 걸리며 비용이 더 든다.
+    - 표준 검색은 3~5시간이 걸린다.
+    - 대량 검색은 5~12시간이 걸리며 가장 저렴하다.
 
 ![1798605421650](image/cloud_security/1798605421650.png)
 
@@ -3218,7 +3184,7 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
     - `편집` 클릭 > `활성화` 클릭
     - 객체 탭에서 버전 표시 토글 버튼 확인한다.
 8. 삭제 후 복원을 확인한다. (객체 > 버전표시: 삭제마커 취소)
-    - `index.html`을 삭제하면 웹페이지에 `404 Not Found`가 발생한다.
+    - `Index.html`을 삭제하면 웹페이지에 `404 Not Found`가 발생한다.
     - `버전 표시`에서 유형이 `삭제 마커`인 항목을 삭제하고 새로 고침하면 페이지가 다시 보인다.
 ![2026-12-31_113216](image/cloud_security/2026-12-31_113216.png)
 9. 마무리: 객체 및 버킷을 삭제한다.
@@ -3231,12 +3197,16 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
 - 해외에 데이터를 보존할 때는 주의가 필요하다.
 - S3는 리전 안에 복사본을 유지하지만, 리전 장애에 대비하려면 교차 리전 복제를 사용한다.
     - 예) 서울 리전의 버킷을 도쿄 리전으로 복제하는 규칙을 만든다.
+- 복제 규칙은 `관리` 탭에서 원본 버킷과 대상 버킷을 선택해 만든다.
+    - 원본 버킷과 대상 버킷 모두 버전 관리가 활성화되어 있어야 한다.
+    - 원본 리전에 장애가 나도 대상 리전의 데이터로 빠르게 복구할 수 있다.
 
 ![1798605438088](image/cloud_security/1798605438088.png)
 
 ## 데이터 분석 서비스와 연계
 
 - S3 활용 예: 분석을 위한 데이터 저장소
+- S3는 데이터 레이크처럼 빅데이터 도구의 데이터 저장소로 잘 맞는다.
 
 AWS의 데이터 분석 서비스
 ![1798605457094](image/cloud_security/1798605457094.png)
@@ -3247,14 +3217,19 @@ AWS의 데이터 분석 서비스
     - AWS CDN 관리형 서비스
     - CDN(Contents Delivery Network): 컨텐츠 전송 네트워크
         - 데이터 사용량이 많은 애플리케이션의 웹페이지 로드 속도를 높이기 위한 서버들의 네트워크
+        - 클라이언트와 가까운 곳에 분산 캐싱
     - 캐시의 장점
         - 서버 로드 줄이고, 지연시간 단축
+    - CloudFront는 엣지 로케이션을 기반으로 캐싱한다.
+    - 오리진은 S3뿐 아니라 EC2, ELB, 온프레미스 서버처럼 HTTP/HTTPS를 지원하는 서버도 가능하다.
 
-엣지 서버에 의해 웹 콘텐츠를 캐시한다.
+**엣지 서버에 의해 웹 콘텐츠를 캐시한다.**
 ![1798605484916](image/cloud_security/1798605484916.png)
 
-Amazon CloudFront의 요금
+**Amazon CloudFront의 요금**
 ![1798605518519](image/cloud_security/1798605518519.png)
+- 비용에 대한 효과가 있다. 
+- S3가 오리진이면 S3에서 엣지 로케이션까지의 데이터 전송 비용이 무료다.
 
 ## 요약 키워드
 
