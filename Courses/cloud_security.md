@@ -3044,7 +3044,7 @@ S3에 데이터를 저장할 때는 먼저 버킷(bucket)을 생성해야 한다
         - 차단이 활성화되어 있으면 버킷 정책에서 퍼블릭 권한을 허용해도 접근할 수 없다.
         - 해제한 뒤 저장할 때는 `확인`을 입력한다.
     2. 버킷 정책 생성하기
-        - [정책생성기](https://awspolicygen.s3.amazonaws.com/policygen.html)
+        - [정책 생성기](https://awspolicygen.s3.amazonaws.com/policygen.html)
             - Type of Policy: S3 Bucket Policy
             - Effect: Allow
             - Principal: *
